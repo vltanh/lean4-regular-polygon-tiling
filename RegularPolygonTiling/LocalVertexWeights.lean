@@ -144,8 +144,7 @@ private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point
     simpa [D,Triangle.A,Triangle.B,Triangle.C,Triangle.angles,Key.angles,Key.rationals] using d.angles
   refine ⟨m,?_⟩
   rw [h,Counts.realWeight,angles.1,angles.2.1,angles.2.2]
-  simp only [D,Counts.weight,Rat.cast_div,Rat.cast_natCast,Nat.cast_add,Nat.cast_mul]
-  ring
+  simp only [D,Counts.weight,Rat.cast_div,Rat.cast_natCast,Nat.cast_add,Nat.cast_mul] <;> ring
 
 /-- The geometric vertex equations at original corners, straight-through
 T-junctions, and ordinary interior vertices. Multiplicities are the actual

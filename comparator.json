@@ -22,7 +22,11 @@
     "RegularPolygonTiling.area_conjugate_sign",
     "RegularPolygonTiling.corner_cap_of_galois",
     "RegularPolygonTiling.classification_of_corner_cap",
-    "RegularPolygonTiling.classification_of_corner_fractions"
+    "RegularPolygonTiling.classification_of_corner_fractions",
+    "RegularPolygonTiling.unpaired_vertex_angle",
+    "RegularPolygonTiling.regular_sides_incommensurable",
+    "RegularPolygonTiling.regular_classification_of_metric",
+    "RegularPolygonTiling.classification_of_metric_and_corner_cap"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -165,8 +165,7 @@ private theorem sorted_packing (N : ℕ) (a b c : ℚ) (pa : 0<a) (ab : a≤b) (
   · rw [va,vb,vc]
     change pack N a b c=k
     simp only [pack,min_eq_left bc,min_eq_left ab,max_eq_right bc,max_eq_right (ab.trans bc),
-      show a+b+c-a-c=b by ring]
-    rfl
+      show a+b+c-a-c=b by ring] <;> rfl
 
 /-- The only input for extracting the normalized angle key of a sorted
 irregular dissection is the independent pair of actual vertex rows. -/

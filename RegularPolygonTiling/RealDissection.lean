@@ -86,6 +86,31 @@ private theorem relabel_congruent (i : Fin 6) {s t : Triangle} (h : s.congruent 
   have c' : squaredDistance s.q s.p=squaredDistance t.q t.p := by simpa only [rev s.q s.p,rev t.q t.p] using c
   fin_cases i <;> simp [Triangle.congruent,relabel,a,b,c,a',b',c']
 
+/-- Cyclic relabelling of every tile and of the prototype. -/
+def RealDissection.cycle {n : ℕ} (d : RealDissection n) : RealDissection n :=
+  ⟨relabel 3 d.prototype,relabel_nd 3 _ d.nd,d.count,d.positive,fun j => relabel 3 (d.pieces j),
+    fun j => relabel_congruent 3 (d.congruent j),
+    fun j k h => by simpa only [relabel_region] using d.disjoint j k h,
+    by simpa only [relabel_region] using d.covers⟩
+
+theorem RealDissection.cycle_shape {n : ℕ} (d : RealDissection n) :
+    d.cycle.prototype.angles.Perm d.prototype.angles := ordered_angles (relabel_perm 3 d.prototype)
+
+theorem RealDissection.cycle_counts {n : ℕ} (d : RealDissection n) (x : Point) :
+    vertexCounts d.cycle.pieces x = ⟨(vertexCounts d.pieces x).q,(vertexCounts d.pieces x).r,
+      (vertexCounts d.pieces x).p⟩ := rfl
+
+theorem RealDissection.cycle_vertices {n : ℕ} (d : RealDissection n) :
+    tilingVertices n d.cycle.pieces=tilingVertices n d.pieces := by
+  classical
+  ext x
+  let P := Finset.univ.image (fun j => (d.pieces j).p)
+  let Q := Finset.univ.image (fun j => (d.pieces j).q)
+  let R := Finset.univ.image (fun j => (d.pieces j).r)
+  change x∈polygonCorners n∪(Q∪R∪P) ↔ x∈polygonCorners n∪(P∪Q∪R)
+  simp only [Finset.mem_union]
+  tauto
+
 /-- Sort all vertex labels simultaneously throughout an arbitrary dissection. -/
 theorem sorted_dissection {n : ℕ} {s : List ℝ} (h : Realizes n s) :
     ∃ d : RealDissection n, d.prototype.angles.Perm s ∧

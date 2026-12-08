@@ -2,7 +2,7 @@ module
 
 public import RegularPolygonTiling.AreaSignSearch
 public import RegularPolygonTiling.CornerCap
-public import RegularPolygonTiling.IncidenceRank
+public import RegularPolygonTiling.RegularMetric
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea
 public import RegularPolygonTiling.DecagonIncidence

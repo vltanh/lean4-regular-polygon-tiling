@@ -42,9 +42,11 @@ directly, obtaining one occurrence per label per tile. For irregular tilings,
 the local vertex equations and these global counts force two incidence rows
 independent modulo the triangle-angle sum. The three equations determine
 rational tile angles, which are then normalized by clearing their common
-denominator. The Lean classification assumes the published regular-tiling
-classification, the large-order theorem and the original-corner multiplicity
-and conjugacy laws.
+denominator. For regular tilings the vertex counts force the unpaired angle
+to equal the polygon corner or its supplement. The cosine law and Niven's
+theorem then exclude pairwise commensurable tile sides. The Lean classification
+assumes the side-length alternative from the regular-tiling theorem, the
+large-order theorem and the two-angle corner cap at the finite orders.
 
 ## Published reductions
 

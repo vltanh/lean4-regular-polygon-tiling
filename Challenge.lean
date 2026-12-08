@@ -344,6 +344,21 @@ side lengths multiplied together and divided by twice the unsigned area. -/
 def Triangle.sineScale (t : Triangle) : ℝ :=
   sideLength t.q t.r * sideLength t.r t.p * sideLength t.p t.q / |t.cross|
 
+/-- Pairwise commensurability of the sides. The middle side is nonzero in
+every application. -/
+def Triangle.commensurableSides (t : Triangle) : Prop :=
+  ∃ a b : ℚ, sideLength t.q t.r = (a:ℝ)*sideLength t.r t.p ∧
+    sideLength t.p t.q = (b:ℝ)*sideLength t.r t.p
+
+/-- The metric alternative in the regular-tiling structure theorem for a
+regular polygon, with the labels chosen to have equal first and second
+multiplicities. The three sides are commensurable or the paired sides agree. -/
+def RegularMetricLaw : Prop :=
+  ∀ n, AllowedOrder n → ∀ d : RealDissection n,
+    (∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) →
+    sideLength d.prototype.q d.prototype.r=sideLength d.prototype.r d.prototype.p ∨
+      d.prototype.commensurableSides
+
 /-- Over all 21 exceptional polygon orders, the angle and vertex-count
 conditions force a standard shape, the isosceles tip, or a listed triple. -/
 theorem angleAlternatives (k : Key) (hn : k.sides ∈ finiteOrders) (h : AngleConditions k) :
@@ -482,6 +497,32 @@ theorem classification_of_corner_cap (regular : RegularTilingAngleLaw)
 A prime descent and the 21 finite order checks give the corner cap. -/
 theorem classification_of_corner_fractions (regular : RegularTilingAngleLaw)
     (large : LargeOrderAngleLaw) (corners : FiniteCornerFractions) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+/-- At allowed orders, equality of the first two label counts at every vertex
+forces the third angle to be the normalized polygon angle or its supplement. -/
+theorem unpaired_vertex_angle {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (paired : ∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) :
+    d.prototype.C=2/(n:ℝ) ∨ d.prototype.C=1-2/(n:ℝ) := by
+  sorry
+
+/-- A regular-labelled tiling at an allowed order always has two
+incommensurable sides. -/
+theorem regular_sides_incommensurable {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (paired : ∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) :
+    ¬ d.prototype.commensurableSides := by
+  sorry
+
+/-- The geometric classification of regular tilings requires only the metric
+alternative for the two labels of equal multiplicity. -/
+theorem regular_classification_of_metric (metric : RegularMetricLaw) : RegularTilingAngleLaw := by
+  sorry
+
+/-- The classification of arbitrary geometric tilings given the regular
+metric alternative, the large-order theorem, and the finite corner cap. -/
+theorem classification_of_metric_and_corner_cap (metric : RegularMetricLaw)
+    (large : LargeOrderAngleLaw) (cap : FiniteCornerCap) (n : ℕ) (s : List ℝ)
     (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 

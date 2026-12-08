@@ -161,4 +161,11 @@ theorem classification_of_corner_fractions (regular : RegularTilingAngleLaw)
   exact corner_cap_of_galois k _ finite key.1 (key.1.trans_le key.2.1)
     ((key.1.trans_le key.2.1).trans_le key.2.2.1) key.2.2.2 (corners k finite d key x hx)
 
+/-- The classification of arbitrary geometric tilings given the regular
+metric alternative, the large-order theorem, and the finite corner cap. -/
+theorem classification_of_metric_and_corner_cap (metric : RegularMetricLaw)
+    (large : LargeOrderAngleLaw) (cap : FiniteCornerCap) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  exact classification_of_corner_cap (regular_classification_of_metric metric) large cap n s hn
+
 end RegularPolygonTiling

@@ -12,8 +12,8 @@ project:
     polygon area is n sin(2π/n)/2. The tip family and all seventeen exceptional
     shapes are excluded from arbitrary Euclidean dissections. The normalized
     angles of every irregular tiling are rational. The classification follows from
-    the regular-tiling classification, the large-order theorem,
-    and the corner multiplicity and conjugacy laws.
+    the regular-tiling metric alternative, the large-order theorem,
+    and the bound of two tile angles at each original corner for finite orders.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -49,9 +49,10 @@ status:
   scope: >-
     The finite classification, integer obstruction, polygon area, and constructive
     realization of both canonical shapes have uncompiled proof terms. The
-    unrestricted uniqueness direction assumes the regular-tiling classification,
-    the large-order classification and the original-corner multiplicity and
-    conjugacy laws. Local angle sums, independent incidence rows, rationality
+    unrestricted uniqueness direction assumes the regular-tiling metric alternative,
+    the large-order classification and the finite corner cap. The unpaired
+    angle in a regular tiling is the polygon angle or its supplement. Niven's
+    theorem excludes pairwise commensurable sides at the allowed orders. Local angle sums, independent incidence rows, rationality
     for irregular tilings and normalization of their shape have uncompiled proofs.
     The general boundary partition and area identities are proved from Tiles.
   sorry_count: 0
@@ -72,7 +73,7 @@ automation:
   notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
 fidelity:
   divergences: >-
-    The unrestricted classification uses the regular-tiling theorem, the large-order theorem,
+    The unrestricted classification uses the regular-tiling metric alternative, the large-order theorem,
     and the finite corner cap. The conjugate area signs give the finite-search conjugacy conditions.
     The constructions apply to every n at least three. The uniqueness statement
     excludes the triangle, square and regular hexagon.
@@ -83,6 +84,10 @@ review:
 alignment:
   namespace: "RegularPolygonTiling"
   statements:
+    - {source: "Local equations of a regular tiling", lean: "RegularPolygonTiling.unpaired_vertex_angle", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Laczkovich 2012, proof of Theorem 3.4(ii)", lean: "RegularPolygonTiling.regular_sides_incommensurable", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Regular-tiling classification from the side-length alternative", lean: "RegularPolygonTiling.regular_classification_of_metric", module: "Solution", status: "conditional uncompiled proof draft"}
+    - {source: "Classification from regular side lengths, large orders and finite corner cap", lean: "RegularPolygonTiling.classification_of_metric_and_corner_cap", module: "Solution", status: "conditional uncompiled proof draft"}
     - {source: "Signs of conjugated area products", lean: "RegularPolygonTiling.area_conjugate_sign", module: "Solution", status: "uncompiled draft"}
     - {source: "Two-angle cap from corner fractions", lean: "RegularPolygonTiling.corner_cap_of_galois", module: "Solution", status: "uncompiled draft"}
     - {source: "Classification assuming the finite corner cap", lean: "RegularPolygonTiling.classification_of_corner_cap", module: "Solution", status: "conditional draft"}
