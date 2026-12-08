@@ -35,11 +35,12 @@ though both triangles lie on the same side, a contradiction. Pulling back
 along the affine parametrization of the polygon side therefore partitions
 the unit interval up to finitely many endpoints. Adding lengths gives integer
 counts for whole tile sides. Combined with the area obstruction this directly
-rules out sixteen angle triples. For the remaining decagon triple the
-uncompiled classification assumes an actual tile has a segment longer than its
-shortest side on one polygon edge. Marking that tile in the length sum then
-forces a positive coefficient for one of the two longer sides. The passage from a general noncanonical tiling to the published angle
-and counting conditions also remains a formal hypothesis.
+rules out sixteen angle triples. For the exceptional decagon, marking the obtuse
+endpoint of each shortest boundary edge gives the remaining contradiction,
+as described below. The Lean draft also counts the three labelled vertices
+directly, obtaining one occurrence per label per tile. The global passage
+from arbitrary nonstandard tilings to the published angle restrictions
+remains a formal premise.
 
 ## Published reductions
 
@@ -48,6 +49,14 @@ Write all angles in units of \(\pi\), and put \(\delta=1-2/N\). The two construc
 A triangular tiling is called regular if some pair of angle labels has equal multiplicities at every vertex. Laczkovich proved that the only possible shape for a regular congruent tiling at these polygon orders is the first of the two shapes. His Lemma 3.2 gives rational angles for any irregular congruent tiling of a regular polygon. His Lemma 3.5 excludes the shape \((\delta,1/N,1/N)\) for all the orders under consideration. The conjecture appears immediately after the proof of Theorem 3.4. [Laczkovich, 2012, §3](https://doi.org/10.1007/s00454-012-9404-x)
 
 For \(N\ge25\), apart from 30 and 42, Laczkovich's later Theorem 1.1 restricts the possible rational triangle shapes even in a similar-triangle tiling to these three listed shapes. Thus the finite verification needs the 21 orders \(5,7,8,\ldots,24,30,42\). The same paper proves that at most two tile angles meet at each original polygon corner and supplies the Galois condition used below. [Laczkovich, 2021, Theorems 1.1–1.2 and Lemma 1.10](https://doi.org/10.1007/s00454-021-00297-1)
+
+### An independent proof of the isosceles tip exclusion
+
+Put $\theta=\pi/n$ and $c=\cos\theta$. For a putative tip tiling, let $m>0$ count the tiles. The integer $x\ge0$ counts the two equal sides together along one polygon side and $y\ge0$ counts the long sides. Cancelling the common sine scale in the chord and area identities gives $n(x+2yc)^2=4m(1-c^2)$. Thus $Q(c)=0$ for $Q(t)=n(x+2yt)^2-4m(1-t^2)$.
+
+Choose $j=n-2$ for odd $n$, $j=n/2-1$ for $4\mid n$, and $j=n/2-2$ for $n\equiv2\pmod4$. In the allowed orders $1<j<n-1$ and $\gcd(j,2n)=1$. Indeed $j$ is odd and $2n$ differs from a multiple of $j$ by 4, 4, or 8 in the three cases. The rational polynomial $Z^2Q((Z+Z^{-1})/2)$ vanishes at the primitive root $e^{i\theta}$. It therefore vanishes at $e^{ij\theta}$ as well. For $d=\cos(j\theta)$ this gives $Q(d)=0$, although $-c<d<c$ and
+$$Q(c)-Q(d)=4(c-d)\big((ny^2+m)(c+d)+nxy\big)>0.$$
+This proves the tip exclusion directly from an actual tiling. The formal angle reduction no longer assumes this step. [Lean proof](../RegularPolygonTiling/TipExclusion.lean)
 
 ## Bounding the list of shapes
 
@@ -107,5 +116,7 @@ For each case, the checker verifies exact row-span identities for \(M\). The tab
 The first two rows contradict \(L>0\). In the third, \(w>0\) would force \(u=v=0\) and then \(w=0\). For \(w=0\) the equation gives \((u-v)^2=5v^2\), whose only integer solution is \(u=v=0\).
 
 For the decagon, the relation holds for each polygon side. Thus every boundary tile edge has the shortest length, opposite the \(18^\circ\) angle. Each \(144^\circ\) polygon corner contains at most two tile angles, and the only possible sum is \(18^\circ+126^\circ\). Both tiles at this corner contribute a boundary edge. The tile meeting it at \(18^\circ\) has only the two longer sides incident to that vertex, giving a contradiction.
+
+The Lean draft uses another argument for the final incidence. Assume every boundary edge is shortest. Each has one 126° endpoint and one 36° endpoint. Consider the finite chain of tile edges along one polygon side. The first edge cannot have its 126° endpoint at the first corner, since the adjacent polygon side brings an angle of at least 36°. Its 126° angle must therefore be at the other end. Two 126° angles exceed the available 180° at a subdivision point, so the next edge must also have its 126° end on the right. Propagation forces a 126° endpoint at the far polygon corner, where it again exceeds the available angle once the adjacent edge is included. [Lean proof](../RegularPolygonTiling/DecagonIncidence.lean)
 
 This exhausts the finite orders and establishes the claimed classification subject to the cited theorems and the checker. Running `python regular_polygon_checker.py` reproduces the counts and checks the four final systems of equations.

@@ -9,9 +9,9 @@ project:
     and area equation implies all 65 coefficient rows by calculations with roots
     of unity. For every n at least three, the two explicit sectors tile the polygon
     with exactly n and 2n pieces and give both canonical angle triples. The
-    polygon area is n sin(2π/n)/2. The unrestricted classification assumes
-    the angle reduction and the existence of a longer boundary tile segment in a decagon tiling. Sixteen of the
-    seventeen listed angle triples have direct non-realizability proofs.
+    polygon area is n sin(2π/n)/2. The tip family and all seventeen exceptional
+    shapes are excluded from arbitrary Euclidean dissections. The unrestricted
+    classification assumes the global geometric angle reduction.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -42,7 +42,7 @@ status:
     The finite classification, integer obstruction, polygon area, and constructive
     realization of both canonical shapes have uncompiled proof terms. The
     unrestricted uniqueness direction assumes the reduction of actual tilings to
-    the angle cases and the longer-side incidence at a special decagon corner.
+    the normalized rational angle cases and their local vertex conditions.
     The general boundary partition and area identities are proved from Tiles.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -62,9 +62,9 @@ automation:
   notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
 fidelity:
   divergences: >-
-    The unrestricted geometric classification depends on the angle reduction and
-    a geometric incidence for one tile on a side of the special decagon. The existence construction holds for all
-    n at least three. Its converse excludes orders 3, 4, and 6.
+    The unrestricted geometric classification depends on the global angle reduction.
+    The constructions apply to every n at least three. The uniqueness statement
+    excludes the triangle, square and regular hexagon.
 review:
   status: "self-assessed, uncompiled"
   reviewers: []
@@ -72,6 +72,16 @@ review:
 alignment:
   namespace: "RegularPolygonTiling"
   statements:
+    - source: "The boundary and area test and the exceptional decagon"
+      lean: "RegularPolygonTiling.exceptional_impossible"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "In the decagon the larger endpoint of a shortest side cannot occur at a polygon corner or face another large endpoint along a polygon side."
+    - source: "Published reductions, Laczkovich 2012, Lemma 3.5"
+      lean: "RegularPolygonTiling.tipShapeImpossible"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "The boundary and area identities give a quadratic in the cosine. A second primitive root gives a contradiction at every allowed order."
     - source: "Bounding the list of shapes"
       lean: "RegularPolygonTiling.angleAlternatives"
       module: "Solution"
@@ -126,5 +136,5 @@ alignment:
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Solution"
       status: "conditional uncompiled proof draft"
-      note: "The remaining inputs are the angle reduction for actual tilings and the longer-edge incidence in the exceptional decagon."
+      note: "The sole remaining input is the global regularity, rational-angle, large-order and local vertex reduction for actual tilings."
 acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

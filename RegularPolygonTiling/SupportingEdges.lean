@@ -90,14 +90,14 @@ theorem tiles_supporting_face (n : ℕ) (t : Triangle) (h : Tiles n t)
     exact ⟨Set.mem_iUnion.mpr ⟨i,hi.1⟩,hi.2⟩
 
 
-private theorem lin_expand (f : Point →ₗ[ℝ] ℝ) (x : Point) :
+theorem lin_expand (f : Point →ₗ[ℝ] ℝ) (x : Point) :
     f x = x.1 * f (1,0) + x.2 * f (0,1) := by
   have e : x = x.1 • (1,0) + x.2 • (0,1) := by ext <;> simp
   calc
     _ = f (x.1 • (1,0) + x.2 • (0,1)) := congrArg f e
     _ = _ := by simp
 
-private theorem lin_zero (f : Point →ₗ[ℝ] ℝ) (h : f (1,0) = 0) (k : f (0,1) = 0) : f = 0 := by
+theorem lin_zero (f : Point →ₗ[ℝ] ℝ) (h : f (1,0) = 0) (k : f (0,1) = 0) : f = 0 := by
   ext x
   rw [lin_expand f x,h,k]
   simp
@@ -144,7 +144,7 @@ private theorem line_not_all_vertices (t : Triangle) (ht : t.nondegenerate)
 open MeasureTheory
 open scoped ENNReal
 
-private theorem nonempty_inside (t : Triangle) (ht : t.nondegenerate) : (interior t.region).Nonempty := by
+theorem nonempty_inside (t : Triangle) (ht : t.nondegenerate) : (interior t.region).Nonempty := by
   by_contra h
   have sub : t.region ⊆ frontier t.region := fun x hx =>
     ⟨subset_closure hx, fun hi => h ⟨x,hi⟩⟩
@@ -230,7 +230,7 @@ private theorem slice_len (a b p q : Point) (hab : a ≠ b)
   <;> simp [abs_sub_comm]
 
 
-private theorem triangle_face_cases (t : Triangle) (ht : t.nondegenerate) (f : Point →ₗ[ℝ] ℝ)
+theorem triangle_face_cases (t : Triangle) (ht : t.nondegenerate) (f : Point →ₗ[ℝ] ℝ)
     (hf : f ≠ 0) (c : ℝ) (hs : ∀ x ∈ t.region, f x ≤ c) :
     let S := t.region ∩ {x | f x = c}
     S.Subsingleton ∨ S = segment ℝ t.q t.r ∨ S = segment ℝ t.r t.p ∨ S = segment ℝ t.p t.q := by

@@ -4,6 +4,8 @@ public import RegularPolygonTiling.SectorAngles
 public import RegularPolygonTiling.SectorFan
 public import RegularPolygonTiling.Obstructions
 public import RegularPolygonTiling.AngleSearch
+public import RegularPolygonTiling.TipExclusion
+public import RegularPolygonTiling.VertexIncidence
 
 @[expose] public section
 
@@ -17,8 +19,8 @@ Lean. These hypotheses keep the theorem below conditional. -/
     conjugacy condition and elementary angle counting. -/
 def GeometricAngleReduction : Prop :=
   ∀ n s, AllowedOrder n → Realizes n s → ¬ Canonical n s →
-    ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧
-      AngleConditions k ∧ ¬ TipShape k
+    s.Perm (tipAngles n) ∨
+      ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧ AngleConditions k
 
 private theorem of_rational_canonical (k : Key) (h : CanonicalQ k) :
     Canonical k.sides k.angles := by
@@ -53,19 +55,29 @@ seventeen concrete records to every noncanonical tiling. -/
 theorem record_of_noncanonical (geom : GeometricAngleReduction) (n : ℕ) (s : List ℝ)
     (hn : AllowedOrder n) (ht : Realizes n s) (hc : ¬ Canonical n s) :
     ∃ r ∈ records, r.key.sides = n ∧ r.key.angles.Perm s := by
-  obtain ⟨k, hkn, hf, hp, hcond, htip⟩ := geom n s hn ht hc
-  have hkc : ¬ Canonical k.sides k.angles := by
-    rw [hkn]
-    intro h
-    rcases h with h | h
-    · exact hc (Or.inl (hp.symm.trans h))
-    · exact hc (Or.inr (hp.symm.trans h))
-  have hnpos : 0 < k.sides := by
-    have := hn.1
-    omega
-  obtain ⟨r, hr, hkey⟩ := enumeration_complete k hnpos
-    (by simpa only [hkn] using hf) hcond (fun h => hkc (of_rational_canonical k h)) htip
-  exact ⟨r,hr,by simpa [hkey] using hkn,by simpa [hkey] using hp⟩
+  rcases geom n s hn ht hc with tip | ⟨k, hkn, hf, hp, hcond⟩
+  · obtain ⟨t,ht₀,hperm,hTiles⟩ := ht
+    exact (tipShapeImpossible n hn ⟨t,ht₀,hperm.trans tip,hTiles⟩).elim
+  · -- The tip is also removed when the finite-order alternative reports it.
+    have htip : ¬ TipShape k := by
+      intro tip
+      have p := tip.map (fun x : ℚ => (x : ℝ))
+      have cp : k.angles.Perm (tipAngles n) := by
+        simpa [Key.angles, tipAngles, hkn] using p
+      obtain ⟨t,ht₀,hperm,hTiles⟩ := ht
+      exact tipShapeImpossible n hn ⟨t,ht₀,(hperm.trans hp.symm).trans cp,hTiles⟩
+    have hkc : ¬ Canonical k.sides k.angles := by
+      rw [hkn]
+      intro h
+      rcases h with h | h
+      · exact hc (Or.inl (hp.symm.trans h))
+      · exact hc (Or.inr (hp.symm.trans h))
+    have hnpos : 0 < k.sides := by
+      have := hn.1
+      omega
+    obtain ⟨r, hr, hkey⟩ := enumeration_complete k hnpos
+      (by simpa only [hkn] using hf) hcond (fun h => hkc (of_rational_canonical k h)) htip
+    exact ⟨r,hr,by simpa [hkey] using hkn,by simpa [hkey] using hp⟩
 
 theorem classification (geom : GeometricAngleReduction)
     (area : BoundaryAreaReduction) (n : ℕ) (s : List ℝ)

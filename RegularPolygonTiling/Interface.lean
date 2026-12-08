@@ -1,9 +1,9 @@
 module
 
-public import RegularPolygonTiling.Classification
+public import RegularPolygonTiling.PublishedReduction
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea
-public import RegularPolygonTiling.DecagonEdge
+public import RegularPolygonTiling.DecagonIncidence
 
 @[expose] public section
 

@@ -7,8 +7,8 @@ public import Mathlib
 /-!
 # Rational angle candidates for triangular tilings of regular polygons
 
-The sixteen nondecagon exceptions cannot tile their polygons. The conditional
-classification leaves the angle reduction and the decagon boundary incidence.
+All seventeen exceptional triangles and the isosceles tip are excluded. The
+classification still assumes the global geometric angle reduction.
 -/
 
 noncomputable section
@@ -166,12 +166,19 @@ def Canonical (n : ℕ) (s : List ℝ) : Prop := s.Perm (central n) ∨ s.Perm (
 /-- The rational angle triple regarded as real angles in units of π. -/
 def Key.angles (k : Key) : List ℝ := k.rationals.map (fun q : ℚ => (q : ℝ))
 
+/-- The isosceles triangle whose largest angle equals a polygon corner. -/
+def tipAngles (n : ℕ) : List ℝ := [1/(n : ℝ), 1/(n : ℝ), 1-2/(n : ℝ)]
+/-- The triangle with two angles π/n cannot tile any allowed regular polygon. -/
+theorem tipShapeImpossible (n : ℕ) (hn : AllowedOrder n) :
+    ¬ Realizes n (tipAngles n) := by
+  sorry
+
 /-- Published regular/irregular and large-order reductions, corner theorem,
     conjugacy condition and elementary angle counting. -/
 def GeometricAngleReduction : Prop :=
   ∀ n s, AllowedOrder n → Realizes n s → ¬ Canonical n s →
-    ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧
-      AngleConditions k ∧ ¬ TipShape k
+    s.Perm (tipAngles n) ∨
+      ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧ AngleConditions k
 
 /-- The sector cut out by the origin and the first two polygon vertices. -/
 def sectorPrototype (n : ℕ) : Triangle :=
@@ -214,22 +221,6 @@ def sideLength (p q : Point) : ℝ := Real.sqrt (squaredDistance p q)
 side lengths multiplied together and divided by twice the unsigned area. -/
 def Triangle.sineScale (t : Triangle) : ℝ :=
   sideLength t.q t.r * sideLength t.r t.p * sideLength t.p t.q / |t.cross|
-
-/-- In any putative tiling of the regular decagon by the (18°,36°,126°)
-triangle, at least one actual tile has a segment on an actual polygon side
-whose length exceeds the short side of the prototype. -/
-def DecagonMarkedSide : Prop :=
-  let v := fun j : ℕ =>
-    let a := (j:ℝ)*(2*(Real.pi/((10:ℕ):ℝ)))
-    (Real.cos a,Real.sin a)
-  ∀ (t : Triangle), t.nondegenerate → t.angles.Perm decagonKey.angles →
-    ∀ (m : ℕ) (pieces : Fin m → Triangle),
-      (∀ i, (pieces i).congruent t) →
-      (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) →
-      (⋃ i, (pieces i).region) = polygon 10 →
-      ∃ (i : Fin 10) (j : Fin m) (x y : Point),
-        (pieces j).region ∩ segment ℝ (v i.val) (v (i.val+1)) =
-          segment ℝ x y ∧ t.sineScale * Real.sin (Real.pi/10) < sideLength x y
 
 /-- Over all 21 exceptional polygon orders, the angle and vertex-count
 conditions force a standard shape, the isosceles tip, or a listed triple. -/
@@ -276,17 +267,20 @@ theorem exceptional_impossible_except_decagon (k : Key) (hk : k ∈ exceptionalK
     (hne : k ≠ decagonKey) : ¬ Realizes k.sides k.angles := by
   sorry
 
-/-- Once the published angle reduction has been supplied, the only unresolved
+/-- Before applying the local boundary obstruction, the only remaining
 noncanonical possibility is the explicitly identified decagon angle triple. -/
 theorem classification_up_to_decagon (angleReduction : GeometricAngleReduction)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (ht : Realizes n s) :
     Canonical n s ∨ (n = 10 ∧ decagonKey.angles.Perm s) := by
   sorry
 
-/-- The Euclidean classification for unrestricted congruent tilings, given the
-geometric angle reduction and the special decagon boundary incidence. -/
+/-- All seventeen angles in the catalogue are impossible in Euclidean dissections. -/
+theorem exceptional_impossible (k : Key) (hk : k ∈ exceptionalKeys) :
+    ¬ Realizes k.sides k.angles := by
+  sorry
+
+/-- The classification assuming the global geometric angle reduction. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (decagon : DecagonMarkedSide)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 
