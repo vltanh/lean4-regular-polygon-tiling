@@ -16,7 +16,11 @@ def dot (p : Point) : Point →ₗ[ℝ] ℝ where
 def det (a b : Point) : ℝ := a.1*b.2 - a.2*b.1
 def ray (a : ℝ) : Point := (Real.cos a, Real.sin a)
 def halfStep (n : ℕ) := Real.pi / (n : ℝ)
-def start (n i : ℕ) := (i : ℝ) * (2 * halfStep n)
+theorem twoAtLeastTwo : Nat.AtLeastTwo 2 := inferInstance
+
+def start (n i : ℕ) :=
+  letI := twoAtLeastTwo
+  (i : ℝ) * (2 * halfStep n)
 def vertex (n i : ℕ) := ray (start n i)
 def normal (n i : ℕ) := ray (start n i + halfStep n)
 def mid (a b : Point) : Point := ((a.1+b.1)/2,(a.2+b.2)/2)

@@ -267,6 +267,7 @@ theorem no_extremal_routes {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n
 /-- The remaining geometric implication for an extremal paired side. The
 exceptional set is supplied with its actual corner and noncorner counts. -/
 def ExtremalRoutingLaw : Prop :=
+  letI := Fan.twoAtLeastTwo
   ∀ n, AllowedOrder n → ∀ d : RealDissection n,
     (∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) →
     let a := sideLength d.prototype.q d.prototype.r

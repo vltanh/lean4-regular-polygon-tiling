@@ -301,8 +301,23 @@ end RegularPolygonTiling
 noncomputable section
 namespace RegularPolygonTiling
 
+namespace Fan
+
+def ray (a : ℝ) : Point := (Real.cos a, Real.sin a)
+def halfStep (n : ℕ) := Real.pi / (n : ℝ)
+theorem twoAtLeastTwo : Nat.AtLeastTwo 2 := inferInstance
+
+def start (n i : ℕ) :=
+  letI := twoAtLeastTwo
+  (i : ℝ) * (2 * halfStep n)
+def vertex (n i : ℕ) := ray (start n i)
+
+end Fan
+
 /-- The isosceles triangle whose largest angle equals a polygon corner. -/
-def tipAngles (n : ℕ) : List ℝ := [1/(n : ℝ), 1/(n : ℝ), 1-2/(n : ℝ)]
+def tipAngles (n : ℕ) : List ℝ :=
+  letI := Fan.twoAtLeastTwo
+  [1/(n : ℝ), 1/(n : ℝ), 1-2/(n : ℝ)]
 /-- The triangle with two angles π/n cannot tile any allowed regular polygon. -/
 theorem tipShapeImpossible (n : ℕ) (hn : AllowedOrder n) :
     ¬ Realizes n (tipAngles n) := by
@@ -314,15 +329,6 @@ def GeometricAngleReduction : Prop :=
   ∀ n s, AllowedOrder n → Realizes n s → ¬ Canonical n s →
     s.Perm (tipAngles n) ∨
       ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧ AngleConditions k
-
-namespace Fan
-
-def ray (a : ℝ) : Point := (Real.cos a, Real.sin a)
-def halfStep (n : ℕ) := Real.pi / (n : ℝ)
-def start (n i : ℕ) := (i : ℝ) * (2 * halfStep n)
-def vertex (n i : ℕ) := ray (start n i)
-
-end Fan
 
 /-- Actual positions of the polygon corners in the Cartesian model. -/
 def polygonCorners (n : ℕ) : Finset Point := by
@@ -771,6 +777,7 @@ structure ExtremalRoutes {n : ℕ} (d : RealDissection n) (D : Finset Point) whe
     (fun x => x∈tilingVertices n d.pieces ∧ (x∈D ∨ outgoing x≠0))
 
 def ExtremalRoutingLaw : Prop :=
+  letI := Fan.twoAtLeastTwo
   ∀ n, AllowedOrder n → ∀ d : RealDissection n,
     (∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) →
     let a := sideLength d.prototype.q d.prototype.r

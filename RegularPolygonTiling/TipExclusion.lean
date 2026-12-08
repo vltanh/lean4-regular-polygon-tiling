@@ -9,7 +9,9 @@ noncomputable section
 namespace RegularPolygonTiling
 
 /-- The isosceles triangle whose largest angle equals a polygon corner. -/
-def tipAngles (n : ℕ) : List ℝ := [1/(n : ℝ), 1/(n : ℝ), 1-2/(n : ℝ)]
+def tipAngles (n : ℕ) : List ℝ :=
+  letI := Fan.twoAtLeastTwo
+  [1/(n : ℝ), 1/(n : ℝ), 1-2/(n : ℝ)]
 
 private def tipKey (n : ℕ) : Key := ⟨n, 1, 1, n-2, n⟩
 
