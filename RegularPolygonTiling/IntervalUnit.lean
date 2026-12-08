@@ -103,7 +103,7 @@ theorem four_over_order_impossible (k : Key) (d : LabelledDissection k) (hn : 43
     (mn.trans (dvd_mul_right m D)) cg
   have all : Area.order k∣m*D := Nat.lcm_dvd (mn.trans (dvd_mul_right m D))
     ⟨n,by dsimp [m,n,D]; ring⟩
-  have jn : j%n=g.val := cong.trans (Nat.mod_eq_of_lt g.isLt)
+  have jn : j%n=g.val := (show j%n=g.val%n from cong).trans (Nat.mod_eq_of_lt g.isLt)
   have sum := area_residue_sum k d (by omega) key j (unit.of_dvd_right all)
     (by change 2*(j%n) < n; rw [jn]; omega)
   have turn : j*n≡n [MOD m] := by
@@ -123,15 +123,16 @@ theorem four_over_order_impossible (k : Key) (d : LabelledDissection k) (hn : 43
       (eq : z+g.val*(2*t) ≡ n [MOD m]) : (j*(n-2*t))%m=z := by
     have mod : j*(n-2*t) ≡ z [MOD m] := Nat.ModEq.add_right_cancel (times t)
       (by rw [← Nat.mul_add,Nat.sub_add_cancel bound]; exact turn.trans eq.symm)
-    exact mod.trans (Nat.mod_eq_of_lt valid)
+    exact (show (j*(n-2*t))%m=z%m from mod).trans (Nat.mod_eq_of_lt valid)
   have r2 : (j*(n-2))%m=n-2*g.val := sub 1 (n-2*g.val) (by omega)
     (by dsimp [m]; omega) (by rw [show n-2*g.val+g.val*(2*1)=n by omega])
   have r6 : (j*(n-6))%m=3*n-6*g.val := sub 3 (3*n-6*g.val) (by omega)
     (by dsimp [m]; omega) (by
       change (3*n-6*g.val+g.val*(2*3))%m=n%m
       rw [show 3*n-6*g.val+g.val*(2*3)=n+m by dsimp [m]; omega,Nat.add_mod_right])
-  have r8 : (j*8)%m=8*g.val := (times 4).trans (by
-    rw [show g.val*(2*4)=8*g.val by ring,Nat.mod_eq_of_lt (by dsimp [m]; omega)])
+  have r8 : (j*8)%m=8*g.val := by
+    have eq : (j*8)%m=(g.val*8)%m := times 4
+    rw [eq,mul_comm g.val 8,Nat.mod_eq_of_lt (by dsimp [m]; omega)]
   have ru := scaled_residue (show m*u=D*8 by dsimp [m,n,D]; nlinarith only [four]) j
   have rv := scaled_residue half j
   have rw' := scaled_residue last j

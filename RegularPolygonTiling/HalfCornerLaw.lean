@@ -32,7 +32,7 @@ private theorem finish (k : Key) (d : LabelledDissection k) (hn : 421 ≤ k.side
     rw [Nat.mul_comm D]; apply clear_ratio _ _ _ _ _ dp
     change (2:ℚ)*n*((v:ℚ)/D)=(↑(n-2):ℚ)
     rw [← av,Nat.cast_sub (by dsimp [n]; omega : 2 ≤ n),Nat.cast_ofNat,ah]
-    dsimp [h]; field_simp [np.ne']; ring
+    dsimp [h]; field_simp [np.ne'] <;> ring
   have ends (f : ℕ) (eq : (f:ℚ)*n*k.qa∈[(2:ℚ),4]) :
       f*n*k.a=2*D ∨ f*n*k.a=4*D := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at eq
@@ -40,19 +40,25 @@ private theorem finish (k : Key) (d : LabelledDissection k) (hn : 421 ≤ k.side
     · exact Or.inl (clear_ratio n D k.a f 2 dp z)
     · exact Or.inr (clear_ratio n D k.a f 4 dp z)
   rcases sm with third|one|third|two|four
-  · exact (CornerArithmetic.thirds_half_impossible k d hn key v vtag scaled
-      (ends 3 (by simp [third]))).elim
+  · change 3*(n:ℚ)*k.qa=2 at third
+    exact (CornerArithmetic.thirds_half_impossible k d hn key v vtag scaled
+      (ends 3 (by change 3*(n:ℚ)*k.qa ∈ _; simp [third]))).elim
   · have b : k.qa=1/(n:ℚ) := (eq_div_iff np.ne').mpr (by linear_combination one)
     have y : c=1/2 := by rw [ah,b] at sum; dsimp only [h] at sum; linarith
     exact Or.inr (by simpa only [ah,b,y] using shape)
-  · exact (CornerArithmetic.thirds_half_impossible k d hn key v vtag scaled
-      (ends 3 (by simp [third]))).elim
+  · change 3*(n:ℚ)*k.qa=4 at third
+    exact (CornerArithmetic.thirds_half_impossible k d hn key v vtag scaled
+      (ends 3 (by change 3*(n:ℚ)*k.qa ∈ _; simp [third]))).elim
   · have b : k.qa=2/(n:ℚ) := (eq_div_iff np.ne').mpr (by linear_combination two)
-    have y : c=h := by rw [ah,b] at sum; dsimp only [h] at sum ⊢; linarith
+    have y : c=h := by rw [ah,b] at sum; dsimp only [h] at sum ⊢; linear_combination sum
     exact Or.inl ((by simpa only [ah,b,y] using shape :
       k.rationals.Perm [h,2/(n:ℚ),h]).trans (List.Perm.cons _ (List.Perm.swap _ _ _)))
-  · have eq4 : n*k.a=4*D := by simpa only [one_mul] using
-      clear_ratio n D k.a 1 4 dp (by simpa only [Nat.cast_one,one_mul] using four)
+  · have eq4 : n*k.a=4*D := by
+      have eq : (1:ℚ)*n*((k.a:ℚ)/D)=4 := by
+        rw [one_mul]
+        change ((k.sides:ℚ)*k.qa)=4
+        exact four
+      simpa only [one_mul] using clear_ratio n D k.a 1 4 dp eq
     have total : k.a+v+w=D := by
       have eq := perm.sum_eq
       simp only [List.sum_cons,List.sum_nil,add_zero] at eq
@@ -68,6 +74,7 @@ private theorem finish (k : Key) (d : LabelledDissection k) (hn : 421 ≤ k.side
 
 end HalfCorner
 
+set_option maxHeartbeats 2000000 in
 /-- The half-corner alternative of the large-order angle theorem follows
 uniformly at every order above 420. It does not require an original-corner
 multiplicity bound or a conjugated corner equation. -/

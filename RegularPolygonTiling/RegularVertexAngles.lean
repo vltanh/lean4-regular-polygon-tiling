@@ -93,8 +93,11 @@ theorem unpaired_vertex_angle {n : ℕ} (d : RealDissection n) (hn : AllowedOrde
     have e : (Triangle.mk s.q s.r s.p).cross=s.cross := by unfold Triangle.cross; ring
     change (Triangle.mk s.q s.r s.p).cross≠0
     rw [e]; exact sub_ne_zero.mpr h
-  have xp : 0 < x := add_pos (angle_pos _ d.nd) (angle_pos _ (rot _ d.nd))
-  have yp : 0 < y := angle_pos _ (rot _ (rot _ d.nd))
+  let t := Triangle.mk d.prototype.q d.prototype.r d.prototype.p
+  let u := Triangle.mk t.q t.r t.p
+  have nt : t.nondegenerate := rot d.prototype d.nd
+  have xp : 0 < x := add_pos (angle_pos d.prototype d.nd) (angle_pos t nt)
+  have yp : 0 < y := angle_pos u (rot t nt)
   have sum : x+y=1 := triangle_angle_sum _ d.nd
   have enough : (2:ℝ) < n := by exact_mod_cast (show 2 < n by have := hn.1; omega)
   have np : (0:ℝ) < n := by linarith

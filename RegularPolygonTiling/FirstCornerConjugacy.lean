@@ -25,6 +25,7 @@ private theorem incident_lower (k : Key) (d : LabelledDissection k) (j : ℕ) (�
     let t := imageTriangle φ u
     have positive := h.tileSign i
     have tn : t.nondegenerate := sub_ne_zero.mp (fun e => by
+      change t.cross = 0 at e
       change t.cross*u.cross > 0 at positive; rw [e,zero_mul] at positive; exact (lt_irrefl 0) positive)
     have un : u.cross≠0 := fun e => by
       change t.cross*u.cross > 0 at positive; rw [e,mul_zero] at positive; exact (lt_irrefl 0) positive
@@ -63,7 +64,9 @@ theorem first_corner_galois (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.s
   obtain ⟨φ,spec⟩ := tile_image_exists k d hn key j unit half
   have h := incident_lower k d j φ spec (vertex k.sides 0)
   rw [transformed_current_eq k d hn j φ spec (φ (vertex k.sides 0))] at h
-  have fix : φ (vertex k.sides 0)=vertex k.sides 0 := by simp [spec.corner,Fan.start,Fan.vertex,Fan.ray]
+  have fix : φ (vertex k.sides 0)=vertex k.sides 0 := by
+    rw [spec.corner 0]
+    simp [Fan.start,Fan.vertex,Fan.ray]
   have cp : j.Coprime k.sides := Nat.Coprime.of_dvd_right
     (show k.sides∣mesh k from ⟨4*k.denominator,by dsimp [mesh]; ring⟩) unit
   simpa only [fix,spec.corner,star_increment k.sides j hn cp half] using h

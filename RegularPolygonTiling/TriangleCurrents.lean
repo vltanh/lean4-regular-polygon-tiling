@@ -56,7 +56,8 @@ private theorem pull_potential (φ : Point→Point) (inj : Function.Injective φ
     exact hP _ _ (inLine a fa) (inLine b fb)
   · refine ⟨fun _ => 0,fun a b ne fa fb => ?_⟩
     have eq := carrier_chart a b ne θ c fa fb
-    simp only [pull,eq,if_neg ok,sub_zero]
+    have bad : ¬usable φ (carrier a b) := by rw [eq]; exact ok
+    simp only [pull,if_neg bad,sub_zero]
 
 private theorem edge_pull (φ : Point→Point) (o : Point) (t : Triangle) (nd : t.nondegenerate)
     (line : ∀ x y z,IsTileEdge t x y z → ∀ u : ℝ,φ (AffineMap.lineMap x y u)∈line[ℝ,φ x,φ y]) :
@@ -105,11 +106,12 @@ theorem transformed_current_eq (k : Key) (d : LabelledDissection k) (hn : 3 ≤ 
       increment o (φ 0) (z i.val)+increment o (z i.val) (z (i.val+1))+increment o (z (i.val+1)) (φ 0) := by
     rw [edge_pull φ o _ (EdgeIndex.nd S i) (spec.fanLine hn dp i)]
     have pos : 0 < (S.pieces i).cross := by
-      change 0 < det (vertex n i.val) (vertex n (i.val+1))
-      simp only [vertex,det_ray,start_succ,add_sub_cancel_left]
+      change 0 < det (vertex n i.val - 0) (vertex n (i.val+1) - 0)
+      simp only [sub_zero,vertex,det_ray,start_succ,add_sub_cancel_left]
       obtain ⟨hp,lt,_⟩ := step_bounds n hn
       exact Real.sin_pos_of_pos_of_lt_pi (by linarith) lt
     simp only [orientation,if_pos pos,one_mul]
+    rfl
   calc
     _ = ∑ i,current (pull φ o) (D.pieces i) := Finset.sum_congr rfl (fun i _ => original i)
     _ = ∑ i,current (pull φ o) (S.pieces i) := dissection_current_eq D S _ (pull_potential φ spec.injective o)

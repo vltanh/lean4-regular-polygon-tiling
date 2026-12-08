@@ -27,10 +27,10 @@ private theorem OnGrid.smul {k : Key} (hp : 0 < mesh k) {w : Point} (hw : OnGrid
     have even : mesh k=2*(mesh k/2) := by omega
     have halved : ((mesh k/2:ℕ):ℝ)*b=Real.pi := by
       have eq : (mesh k:ℝ)=2*((mesh k/2:ℕ):ℝ) := by exact_mod_cast even
-      dsimp [b]; field_simp [mpos.ne']; nlinarith only [congrArg (fun s : ℝ => s*Real.pi) eq]
+      dsimp [b]
+      field_simp [mpos.ne'] <;> nlinarith only [eq,congrArg (fun s : ℝ => s*Real.pi) eq]
     change s • (r • ray ((t:ℝ)*b)) = _ • ray (_*b)
-    push_cast
-    rw [add_mul,halved,smul_smul]
+    rw [Int.cast_add,Int.cast_natCast,add_mul,halved,smul_smul]
     apply Prod.ext <;> simp [ray,Real.cos_add_pi,Real.sin_add_pi]
   · exact ⟨t,s*r,mul_pos pos rp,by rw [smul_smul]⟩
 
@@ -141,7 +141,7 @@ theorem edge_directions {k : Key} (d : LabelledDissection k) (hn : 3 ≤ k.sides
   · let j : Fin n := ⟨0,np⟩
     let A := vertex n 0
     let B := vertex n 1
-    let L := AffineMap.lineMap A B
+    let L : ℝ →ᵃ[ℝ] Point := AffineMap.lineMap A B
     obtain ⟨nf,sup,face⟩ := polygonSide_exposed n hn j
     let P : ChordPartition d.pieces A B := Classical.choice (chordPartition_exists d.prototype d.nd
       d.pieces d.congruent d.disjoint d.covers A B (polygonSide_chord n hn j).1 _ nf _ sup face)
@@ -152,7 +152,9 @@ theorem edge_directions {k : Key} (d : LabelledDissection k) (hn : 3 ≤ k.sides
     have chord : B-A=(2*Real.sin (halfStep n)) • ray (halfStep n+Real.pi/2) := by
       simpa [A,B,vertex,start,zero_mul,sub_self,two_mul] using bh
     have dt : L (P.hi i)-L (P.lo i)=(P.hi i-P.lo i) • (B-A) := by
-      apply Prod.ext <;> dsimp [L,AffineMap.lineMap_apply_module] <;> ring
+      dsimp [L]
+      rw [AffineMap.lineMap_apply_module,AffineMap.lineMap_apply_module]
+      apply Prod.ext <;> dsimp <;> ring
     have angle : (((2+n)*k.denominator:ℕ):ℝ)*(2*Real.pi/(mesh k:ℝ))=halfStep n+Real.pi/2 := by
       dsimp [mesh,halfStep,n]; push_cast
       field_simp [show (k.sides:ℝ)≠0 by exact_mod_cast np.ne',show (k.denominator:ℝ)≠0 by exact_mod_cast dp.ne']; ring
@@ -184,7 +186,7 @@ theorem fan_edge_directions (k : Key) (hn : 3 ≤ k.sides) (dp : 0 < k.denominat
   have nn : (k.sides:ℝ)≠0 := by exact_mod_cast np.ne'
   have radial (i : ℕ) : OnGrid k (vertex n i-(0:Point)) := by
     have eq : ((4*k.denominator*i:ℕ):ℝ)*(2*Real.pi/(mesh k:ℝ))=start n i := by
-      dsimp [start,halfStep,n,mesh]; push_cast; field_simp [dn,nn]; ring
+      dsimp [start,halfStep,n,mesh]; push_cast; field_simp [dn,nn] <;> ring
     refine ⟨(4*k.denominator*i:ℕ),1,one_pos,?_⟩
     rw [Int.cast_natCast,eq,one_smul,sub_zero]; rfl
   have chord : OnGrid k (vertex n (i+1)-vertex n i) := by

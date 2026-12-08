@@ -65,8 +65,13 @@ theorem tile_injective (nf : f≠0) :
   change i=j at eq
   subst j
   have nl := line_not_all_vertices (d.pieces i) (nd d i) f nf c
+  have left₁ := hl.1
+  have left₂ := hl.2.1
+  have right₁ := hr.1
+  have right₂ := hr.2.1
   apply Subtype.ext
-  cases l <;> cases r <;> simp_all [BankSide,fromEnd,toEnd]
+  cases l <;> cases r <;> dsimp [fromEnd,toEnd] at left₁ left₂ right₁ right₂ <;>
+    first | rfl | exfalso; exact nl ⟨by assumption,by assumption,by assumption⟩
 
 theorem side_length (e : EdgeIndex d f c) :
     sideLength e.left e.right=lengthOf (sideLength d.prototype.q d.prototype.r)
@@ -83,15 +88,17 @@ def hi (F : CutChart f c) (e : EdgeIndex d f c) := max (F.axis e.left) (F.axis e
 
 theorem projected (F : CutChart f c) (e : EdgeIndex d f c) :
     F.axis '' segment ℝ e.left e.right = Icc (lo F e) (hi F e) := by
+  change F.axis.toAffineMap '' segment ℝ e.left e.right = _
   rw [image_segment ℝ F.axis.toAffineMap]
+  change segment ℝ (F.axis e.left) (F.axis e.right) = _
   rcases le_total (F.axis e.left) (F.axis e.right) with le|ge
   · simp only [lo,hi,min_eq_left le,max_eq_right le,segment_eq_Icc le]
   · rw [segment_symm,segment_eq_Icc ge]
     simp only [lo,hi,min_eq_right ge,max_eq_left ge]
 
-private theorem width (F : CutChart f c) (e : EdgeIndex d f c) :
+theorem width (F : CutChart f c) (e : EdgeIndex d f c) :
     hi F e-lo F e=sideLength e.left e.right := by
-  rw [F.metric _ _ e.property.1 e.property.2.1]
+  rw [F.metric e.left e.right e.property.1 e.property.2.1]
   rcases le_total (F.axis e.left) (F.axis e.right) with le|ge
   · rw [hi,lo,max_eq_right le,min_eq_left le,abs_of_nonpos (sub_nonpos.mpr le)]; ring
   · rw [hi,lo,max_eq_left ge,min_eq_right ge,abs_of_nonneg (sub_nonneg.mpr ge)]
@@ -104,7 +111,9 @@ theorem segment_on (e : EdgeIndex d f c) {x : Point} (hx : x∈segment ℝ e.lef
     (subset_convexHull ℝ _ members.2) hx,?_⟩
   rw [segment_eq_image_lineMap] at hx
   obtain ⟨t,_,rfl⟩ := hx
-  rw [AffineMap.lineMap_apply_module,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul,e.property.1,e.property.2.1]
+  have fl : f e.left = c := e.property.1
+  have fr : f e.right = c := e.property.2.1
+  rw [AffineMap.lineMap_apply_module,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul,fl,fr]
   ring
 
 def intervals (F : CutChart f c) (nf : f≠0) : CutIntervals (EdgeIndex d f c) where
@@ -188,5 +197,6 @@ theorem geometric_words {n : ℕ} (d : RealDissection n) (f : Point →ₗ[ℝ] 
   apply CutIntervals.words_of_cut _ _ ?_ i j start _ _ _ _ _ (EdgeIndex.interval_length F nf)
     (EdgeIndex.interval_length F.opposite (neg_ne_zero.mpr nf))
   rw [EdgeIndex.interval_support,EdgeIndex.interval_support,banks_equal d f nf c above below]
+  rfl
 
 end RegularPolygonTiling.MismatchRouting

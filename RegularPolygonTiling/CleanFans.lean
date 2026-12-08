@@ -25,7 +25,7 @@ theorem apex_ray {t : Triangle} (nd : t.nondegenerate) {x y z : Point}
     subst h; apply non
     rcases ends with rfl|rfl <;> rcases out with ey|ey <;>
       rw [ey,ze,add_sub_cancel_left,add_sub_cancel_left] <;>
-      dsimp [det,ray] <;> simp only [Real.cos_add_pi,Real.sin_add_pi] <;> ring
+      dsimp [det,ray] <;> (try simp only [Real.cos_add_pi,Real.sin_add_pi]) <;> ring
   exact ⟨h,b,lt_of_le_of_ne lb (fun e => different base e.symm (Or.inl rfl)),
     lt_of_le_of_ne ub (fun e => different _ e (Or.inr rfl)),bp,ze⟩
 
@@ -54,12 +54,14 @@ theorem clean_half_turn {n : ℕ} (d : RealDissection n) (swap : Bool) (x : Poin
   have nt := EdgeIndex.nd d j
   have se : IsTileEdge (d.pieces i) x left z := (List.Perm.swap _ _ _).trans sread.edge
   have te := tread.edge
-  have vs := edge_mem_vertices se
-  have vt := edge_mem_vertices te
+  have vs (v : Point) (hv : v ∈ [x,left,z]) : v ∈ (d.pieces i).vertices := by
+    simpa [Triangle.vertices] using se.mem_iff.mp hv
+  have vt (v : Point) (hv : v ∈ [x,right,w]) : v ∈ (d.pieces j).vertices := by
+    simpa [Triangle.vertices] using te.mem_iff.mp hv
   obtain ⟨a,ap,la⟩ := outerL
   obtain ⟨b,bp,rb⟩ := outerR
-  obtain ⟨h,u,lH,hH,up,zu⟩ := apex_ray ns se base a ap (Or.inr la) (conf i (vs _ (by simp)) _ (vs _ (by simp)))
-  obtain ⟨l,v,lL,hL,vp,wv⟩ := apex_ray nt te base b bp (Or.inl rb) (conf j (vt _ (by simp)) _ (vt _ (by simp)))
+  obtain ⟨h,u,lH,hH,up,zu⟩ := apex_ray ns se base a ap (Or.inr la) (conf i (vs x (by simp)) z (vs z (by simp)))
+  obtain ⟨l,v,lL,hL,vp,wv⟩ := apex_ray nt te base b bp (Or.inl rb) (conf j (vt x (by simp)) w (vt w (by simp)))
   have S : SectorAt (d.pieces i) x h (base+Real.pi) := ⟨u,a,up,ap,by
     rw [← zu,← la]; exact rotate_edge sread.edge⟩
   have T : SectorAt (d.pieces j) x base l := ⟨b,v,bp,vp,by rwa [← rb,← wv]⟩
@@ -78,9 +80,10 @@ theorem clean_half_turn {n : ℕ} (d : RealDissection n) (swap : Bool) (x : Poin
   have nk := EdgeIndex.nd d k
   have kV : x∈(d.pieces k).vertices := kx ▸ labelPoint_mem _ swap c
   obtain ⟨y,y',edge⟩ := all_vertex_edge _ _ kV
-  have km := edge_mem_vertices edge
+  have km (v : Point) (hv : v ∈ [x,y,y']) : v ∈ (d.pieces k).vertices := by
+    simpa [Triangle.vertices] using edge.mem_iff.mp hv
   obtain ⟨L,H,sL,LH,Hs,wide,⟨K⟩⟩ := tile_sector nk edge base
-    (conf k kV _ (km _ (by simp))) (conf k kV _ (km _ (by simp)))
+    (conf k kV y (km y (by simp))) (conf k kV y' (km y' (by simp)))
   obtain ⟨mid,code⟩ := read_exists (d.pieces k) swap (rotate_edge
     ((List.Perm.cons _ (List.Perm.swap _ _ _)).trans K.corners))
   have mc : mid.apex=c := labelPoint_injective _ nk swap (code.apex.trans kx.symm)
@@ -169,14 +172,18 @@ private theorem passing_half {n : ℕ} (d : RealDissection n) (x : Point)
   obtain ⟨a,L,Lp,dir⟩ := LocalAngles.polar U un
   have axis (w : Point) : g w=L*det (ray a) w := by
     calc
-      g w = det U w := by rw [lin_expand g.toLinearMap w]; dsimp [det,U]; ring
+      g w = det U w := by
+        change g.toLinearMap w = _
+        rw [lin_expand g.toLinearMap w]
+        dsimp [det,U]
+        ring
       _ = _ := by rw [dir]; dsimp [det]; ring
   refine ⟨a,?_⟩
   intro j jx y jy
   have pj : p≠j := by rintro rfl; exact pnv jx
   have lower := opposite_support _ _ (EdgeIndex.nd d p) (EdgeIndex.nd d j) (d.disjoint p j pj)
     g.toLinearMap nz b (fun _ h => le h) u v x uv
-    (subset_convexHull ℝ _ (ve _ (by simp))) (subset_convexHull ℝ _ (ve _ (by simp)))
+    (ve u (by simp)) (ve v (by simp))
     fu fv inside (subset_convexHull ℝ _ jx) y (subset_convexHull ℝ _ jy)
   apply nonneg_of_mul_nonneg_right _ Lp
   rw [← axis,map_sub,eq]
@@ -272,7 +279,7 @@ private theorem side_flat {n : ℕ} (d : RealDissection n) (hn : 3 ≤ n) (k : F
       (AffineMap.lineMap (vertex n k.val) (vertex n (k.val+1)) r)=ENNReal.ofReal Real.pi := by
   let A := vertex n k.val
   let B := vertex n (k.val+1)
-  let L := AffineMap.lineMap A B
+  let L : ℝ →ᵃ[ℝ] Point := AffineMap.lineMap A B
   let x := L r
   let norm := normal n k.val
   let f := dot norm
@@ -296,7 +303,9 @@ private theorem side_flat {n : ℕ} (d : RealDissection n) (hn : 3 ≤ n) (k : F
     rw [map_add,map_smul,smul_eq_mul,unit,mul_one,cap] at lim; linarith
   have cl : IsClosed (polygon n) := by rw [polygon_eq]; exact (finite_range _).isClosed_convexHull ℝ
   let i : Fin d.count := ⟨0,d.positive⟩
-  have sub : (d.pieces i).region⊆polygon n := by rw [← d.covers]; exact subset_iUnion _ i
+  have sub : (d.pieces i).region⊆polygon n := by
+    rw [← d.covers]
+    exact subset_iUnion (fun j => (d.pieces j).region) i
   have ia := (nonempty_inside _ (EdgeIndex.nd d i)).mono (interior_mono sub)
   have ha := left_mem_segment ℝ A B
   have hb := right_mem_segment ℝ A B
@@ -327,10 +336,13 @@ theorem clean_side_join {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n) (
   classical
   let A := vertex n k.val
   let B := vertex n (k.val+1)
-  let L := AffineMap.lineMap A B
+  let L : ℝ →ᵃ[ℝ] Point := AffineMap.lineMap A B
   let x := L r
   change (_ ∧ (x∈D ∨ SharedMismatch d sw x)) ∨ _
-  have tileX : x∈(d.pieces i).vertices := sread.right ▸ labelPoint_mem _ sw s.right
+  have tileX : x∈(d.pieces i).vertices := by
+    have atX : labelPoint (d.pieces i) sw s.right = x := sread.right
+    rw [← atX]
+    exact labelPoint_mem _ sw s.right
   have vx := actual_vertex d tileX
   by_cases exc : x∈D
   · exact Or.inl ⟨vx,Or.inl exc⟩
@@ -381,7 +393,9 @@ theorem clean_side_join {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n) (
     simpa only [B,A,len,base,show (angle+h)-h=angle by ring,show (angle+h)+h=angle+2*h by ring,
       vertex,start_succ,angle,h] using eq
   have delta (u v : ℝ) : L u-L v=(u-v) • (B-A) := by
-    apply Prod.ext <;> dsimp [L,AffineMap.lineMap_apply_module] <;> ring
+    dsimp [L]
+    rw [AffineMap.lineMap_apply_module,AffineMap.lineMap_apply_module]
+    apply Prod.ext <;> dsimp <;> ring
   have rays (u : ℝ) : L u=x+((u-r)*len) • ray base := by
     have eq := delta u r
     rw [chord,smul_smul] at eq
@@ -391,7 +405,9 @@ theorem clean_side_join {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n) (
   rw [← ex.2.2] at atSide
   have conf (u : Fin d.count) (_ : x∈(d.pieces u).vertices) (y : Point) (hy : y∈(d.pieces u).vertices) :
       0 ≤ det (ray base) (y-x) := by
-    have sub : (d.pieces u).region⊆polygon n := by rw [← d.covers]; exact subset_iUnion _ u
+    have sub : (d.pieces u).region⊆polygon n := by
+      rw [← d.covers]
+      exact subset_iUnion (fun j => (d.pieces j).region) u
     have lim := ex.2.1 y (sub (subset_convexHull ℝ _ hy))
     have id : det (ray base) (y-x)=-(dot (normal n k.val) (y-x)) := by
       dsimp [base,angle,h,normal,det,dot,ray]

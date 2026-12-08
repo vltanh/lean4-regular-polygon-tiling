@@ -1,11 +1,12 @@
 module
 
 public import RegularPolygonTiling.CapFreeIncidence
-public import RegularPolygonTiling.AreaSignSearch
+public import RegularPolygonTiling.AreaSign
 public import RegularPolygonTiling.ExtraAreaData
 
 @[expose] public section
 namespace RegularPolygonTiling.CapFree
+noncomputable section
 
 def targets (n : ℕ) : List ℚ := [cornerAngle n,1,2]
 
@@ -40,10 +41,10 @@ private theorem emits {ι : Type*} {n : ℕ} (S : System ι n) (i j : ι)
   have c : 1-S.a-S.b=S.c := by linarith [S.sum]
   change _ ∈ emit n v w t u
   simp only [emit,a,b,c]
-  simp [h,S.positive,S.ab,S.bc]
+  simp [show v.rankDet w ≠ 0 from h,S.positive,S.ab,S.bc]
 
-def equalRows (n : ℕ) : List Key :=
-  (List.range 7).flatMap fun r => (List.range r).flatMap fun (p : ℕ) =>
+def equalRowsAt (n r : ℕ) : List Key :=
+  (List.range r).flatMap fun (p : ℕ) =>
     (targets n).flatMap fun t =>
       if t < (r : ℚ) then
         let a := ((r:ℚ)-t)/((r:ℚ)-p)
@@ -52,9 +53,12 @@ def equalRows (n : ℕ) : List Key :=
             (targets n).flatMap fun u => emit n ⟨p,r,r⟩ ⟨P,Q,R⟩ t u
       else []
 
-def oppositeRows (n : ℕ) : List Key :=
+def equalRows (n : ℕ) : List Key :=
+  (List.range 7).flatMap (equalRowsAt n)
+
+def oppositeRowsAt (n Q : ℕ) : List Key :=
   (List.range 7).flatMap fun r => (List.range r).flatMap fun q =>
-    (List.range 7).flatMap fun R => (List.range (2*max n 6+1)).flatMap fun Q =>
+    (List.range 7).flatMap fun R =>
       if R < Q then
         let h := r-q
         let H := Q-R
@@ -66,6 +70,9 @@ def oppositeRows (n : ℕ) : List Key :=
                 if p*H+P*h < m then emit n ⟨p,q,r⟩ ⟨P,Q,R⟩ t u else []
           else []
       else []
+
+def oppositeRows (n : ℕ) : List Key :=
+  (List.range (2*max n 6+1)).flatMap (oppositeRowsAt n)
 
 /-- Exhaustive seed keys without a restriction on corner incidence. -/
 def candidates (n : ℕ) : List Key :=
@@ -85,6 +92,8 @@ theorem System.candidate {ι : Type*} {n : ℕ} (S : System ι n) (hn : 3 ≤ n)
     let v := S.v i; let w := S.v j
     obtain ⟨_,r₁,_⟩ := S.third_bound hn i hi
     obtain ⟨t₂,r₂,_⟩ := S.third_bound hn j hj
+    change v.r ≤ 6 at r₁
+    change w.r ≤ 6 at r₂
     have hpos : 0 < (v.r : ℚ)-v.p := sub_pos.mpr (by exact_mod_cast pr)
     have ea : ((v.r:ℚ)-S.t i)/((v.r:ℚ)-v.p) = S.a := by
       apply (div_eq_iff hpos.ne').2
@@ -103,7 +112,7 @@ theorem System.candidate {ι : Type*} {n : ℕ} (S : System ι n) (hn : 3 ≤ n)
       unfold Counts.rankDet
       rw [show v.q=v.r from eq,sub_self,zero_mul,sub_zero]
       exact mul_ne_zero ne₁ ne₂
-    simp only [equalRows,List.mem_flatMap,List.mem_range]
+    simp only [equalRows,equalRowsAt,List.mem_flatMap,List.mem_range]
     refine ⟨v.r,by omega,v.p,pr,S.t i,S.weight i hi,?_⟩
     rw [if_pos tr,ea]
     simp only [List.mem_flatMap,List.mem_range]
@@ -115,6 +124,9 @@ theorem System.candidate {ι : Type*} {n : ℕ} (S : System ι n) (hn : 3 ≤ n)
     let v := S.v i; let w := S.v j
     obtain ⟨_,r₁,_⟩ := S.third_bound hn i hi
     obtain ⟨_,r₂,q₂⟩ := S.third_bound hn j hj
+    change v.r ≤ 6 at r₁
+    change w.r ≤ 6 at r₂
+    change w.q ≤ 2*max n 6 at q₂
     let h := v.r-v.q
     let H := w.q-w.r
     let m := v.r*H+w.r*h
@@ -132,8 +144,8 @@ theorem System.candidate {ι : Type*} {n : ℕ} (S : System ι n) (hn : 3 ≤ n)
       nlinarith only [det]
     have pbound : v.p ≤ m/H := (Nat.le_div_iff_mul_le Hp).2 (by omega)
     have Pbound : w.p ≤ (m-v.p*H)/h := (Nat.le_div_iff_mul_le hp).2 (by omega)
-    simp only [oppositeRows,List.mem_flatMap,List.mem_range]
-    refine ⟨v.r,by omega,v.q,lo,w.r,by omega,w.q,by omega,?_⟩
+    simp only [oppositeRows,oppositeRowsAt,List.mem_flatMap,List.mem_range]
+    refine ⟨w.q,by omega,v.r,by omega,v.q,lo,w.r,by omega,?_⟩
     rw [if_pos up]
     have gap : (S.t j-w.r)*h < ((v.r:ℚ)-S.t i)*H := by
       rw [hrat,Hrat]
@@ -160,34 +172,86 @@ private def otherKeys : List Key :=
 private instance (k : Key) : Decidable (CanonicalQ k) := by unfold CanonicalQ; infer_instance
 private instance (k : Key) : Decidable (TipShape k) := by unfold TipShape; infer_instance
 
-private def checked (n : ℕ) : Bool := (candidates n).all fun k =>
+private def checkedKey (k : Key) : Bool :=
   !areaSignTest k || decide (CanonicalQ k ∨ TipShape k ∨
       k ∈ records.map Record.key ∨ k ∈ extraAreaKeys ∨ k ∈ otherKeys)
+
+private def checked (n : ℕ) : Bool := (candidates n).all checkedKey
+
+private theorem checked_of_parts (n : ℕ)
+    (equal : ∀ r < 7, (equalRowsAt n r).all checkedKey = true)
+    (opposite : ∀ q < 2*max n 6+1, (oppositeRowsAt n q).all checkedKey = true) :
+    checked n = true := by
+  simpa only [checked,candidates,equalRows,oppositeRows,List.all_append,List.all_flatMap,
+    Bool.and_eq_true_iff,List.all_eq_true,List.mem_range] using And.intro equal opposite
+
 
 section
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
-private theorem checked_5 : checked 5 = true := by decide +kernel
-private theorem checked_7 : checked 7 = true := by decide +kernel
-private theorem checked_8 : checked 8 = true := by decide +kernel
-private theorem checked_9 : checked 9 = true := by decide +kernel
-private theorem checked_10 : checked 10 = true := by decide +kernel
-private theorem checked_11 : checked 11 = true := by decide +kernel
-private theorem checked_12 : checked 12 = true := by decide +kernel
-private theorem checked_13 : checked 13 = true := by decide +kernel
-private theorem checked_14 : checked 14 = true := by decide +kernel
-private theorem checked_15 : checked 15 = true := by decide +kernel
-private theorem checked_16 : checked 16 = true := by decide +kernel
-private theorem checked_17 : checked 17 = true := by decide +kernel
-private theorem checked_18 : checked 18 = true := by decide +kernel
-private theorem checked_19 : checked 19 = true := by decide +kernel
-private theorem checked_20 : checked 20 = true := by decide +kernel
-private theorem checked_21 : checked 21 = true := by decide +kernel
-private theorem checked_22 : checked 22 = true := by decide +kernel
-private theorem checked_23 : checked 23 = true := by decide +kernel
-private theorem checked_24 : checked 24 = true := by decide +kernel
-private theorem checked_30 : checked 30 = true := by decide +kernel
-private theorem checked_42 : checked 42 = true := by decide +kernel
+private theorem checked_5 : checked 5 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_7 : checked 7 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_8 : checked 8 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_9 : checked 9 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_10 : checked 10 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_11 : checked 11 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_12 : checked 12 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_13 : checked 13 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_14 : checked 14 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_15 : checked 15 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_16 : checked 16 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_17 : checked 17 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_18 : checked 18 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_19 : checked 19 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_20 : checked 20 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_21 : checked 21 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_22 : checked 22 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_23 : checked 23 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_24 : checked 24 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_30 : checked 30 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
+private theorem checked_42 : checked 42 = true := by
+  apply checked_of_parts
+  all_goals intro i hi; interval_cases i <;> decide +kernel
 end
 
 private theorem all_checked (n : ℕ) (hf : n ∈ finiteOrders) : checked n=true := by
@@ -215,18 +279,18 @@ private theorem all_checked (n : ℕ) (hf : n ∈ finiteOrders) : checked n=true
   · exact checked_30
   · exact checked_42
 
-private def rowScore (v : Counts) : ℤ := -4*(v.p:ℤ)+3*v.q+v.r
+def rowScore (v : Counts) : ℤ := -4*(v.p:ℤ)+3*v.q+v.r
 
-private def boundedProfiles (k : Key) : List Counts :=
+def boundedProfiles (k : Key) : List Counts :=
   profiles (2*k.denominator/k.a) (2*k.denominator/k.b) (2*k.denominator/k.c)
 
-private def cornerProfiles (k : Key) := (boundedProfiles k).filter fun v =>
+def cornerProfiles (k : Key) := (boundedProfiles k).filter fun v =>
   decide (v.weight k=cornerAngle k.sides)
 
-private def noncornerProfiles (k : Key) := (boundedProfiles k).filter fun v =>
+def noncornerProfiles (k : Key) := (boundedProfiles k).filter fun v =>
   decide (v.weight k=1 ∨ v.weight k=2)
 
-private def balanceObstruction (k : Key) : Bool :=
+def balanceObstruction (k : Key) : Bool :=
   (cornerProfiles k).isEmpty ||
     ((cornerProfiles k).all (fun v => decide (0 < rowScore v)) &&
       (noncornerProfiles k).all (fun v => decide (0 ≤ rowScore v)))
@@ -244,50 +308,6 @@ private theorem inBounds {k : Key} {v : Counts}
   · exact (Nat.le_div_iff_mul_le ha).mpr (by omega)
   · exact (Nat.le_div_iff_mul_le hb).mpr (by omega)
   · exact (Nat.le_div_iff_mul_le hc).mpr (by omega)
-
-def keydata (k : Key) : Prop :=
-  0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c=k.denominator
-
-noncomputable section
-
-theorem expands (k : Key) (v : Counts) :
-    (v.p:ℚ)*k.qa+(v.q:ℚ)*k.qb+(v.r:ℚ)*k.qc=v.weight k := by
-  simp only [Key.qa,Key.qb,Key.qc,Counts.weight,Nat.cast_add,Nat.cast_mul]
-  ring
-
-def asSystem (k : Key) (d : LabelledDissection k) (hn : AllowedOrder k.sides)
-    (key : keydata k) (irr : d.irregular) : System Point k.sides where
-  M := tilingVertices k.sides d.pieces
-  v := vertexCounts d.pieces
-  a := k.qa
-  b := k.qb
-  c := k.qc
-  positive := by
-    obtain ⟨a,_,_,_⟩ := key
-    exact div_pos (by exact_mod_cast a) (by exact_mod_cast (show 0 < k.denominator by omega))
-  ab := div_le_div_of_nonneg_right (by exact_mod_cast key.2.1) (Nat.cast_nonneg _)
-  bc := div_le_div_of_nonneg_right (by exact_mod_cast key.2.2.1) (Nat.cast_nonneg _)
-  sum := by
-    obtain ⟨a,_,_,t⟩ := key
-    have den : (k.denominator:ℚ)≠0 := by exact_mod_cast (show k.denominator≠0 by omega)
-    unfold Key.qa Key.qb Key.qc
-    rw [← add_div,← add_div,← Nat.cast_add,← Nat.cast_add,t,div_self den]
-  balanceP := by
-    obtain ⟨p,_,r⟩ := total_vertex_counts k.sides d.pieces
-    exact_mod_cast (p.trans r.symm)
-  balanceQ := by
-    obtain ⟨_,q,r⟩ := total_vertex_counts k.sides d.pieces
-    exact_mod_cast (q.trans r.symm)
-  weight := by
-    intro i hi
-    obtain ⟨corn,non⟩ := labelled_vertex_weights k d hn.1
-    rw [expands]
-    by_cases ci : i∈polygonCorners k.sides
-    · simp [(corn i ci).2]
-    · rcases non i hi ci with h|h <;> simp [h]
-  rank := by
-    let E : RealDissection k.sides := ⟨d.prototype,d.nd,d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
-    exact irregular_incidence_rank k.sides hn E irr
 
 private theorem obstruction_impossible (k : Key) (d : LabelledDissection k)
     (hn : AllowedOrder k.sides) (key : keydata k) (bad : balanceObstruction k=true) : False := by
@@ -334,7 +354,7 @@ private theorem obstruction_impossible (k : Key) (d : LabelledDissection k)
 /-- Start at the largest index. A failing low positive index gives an
 equally early failure at the complementary index, without creating a list
 of all units or allocating a list of length equal to the full period. -/
-private def checkSigns (k : Key) : ℕ → Bool
+def checkSigns (k : Key) : ℕ → Bool
   | 0 => true
   | j+1 => decide (Nat.Coprime j (Area.order k) → 0 ≤ signProduct k j) && checkSigns k j
 
@@ -358,17 +378,28 @@ private theorem signs_from_area (k : Key) (h : areaSignTest k=true) :
   intro j hj
   exact of_decide_eq_true (List.all_eq_true.mp h _ (List.mem_range.mpr hj))
 
+def orderKey (k : Key) : Bool :=
+  !checkSigns k (Area.order k) || (decide (CanonicalQ k ∨ TipShape k ∨
+    k∈records.map Record.key ∨ k∈extraAreaKeys ∨ k∈largeAreaKeys) || balanceObstruction k)
+
 /-- A finite arithmetic test for a specified order. Every operand is computed
 from integer counts and rational angle keys. The supplied obstruction tables
 and a separating linear form account for noncanonical keys. -/
-def orderTest (n : ℕ) : Bool := (candidates n).all fun k =>
-  !checkSigns k (Area.order k) || (decide (CanonicalQ k ∨ TipShape k ∨
-    k∈records.map Record.key ∨ k∈extraAreaKeys ∨ k∈largeAreaKeys) || balanceObstruction k)
+def orderTest (n : ℕ) : Bool := (candidates n).all orderKey
+
+theorem orderTest_of_parts (n : ℕ)
+    (equal : ∀ r < 7, (equalRowsAt n r).all orderKey = true)
+    (opposite : ∀ q < 2*max n 6+1, (oppositeRowsAt n q).all orderKey = true) :
+    orderTest n = true := by
+  simpa only [orderTest,candidates,equalRows,oppositeRows,List.all_append,List.all_flatMap,
+    Bool.and_eq_true_iff,List.all_eq_true,List.mem_range] using And.intro equal opposite
 
 theorem order_test_at_finite {n : ℕ} (finite : n∈finiteOrders) : orderTest n=true := by
   apply List.all_eq_true.mpr
   intro k hk
+  unfold orderKey
   have h := List.all_eq_true.mp (all_checked n finite) k hk
+  unfold checkedKey at h
   by_cases sig : checkSigns k (Area.order k)=true
   · have area : areaSignTest k=true := by
       apply List.all_eq_true.mpr
@@ -398,6 +429,7 @@ theorem alternatives_of_order_test (k : Key) (d : LabelledDissection k) (hn : Al
   change pack k.sides k.qa k.qb k.qc ∈ candidates k.sides at mem
   rw [key.2.2.2.2] at mem
   have test := List.all_eq_true.mp checked k mem
+  unfold orderKey at test
   rw [signs_from_area k (actual_area_sign k d hn.1 data)] at test
   simp only [Bool.not_true,Bool.false_or,Bool.or_eq_true_iff,decide_eq_true_eq] at test
   exact test.resolve_right (obstruction_impossible k d hn data)

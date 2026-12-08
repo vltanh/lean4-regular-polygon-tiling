@@ -32,7 +32,7 @@ private theorem choices : ∀ (p : Fin 5) (q r : Fin 8) (j : Fin 3), q.val < r.v
 
 /-- Every positive-angle large-order half-corner that survives integral
 vertex balance has one of five specified values for its smaller companion. -/
-theorem five_small {ι : Type*} (n : ℕ) (hn : 421 ≤ n) (M : Finset ι) (v : ι→Counts)
+theorem five_small {ι : Type*} (n : ℕ) (hn : 421 ≤ n) (M : Finset ι) (v : ι → Counts)
     (a b c : ℚ) (half : a=cornerAngle n/2) (bp : 0 < b) (bc : b ≤ c) (sum : a+b+c=1)
     (balanceP : (∑ i∈M, ((v i).p:ℤ))=∑ i∈M,((v i).r:ℤ))
     (balanceQ : (∑ i∈M, ((v i).q:ℤ))=∑ i∈M,((v i).r:ℤ))
@@ -48,7 +48,7 @@ theorem five_small {ι : Type*} (n : ℕ) (hn : 421 ≤ n) (M : Finset ι) (v : 
   obtain ⟨pc,rc⟩ := row_bounds n p q r a b c T (by omega) half bp bc sum rfl target qr
   have nr : (421:ℚ) ≤ n := by exact_mod_cast hn
   have np : (0:ℚ) < n := by linarith
-  have ea : 2*(n:ℚ)*a=n-2 := by rw [half,cornerAngle]; field_simp [np.ne']; ring
+  have ea : 2*(n:ℚ)*a=n-2 := by rw [half,cornerAngle]; field_simp [np.ne'] <;> ring
   have data : ∃ j : Fin 3, T*n=(top j:ℚ)*n+(shift j:ℚ) := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at target
     rcases target with z|z|z
@@ -63,7 +63,10 @@ theorem five_small {ι : Type*} (n : ℕ) (hn : 421 ≤ n) (M : Finset ι) (v : 
   let V : ℤ := 2*((r:ℤ)-p-shift j)
   let W : ℤ := 2*(shift j+p-q)
   have tag := choices ⟨p,pc⟩ ⟨q,by omega⟩ ⟨r,rc⟩ j qr
-  change (2 ≤ H ∧ H ≤ 14) ∧ (-32 ≤ V ∧ V ≤ 32) ∧ (-32 ≤ W ∧ W ≤ 32) ∧ _ at tag
+  change (2 ≤ H ∧ H ≤ 14) ∧ (-32 ≤ V ∧ V ≤ 32) ∧ (-32 ≤ W ∧ W ≤ 32) ∧
+    (B < 0 ∨ C < B ∨ (C=B ∧ W < V) ∨
+      (B=0 ∧ (V ≤ 0 ∨ 3*V=2*H ∨ V=H ∨ 3*V=4*H ∨ V=2*H ∨ V=4*H)) ∨
+      ((H ≤ 10*A ∧ H ≤ 10*B ∧ H ≤ 10*C) ∧ (-14 ≤ V ∧ V ≤ 14) ∧ (-14 ≤ W ∧ W ≤ 14))) at tag
   obtain ⟨bound,vlim,wlim,tag⟩ := tag
   have ha : (H:ℚ)*n*a=(A:ℚ)*n+(-H:ℤ) := by
     dsimp [H,A]; push_cast; linear_combination ((r:ℚ)-q)*ea

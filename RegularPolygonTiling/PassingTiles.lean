@@ -9,6 +9,7 @@ open LocalAngles MeasureTheory Set
 open scoped ENNReal
 
 private theorem angular_cap (K : Set Point) (x : Point) : (angularMeasure K x).toReal ≤ 2*Real.pi := by
+  letI : Fact (0 < 2*Real.pi) := ⟨by positivity⟩
   have le : angularMeasure K x ≤ ENNReal.ofReal (2*Real.pi) := by
     rw [angularMeasure,← AddCircle.measure_univ]
     exact measure_mono (subset_univ _)

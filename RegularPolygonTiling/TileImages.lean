@@ -92,7 +92,10 @@ private theorem corner_image {k : Key} {j : ℕ} (hn : 0 < k.sides) (dp : 0 < k.
   let s : ℝ := if 0 < det (y-x) (z-x) then 1 else -1
   have sign : s=1 ∨ s= -1 := by dsimp [s]; split <;> simp
   have ori : 0 < s*det (y-x) (z-x) := by
-    dsimp [s]; split <;> simp_all <;> linarith
+    by_cases pos : 0 < det (y-x) (z-x)
+    · simpa only [s,if_pos pos,one_mul] using pos
+    · have neg : det (y-x) (z-x) < 0 := lt_of_le_of_ne (le_of_not_gt pos) nd
+      simpa only [s,if_neg pos,neg_one_mul] using neg_pos.mpr neg
   have posV : (0:ℝ) < v := by exact_mod_cast vp
   have valid : (v:ℝ) < k.denominator := by exact_mod_cast vd
   have den : (0:ℝ) < k.denominator := by exact_mod_cast dp
@@ -133,7 +136,8 @@ private theorem corner_image {k : Key} {j : ℕ} (hn : 0 < k.sides) (dp : 0 < k.
   have decomp : (j:ℝ)*a=Real.pi*R+(q:ℝ)*Real.pi := by
     have f : (j:ℝ)*v=((j*v)%k.denominator:ℕ)+(k.denominator:ℝ)*q := by
       exact_mod_cast (Nat.mod_add_div (j*v) k.denominator).symm
-    dsimp only [a,R,residueAngle]; field_simp [den.ne']; linear_combination Real.pi*f
+    dsimp only [a,R,residueAngle]; field_simp [den.ne']
+    nlinarith only [f,congrArg (fun x : ℝ => Real.pi*x) f]
   have cs : Real.cos ((j:ℝ)*a)=η*Real.cos (Real.pi*R) := by rw [decomp,Real.cos_add_nat_mul_pi]
   have ss : Real.sin ((j:ℝ)*a)=η*Real.sin (Real.pi*R) := by rw [decomp,Real.sin_add_nat_mul_pi]
   let P := (F l*F h)*η
@@ -219,8 +223,10 @@ theorem tile_image_exists (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sid
       (List.Perm.swap _ _ _).trans (List.Perm.cons _ (List.Perm.swap _ _ _))
     have nd : t.nondegenerate := by
       apply sub_ne_zero.mp
+      change t.cross ≠ 0
       have h := abs_cross_of_congruent (d.congruent i)
-      exact fun z => (sub_ne_zero.mpr d.nd) (abs_eq_zero.mp (by rw [← h]; exact abs_eq_zero.mpr z))
+      change |t.cross| = |d.prototype.cross| at h
+      exact fun z => (sub_ne_zero.mpr d.nd) (abs_eq_zero.mp (h.symm.trans (abs_eq_zero.mpr z)))
     have run {x y z : Point} {v : ℕ} (edge : IsTileEdge t x y z) (vp : 0 < v) (vd : v < k.denominator)
         (ang : angleAt x y z=(v:ℝ)/k.denominator) := corner_image np dp cd φ F transform
           (grid i x y z edge) (RadialFans.edge_det edge nd) vp vd ang
@@ -251,6 +257,7 @@ theorem tile_image_exists (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sid
     have diff : p-x=(u*r) • ray ((q:ℝ)*gridStep (mesh k)) := by
       dsimp [p]
       rw [AffineMap.lineMap_apply_module',add_sub_cancel_right,edgeGrid,smul_smul]
+      rfl
     have P := transform x p q (u*r) diff
     have rn : F r≠0 := by simpa using rp.ne'
     apply mem_affineSpan_pair_iff_exists_lineMap_eq.mpr
@@ -268,7 +275,7 @@ theorem tile_image_exists (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sid
     let code : ℤ := 4*(k.denominator:ℤ)*i
     have order : (code:ℝ)*gridStep (mesh k)=start k.sides i := by
       dsimp [code,gridStep,mesh,start,halfStep]; push_cast
-      field_simp [show (k.sides:ℝ)≠0 by exact_mod_cast np.ne',show (k.denominator:ℝ)≠0 by exact_mod_cast dp.ne']; ring
+      field_simp [show (k.sides:ℝ)≠0 by exact_mod_cast np.ne',show (k.denominator:ℝ)≠0 by exact_mod_cast dp.ne'] <;> ring
     have h := transform 0 (vertex k.sides i) code 1 (by simp [order,vertex])
     simpa [φ,imagePoint,order,one] using h
 

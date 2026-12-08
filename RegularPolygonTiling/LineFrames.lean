@@ -89,7 +89,15 @@ theorem unique_source {sw : Bool} {x y z : Point} (h : F.Route sw x z) (k : F.Ro
       F.I.IsEndpoint (F.frame.axis q) ∧ F.J.IsEndpoint (F.frame.axis q) :=
     s.2.elim BankStart.endpoints (fun b => b.endpoints.symm)
   have hx := endpoints h.1; have hy := endpoints k.1
-  apply F.frame.inj_on_line (F.line_eq ▸ h.1.1) (F.line_eq ▸ k.1.1)
+  have xl : F.f x = F.c := by
+    change x ∈ {v | F.f v = F.c}
+    rw [← F.line_eq]
+    exact h.1.1
+  have yl : F.f y = F.c := by
+    change y ∈ {v | F.f v = F.c}
+    rw [← F.line_eq]
+    exact k.1.1
+  apply F.frame.inj_on_line xl yl
   rcases h.2.2 with h|h <;> rcases k.2.2 with k|k
   · exact h.unique k hx hy
   · exact (h.switch.endpoints.2 k.switch.endpoints.1).elim
@@ -132,7 +140,10 @@ theorem terminal {sw : Bool} {x z : Point} (r : F.Route sw x z) :
     SideSwitch d sw z ∧ (∃ k,z∈(d.pieces k).vertices) ∧
       ∃ (g : Point →ₗ[ℝ] ℝ) (b : ℝ) (_ : g≠0), line={v | g v=b} ∧
         ∃ j : EdgeIndex d g b,z∈openSegment ℝ j.left j.right ∧ j.val.1∈passingTiles d z := by
-  have atZ : F.f z=F.c := F.line_eq ▸ r.2.1
+  have atZ : F.f z=F.c := by
+    change z ∈ {v | F.f v = F.c}
+    rw [← F.line_eq]
+    exact r.2.1
   have revLine : line={v | (-F.f) v= -F.c} := by simpa using F.line_eq
   rcases r.2.2 with h|h
   · obtain ⟨s,v,j,m,p⟩ := switch_data F.nf (neg_ne_zero.mpr F.nf) F.frame F.frame.opposite sw
@@ -157,7 +168,13 @@ theorem IsRoute.unique_source {n : ℕ} {d : RealDissection n} {sw : Bool} {x y 
   obtain ⟨_,_,f',c',nf',KF,j,_,q⟩ := K.chart.terminal g
   have zl : z∈L.val := h.2.1
   have zk : z∈K.val := g.2.1
-  have eq := terminal_line_unique v nf nf' i j mid (LF ▸ zl) (KF ▸ zk) p q
+  have lf : f z = c := by
+    change z ∈ {v | f v = c}
+    rwa [← LF]
+  have kf : f' z = c' := by
+    change z ∈ {v | f' v = c'}
+    rwa [← KF]
+  have eq := terminal_line_unique v nf nf' i j mid lf kf p q
   have lk : L=K := Subtype.ext (LF.trans (eq.trans KF.symm))
   subst K; exact L.chart.unique_source h g
 

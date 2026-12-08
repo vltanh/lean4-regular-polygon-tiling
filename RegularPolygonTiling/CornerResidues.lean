@@ -37,6 +37,7 @@ private theorem weighted_exact (k : Key) (v : Counts) (j : ℕ) (hn : 0 < k.side
   have delta : (W:ℝ)/D-(1-2*((j%n:ℕ):ℝ)/n)=(z:ℝ) := by
     dsimp only [z,H,W]
     push_cast at ori ⊢
+    simp only [Int.ofNat_ediv_ofNat,Int.cast_natCast]
     field_simp [np.ne',dp.ne']
     linear_combination (v.p:ℝ)*n*decomp k.a + (v.q:ℝ)*n*decomp k.b +
       (v.r:ℝ)*n*decomp k.c + (j:ℝ)*ori + (2:ℝ)*D*rem
@@ -50,14 +51,19 @@ private theorem weighted_exact (k : Key) (v : Counts) (j : ℕ) (hn : 0 < k.side
     have rpos : (0:ℝ) < (j%n:ℕ) := by exact_mod_cast hpos
     have rp := div_pos (mul_pos two_pos rpos) np
     linarith
-  have ez : z=0 := by have l : (-1:ℤ) < z := by exact_mod_cast nz; have u : z ≤ 0 := by exact_mod_cast zn; omega
+  have ez : z=0 := by
+    have l : (-1:ℤ) < z := by exact_mod_cast nz
+    have u : z ≤ 0 := by exact_mod_cast zn
+    omega
   rw [ez,Int.cast_zero] at delta
   change n*W=D*(n-2*(j%n))
   have realEq : (n:ℝ)*(W:ℝ)=(D:ℝ)*((n:ℝ)-(2:ℝ)*((j%n:ℕ):ℝ)) := by
     field_simp [np.ne',dp.ne'] at delta
     linarith
+  have le : 2*(j%n) ≤ n := half.le
   exact_mod_cast (show ((n*W:ℕ):ℝ)=((D*(n-2*(j%n)):ℕ):ℝ) by
-    push_cast [Nat.cast_sub half.le]; exact realEq)
+    rw [Nat.cast_mul,Nat.cast_mul,Nat.cast_sub le,Nat.cast_mul,Nat.cast_ofNat]
+    exact realEq)
 
 /-- Changing the common denominator multiplies every residue by the same
 integer. A character of the smaller period lifts to one of the full mesh. -/

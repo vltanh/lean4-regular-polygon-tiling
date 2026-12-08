@@ -11,7 +11,8 @@ open Set Fan MismatchRouting
 
 def carrier (a b : Point) : Set Point := {w | det (b-a) (w-a)=0}
 
-theorem ends_carrier (a b : Point) : a∈carrier a b ∧ b∈carrier a b := by simp [carrier,det]
+theorem ends_carrier (a b : Point) : a∈carrier a b ∧ b∈carrier a b := by
+  simp [carrier,det] <;> ring
 
 theorem det_reverse (u v : Point) : det u v= -det v u := by dsimp [det]; ring
 

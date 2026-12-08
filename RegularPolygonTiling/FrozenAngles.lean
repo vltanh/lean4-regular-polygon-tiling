@@ -9,7 +9,7 @@ namespace RegularPolygonTiling.HalfCorner
 positive-constant cases the local incidence equations separate into their
 two integer coefficients. Summing the second coefficient over all vertices
 then contradicts the strictly negative contribution of an original corner. -/
-theorem frozen_impossible {ι : Type*} {n : ℕ} (hn : 421 ≤ n) (M : Finset ι) (v : ι→Counts)
+theorem frozen_impossible {ι : Type*} {n : ℕ} (hn : 421 ≤ n) (M : Finset ι) (v : ι → Counts)
     (a b c : ℚ) (balanceP : (∑ i∈M, ((v i).p:ℤ))=∑ i∈M,((v i).r:ℤ))
     (balanceQ : (∑ i∈M, ((v i).q:ℤ))=∑ i∈M,((v i).r:ℤ))
     (weight : ∀ i∈M, (v i).p*a+(v i).q*b+(v i).r*c∈[cornerAngle n,1,2])
@@ -90,7 +90,8 @@ theorem frozen_impossible {ι : Type*} {n : ℕ} (hn : 421 ≤ n) (M : Finset ι
   obtain ⟨i,hi,cornerAt⟩ := corner
   have neg := Finset.sum_lt_sum all ⟨i,hi,by rw [cut i cornerAt]; omega⟩
   have zero : ∑ i∈M,score i=0 := by
-    simp only [score,Finset.sum_add_distrib,← Finset.sum_mul,balanceP,balanceQ]
+    simp only [score,Finset.sum_add_distrib,← Finset.sum_mul]
+    rw [balanceP,balanceQ]
     linear_combination (∑ i∈M,((v i).r:ℤ))*sum
   simpa only [zero,Finset.sum_const_zero,lt_self_iff_false] using neg
 

@@ -44,7 +44,7 @@ private theorem after_prefix {I : CutIntervals ι} {s t : ℝ} {list : List ι}
     | nil => simp only [List.nil_append,List.cons.injEq] at split; simp [← split.1]
     | cons a p =>
       simp only [List.cons_append,List.cons.injEq] at split
-      have rec := ih split.2
+      have next := ih split.2
       rw [← split.1]; simp only [List.map_cons,List.sum_cons]; linarith
 
 private theorem map_split {α β : Type*} (f : α→β) (w : List α) (p q : List β) (h : β)
@@ -136,7 +136,10 @@ theorem run_end_of_chains (I : CutIntervals ι) (J : CutIntervals κ)
   rw [runlen] at il
   have pred : ∃ e,I.hi e=z ∧ tag e=A := by
     cases pre : pp.reverse with
-    | nil => have l0 : pp=[] := by simpa using congrArg List.reverse pre; simp [l0] at plen; omega
+    | nil =>
+      have l0 : pp=[] := by simpa using congrArg List.reverse pre
+      simp [l0] at plen
+      omega
     | cons e tail' =>
       have ep : pp=tail'.reverse++[e] := by simpa using congrArg List.reverse pre
       have idx : i::u=tail'.reverse++e::ii::tail := by simpa [ep,List.append_assoc] using up
@@ -169,9 +172,9 @@ theorem run_end_of_chains (I : CutIntervals ι) (J : CutIntervals κ)
         · exact ih v h
     rw [← show I.lo ii=z from il]
     exact aux cu ii (by rw [up]; simp)
-  obtain ⟨prefix,rest',split,eqx⟩ := endpoint_prefix cv (start ▸ lx) (xz.le.trans zz) pair.2
+  obtain ⟨initial,rest',split,eqx⟩ := endpoint_prefix cv (start ▸ lx) (xz.le.trans zz) pair.2
   rw [chain_mass other a b c leno,← start] at eqx
-  have cutBelow : other j::v.map other=prefix.map other++rest'.map other := by simpa using congrArg (List.map other) split
+  have cutBelow : other j::v.map other=initial.map other++rest'.map other := by simpa using congrArg (List.map other) split
   exact avoid h hp (plen ▸ hk) _ _ cutBelow (by linarith only [hx,eqx])
 
 /-- A terminal cannot arise from two different sources on the same oriented
@@ -226,8 +229,9 @@ theorem real_run_end {n : ℕ} (d : RealDissection n) (f : Point →ₗ[ℝ] ℝ
     (yes : i.val.2=A) (no : j.val.2≠A)
     (extreme : ¬InSideCone (sideLength d.prototype.q d.prototype.r) (sideLength d.prototype.r d.prototype.p)
       (sideLength d.prototype.p d.prototype.q)) :
-    ∃ z,CutIntervals.RunEnd (EdgeIndex.intervals F nf) (EdgeIndex.intervals F.opposite (neg_ne_zero.mpr nf))
-      (fun k => k.val.2) ((EdgeIndex.intervals F nf).lo i) z := by
+    ∃ z,CutIntervals.RunEnd (EdgeIndex.intervals F nf)
+      (EdgeIndex.intervals (d:=d) F.opposite (neg_ne_zero.mpr nf))
+      (fun k : EdgeIndex d f c => k.val.2) ((EdgeIndex.intervals F nf).lo i) z := by
   obtain ⟨t,u,v,cu,cv,_⟩ := geometric_words d f nf c F i j above below start
   obtain ⟨ap,bp,cp,_⟩ := SideRatio.triangle_metric d.prototype d.nd
   exact CutIntervals.run_end_of_chains _ _ _ _ _ _ _ ap bp cp extreme

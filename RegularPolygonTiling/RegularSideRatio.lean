@@ -50,8 +50,8 @@ private theorem longer_chord (n : ℕ) (hn : AllowedOrder n) :
   have pos : 0 < θ := div_pos (mul_pos (by norm_num) Real.pi_pos) np
   have per : (n:ℝ)*θ=2*Real.pi := by dsimp [θ]; field_simp [np.ne']
   obtain ⟨j,jlo,jhi,cop⟩ := interior_unit n hn
-  have low : θ < (j:ℝ)*θ := by simpa using mul_lt_mul_of_pos_right
-    (show (1:ℝ) < j by exact_mod_cast jlo) pos
+  have low : θ < (j:ℝ)*θ := by
+    simpa only [one_mul] using mul_lt_mul_of_pos_right (show (1:ℝ) < j by exact_mod_cast jlo) pos
   have high : θ < 2*Real.pi-(j:ℝ)*θ := by
     have hj : (j:ℝ)+1 < n := by exact_mod_cast jhi
     nlinarith [mul_lt_mul_of_pos_right hj pos,per]
@@ -273,8 +273,13 @@ theorem paired_sides_equal_of_ratio {n : ℕ} (d : RealDissection n) (hn : Allow
   have posRad : 0 ≤ (B:ℝ)+(C:ℝ)*y := by
     rw [Br,Cr]
     have yy : 0 ≤ y := le_of_lt (xp.trans xy)
-    rcases ss with h|h <;> rw [h] <;> push_cast <;>
-      nlinarith [mul_nonneg qp.le yy,mul_nonneg qp.le (sub_nonneg.mpr yle),sq_nonneg ((q:ℝ)-1)]
+    rcases ss with h|h
+    · rw [h,Rat.cast_one]
+      positivity
+    · rw [h,Rat.cast_neg,Rat.cast_one]
+      have eq : ((q:ℝ)- -1)^2 + 2*(-1)*(q:ℝ)*y = ((q:ℝ)-1)^2 + 2*q*(2-y) := by ring
+      rw [eq]
+      exact add_nonneg (sq_nonneg _) (mul_nonneg (mul_nonneg (by norm_num) qp.le) (sub_nonneg.mpr yle))
   exact SideRatio.radical_exclusion x y xp xy A w B C L AP (by positivity) BP LP posRad r r0 rr edge transfer
 
 /-- The nonnegative rational combinations of two lengths. This is the

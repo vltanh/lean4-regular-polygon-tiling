@@ -64,7 +64,7 @@ theorem thirds_half_impossible (k : Key) (d : LabelledDissection k) (hn : 421 �
   have eu : e%n=u := by
     change (c*n+u)%n=u
     rw [Nat.add_comm,Nat.add_mul_mod_self_right,Nat.mod_eq_of_lt (by omega)]
-  have jn : j%n=u := (cong.of_dvd nm).trans eu
+  have jn : j%n=u := (show j%n=e%n from cong.of_dvd nm).trans eu
   have rs := area_residue_sum k d (by omega) key j (unit.of_dvd_right all)
     (by change 2*(j%n) < n; rw [jn]; omega)
   change (j*k.a)%D+(j*k.b)%D+(j*k.c)%D=D at rs
@@ -83,10 +83,12 @@ theorem thirds_half_impossible (k : Key) (d : LabelledDissection k) (hn : 421 �
     have eq : e=c*n+u := rfl
     nlinarith only [y,o,p,q,eq]
   have rHalf : (j*(n-2))%(2*n)=n-2*u := by
-    apply ((cong.of_dvd m2).mul_right (n-2)).trans
+    have eq : (j*(n-2))%(2*n)=(e*(n-2))%(2*n) := (cong.of_dvd m2).mul_right (n-2)
+    rw [eq]
     rw [eh,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt (by omega)]
   have rSmall : (j*t)%(3*n)=2*n+t*u := by
-    apply ((cong.of_dvd m3).mul_right t).trans
+    have eq : (j*t)%(3*n)=(e*t)%(3*n) := (cong.of_dvd m3).mul_right t
+    rw [eq]
     rcases which with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
     · rw [show e*2=2*n+2*u by dsimp [e]; ring,Nat.mod_eq_of_lt (by omega)]
     · rw [show e*4=(2*n+4*u)+(3*n)*2 by dsimp [e]; ring,Nat.add_mul_mod_self_left,

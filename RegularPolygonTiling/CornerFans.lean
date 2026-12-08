@@ -56,7 +56,9 @@ private theorem no_gap {K : Set Point} (cv : Convex ℝ K) {x : Point} {a b c d 
 private theorem sector_ends {n} (d : RealDissection n) {i : Fin d.count} {x : Point} {a b : ℝ}
     (S : SectorAt (d.pieces i) x a b) :
     (a : Direction)∈directions (polygon n) x ∧ (b : Direction)∈directions (polygon n) x := by
-  have sub : (d.pieces i).region⊆polygon n := by rw [← d.covers]; exact subset_iUnion _ i
+  have sub : (d.pieces i).region⊆polygon n := by
+    rw [← d.covers]
+    exact subset_iUnion (fun j => (d.pieces j).region) i
   have h := edge_mem_vertices S.corners
   exact ⟨⟨sub (h _ (by simp)),S.a,S.ha,sub (h _ (by simp))⟩,
     ⟨sub (h _ (by simp)),S.b,S.hb,sub (h _ (by simp))⟩⟩
@@ -82,7 +84,9 @@ private theorem support_conflict {n} (d : RealDissection n) (hn : 3 ≤ n) (j : 
   have fr : f (ray θ)=0 := by
     rw [ql,map_add,map_smul,smul_eq_mul,fx] at fy
     exact (mul_eq_zero.mp (show l*f (ray θ)=0 by linarith)).resolve_left lp.ne'
-  have sub (k : Fin d.count) : (d.pieces k).region⊆polygon n := by rw [← d.covers]; exact subset_iUnion _ k
+  have sub (k : Fin d.count) : (d.pieces k).region⊆polygon n := by
+    rw [← d.covers]
+    exact subset_iUnion (fun j => (d.pieces j).region) k
   have mem (k : Fin d.count) (v : Label) : labelPoint (d.pieces k) sw v∈(d.pieces k).region :=
     subset_convexHull ℝ _ (labelPoint_mem _ _ _)
   have xi := xt ▸ mem i B

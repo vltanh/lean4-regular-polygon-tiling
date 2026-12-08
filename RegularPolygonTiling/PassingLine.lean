@@ -27,7 +27,11 @@ theorem support_line_unique (f g : Point →ₗ[ℝ] ℝ) (nf : f≠0) (ng : g�
     (by rw [map_sub,fu,fv,sub_self]) (by rw [map_sub,eu,ev,sub_self])
   have rb : r*c=b := by rw [← fu,← all u,eu]
   have nr : r≠0 := by
-    intro zero; apply ng; ext z
+    intro zero
+    apply ng
+    apply LinearMap.ext
+    intro z
+    change g z = 0
     simp [all z,zero]
   ext z
   change f z=c ↔ g z=b

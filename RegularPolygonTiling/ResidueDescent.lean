@@ -1,7 +1,7 @@
 module
 
 public import RegularPolygonTiling.CornerCap
-public import RegularPolygonTiling.AreaSignSearch
+public import RegularPolygonTiling.AreaSign
 
 @[expose] public section
 namespace RegularPolygonTiling
@@ -17,6 +17,7 @@ theorem area_residue_sum (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.side
   let D := k.denominator
   let R (v : ℕ) := (j*v)%D
   let Q (v : ℕ) := (j*v)/D
+  change 2*(j%n) < n at half
   have dp : 0 < D := by dsimp [D]; omega
   have dn : D∣Area.order k :=
     dvd_trans (dvd_mul_left D 2) (Nat.dvd_lcm_right k.sides (2*D))
@@ -47,8 +48,9 @@ theorem area_residue_sum (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.side
   have hs := actual_sign_product k d hn ⟨a,ab,bc,sum⟩ j cp
   change 0 ≤ halfTurnSign (2*j) n * halfTurnSign (j*k.a) D *
     halfTurnSign (j*k.b) D * halfTurnSign (j*k.c) D at hs
-  simp only [halfTurnSign,if_neg rem.ne',if_neg ar.ne',if_neg br.ne',if_neg cr.ne',
-    quo,pow_mul] at hs
+  simp only [halfTurnSign,if_neg rem.ne',if_neg (show (j*k.a)%D ≠ 0 from ar.ne'),
+    if_neg (show (j*k.b)%D ≠ 0 from br.ne'),if_neg (show (j*k.c)%D ≠ 0 from cr.ne'),
+    ← neg_one_pow_eq_pow_mod_two,quo,pow_mul] at hs
   norm_num at hs
   let total := Q k.a+Q k.b+Q k.c
   have sig : (0:ℤ) ≤ (-1)^total := by
@@ -214,7 +216,7 @@ theorem single_corner_isosceles (k : Key) (d : LabelledDissection k) (hn : 7 ≤
     rw [show j*(m*v)=m*(j*v) by ring,Nat.mul_mod_mul_left]
     nlinarith only [Nat.mul_lt_mul_of_pos_left strict mp]
   have div (v : ℕ) (hv : v=k.a ∨ v=k.b) : D∣m*v :=
-    coset_denominator (Nat.one_coprime n) nm ev mp D dp _ (small v hv)
+    coset_denominator (Nat.coprime_one_left n) nm ev mp D dp _ (small v hv)
   obtain ⟨A,hA⟩ := div k.a (Or.inl rfl)
   obtain ⟨B,hB⟩ := div k.b (Or.inr rfl)
   have four : A+B=4 := by
@@ -238,7 +240,7 @@ theorem single_corner_isosceles (k : Key) (d : LabelledDissection k) (hn : 7 ≤
     have uN : u.Coprime n := by
       dsimp [u]
       split
-      · exact Nat.one_coprime _
+      · exact Nat.coprime_one_left _
       · exact Nat.prime_two.coprime_iff_not_dvd.mpr (by omega)
     have en : e.Coprime n := by
       simpa [e,Nat.add_comm] using (Nat.coprime_add_mul_left_left u n 1).mpr uN
@@ -247,13 +249,13 @@ theorem single_corner_isosceles (k : Key) (d : LabelledDissection k) (hn : 7 ≤
   obtain ⟨j,cp,je⟩ := lift_unit (Nat.mul_pos mp dp) (dvd_mul_right m D) eu
   have en : e%n=u := by
     dsimp [e]; rw [Nat.add_mod_left,Nat.mod_eq_of_lt (by dsimp [n]; omega)]
-  have jn : j%n=u := (je.of_dvd nm).trans en
+  have jn : j%n=u := (show j%n=e%n from je.of_dvd nm).trans en
   have rs := area_residue_sum k d (by omega) ⟨ha,ab,bc,sum⟩ j (cp.of_dvd_right all)
     (by change 2*(j%n) < n; rw [jn]; dsimp [n]; omega)
   have h1 := scaled_residue hA j
   have h3 := scaled_residue hB j
   have j1 : (j*A)%m=e := by
-    rw [a1,Nat.mul_one]; exact je.trans (Nat.mod_eq_of_lt (by dsimp [m,e]; omega))
+    rw [a1,Nat.mul_one]; exact (show j%m=e%m from je).trans (Nat.mod_eq_of_lt (by dsimp [m,e]; omega))
   have j3 : (j*B)%m=n+3*u := by
     rw [b3,show (j*3)%m=(e*3)%m from je.mul_right 3]
     rw [show e*3=(n+3*u)+m by dsimp [m,e]; ring,Nat.add_mod_right,
@@ -275,10 +277,10 @@ private theorem quantized_companions (n D u v w e m : ℕ)
     D∣m*v ∧ D∣m*w := by
   have fn (x : ℕ) (hx : x=v ∨ x=w) : CosetSmall n e (m*D) (m*x) := by
     intro j cp je
-    have jn : j%n=e := je.trans (Nat.mod_eq_of_lt (by omega))
+    have jn : j%n=e := (show j%n=e%n from je).trans (Nat.mod_eq_of_lt (by omega))
     have rs := residues j cp (by rwa [jn])
     have r := scaled_residue central j
-    have ju : (j*2)%n=2*e := (je.mul_right 2).trans (by rw [Nat.mul_comm e 2,Nat.mod_eq_of_lt half])
+    have ju : (j*2)%n=2*e := (show (j*2)%n=(e*2)%n from je.mul_right 2).trans (by rw [Nat.mul_comm e 2,Nat.mod_eq_of_lt half])
     rw [ju] at r
     have t : n*((j*v)%D+(j*w)%D)=D*(n-2*e) := by
       have eq := congrArg (fun z : ℕ => n*z) rs
@@ -336,10 +338,10 @@ theorem central_angle_companions (k : Key) (d : LabelledDissection k)
       using sum.trans (by simpa [D,Nat.add_assoc] using area_residue_sum k d (by omega) key j (cp.of_dvd_right all) h)
   obtain ⟨dv,dw⟩ := quantized_companions n D u v w e m np dp mp nm ev ce half short central residues
   obtain ⟨j,cp,je⟩ := lift_unit (Nat.mul_pos mp dp) (nm.trans (dvd_mul_right m D)) ce
-  have jn : j%n=e := je.trans (Nat.mod_eq_of_lt (by omega))
+  have jn : j%n=e := (show j%n=e%n from je).trans (Nat.mod_eq_of_lt (by omega))
   have rs := residues j cp (by rwa [jn])
   have rr := scaled_residue (show k.sides*u=k.denominator*2 from central) j
-  rw [show (j*2)%n=2*e from (je.mul_right 2).trans (by rw [Nat.mul_comm e 2,Nat.mod_eq_of_lt half])] at rr
+  rw [show (j*2)%n=2*e from (show (j*2)%n=(e*2)%n from je.mul_right 2).trans (by rw [Nat.mul_comm e 2,Nat.mod_eq_of_lt half])] at rr
   have mass : m*((j*v)%D+(j*w)%D)=2*D := by
     have h1 := congrArg (fun x : ℕ => n*m*x) rs
     have h2 := congrArg (fun x : ℕ => m*x) rr
@@ -419,12 +421,12 @@ private theorem companions_mod_four_two (k : Key) (d : LabelledDissection k)
   have check (g : ℕ) (unit : g.Coprime n) (half : 2*g < n) :
       2*g+(g*A)%n+(g*B)%n=n := by
     obtain ⟨j,cj,jg⟩ := lift_unit (Nat.mul_pos np dp) (dvd_mul_right n D) unit
-    have gj : j%n=g := jg.trans (Nat.mod_eq_of_lt (by omega))
+    have gj : j%n=g := (show j%n=g%n from jg).trans (Nat.mod_eq_of_lt (by omega))
     have sum := congrArg (fun h : ℕ => n*h) (residues j cj (by rwa [gj]))
     have r := scaled_residue central j
     have x := scaled_residue a j
     have y := scaled_residue b j
-    rw [show (j*2)%n=2*g from (jg.mul_right 2).trans (by rw [Nat.mul_comm g 2,Nat.mod_eq_of_lt half])] at r
+    rw [show (j*2)%n=2*g from (show (j*2)%n=(g*2)%n from jg.mul_right 2).trans (by rw [Nat.mul_comm g 2,Nat.mod_eq_of_lt half])] at r
     rw [show (j*A)%n=(g*A)%n from jg.mul_right A] at x
     rw [show (j*B)%n=(g*B)%n from jg.mul_right B] at y
     apply Nat.eq_of_mul_eq_mul_left dp
@@ -440,8 +442,9 @@ private theorem companions_mod_four_two (k : Key) (d : LabelledDissection k)
       rw [Nat.mul_mod,show X%2=0 by omega,Nat.mul_zero] at eq; omega
     have hh : H*X≡H [MOD n] := by
       have xx : X=1+2*(X/2) := by omega
-      have zz : H*X=H+n*(X/2) := by nlinarith only [congrArg (fun t : ℕ => H*t) xx,
-        congrArg (fun t : ℕ => t*(X/2)) nH]
+      have zz : H*X=H+n*(X/2) := by
+        rw [nH]
+        linear_combination H*xx
       simp [zz,Nat.ModEq]
     have eq : f*X+H ≡ (H+2)+H [MOD n] := by
       calc
@@ -452,9 +455,9 @@ private theorem companions_mod_four_two (k : Key) (d : LabelledDissection k)
         _ ≡ 2*1 [MOD n] := dev.mul_left 2
         _ ≡ (H+2)+H [MOD n] := by
           change (2*1)%n=((H+2)+H)%n
-          rw [show (H+2)+H=2+n by omega,Nat.add_mod_right]; simp
+          rw [show (H+2)+H=2+n by omega,Nat.add_mod_right]
     have ee := Nat.ModEq.add_right_cancel' H eq
-    have rr : (f*X)%n=H+2 := ee.trans (Nat.mod_eq_of_lt (by omega))
+    have rr : (f*X)%n=H+2 := (show (f*X)%n=(H+2)%n from ee).trans (Nat.mod_eq_of_lt (by omega))
     dsimp [H] at rr; omega
   have valid (x : ℕ) (hx : x∈[u,v,w]) : 0 < x ∧ x < D := by
     have hh := labels.mem_iff.mp hx
@@ -477,12 +480,12 @@ private theorem companions_mod_four_two (k : Key) (d : LabelledDissection k)
   have x := pos A v (by simp) a
   have y := pos B w (by simp) b
   have geA : (e*A)%n≠1 := by
-    intro eq; have bound := noOne A eq; dsimp [f,H] at fSum; omega
+    intro eq; have bound := noOne A eq; dsimp only [f] at fSum bound; omega
   have geB : (e*B)%n≠1 := by
-    intro eq; have bound := noOne B eq; dsimp [f,H] at fSum; omega
+    intro eq; have bound := noOne B eq; dsimp only [f] at fSum bound; omega
   have same : e*A ≡ e*B [MOD n] := by
     change (e*A)%n=(e*B)%n
-    dsimp [e,H] at eSum; omega
+    dsimp only [e] at eSum x y geA geB ⊢; omega
   have low (X x : ℕ) (small : x∈[u,v,w]) (scale : n*x=D*X) : X < n := by
     have lt := Nat.mul_lt_mul_of_pos_left (valid x small).2 np
     by_contra! no

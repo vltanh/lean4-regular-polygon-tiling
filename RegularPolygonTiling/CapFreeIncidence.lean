@@ -72,7 +72,7 @@ theorem System.third_bound (S : System ι n) (hn : 3 ≤ n) (i : ι) (hi : i ∈
       mul_nonneg (Nat.cast_nonneg (S.v j).r) C.le]
   have target (j : ι) (hj : j∈S.M) :
       S.t j=cornerAngle n ∨ S.t j=1 ∨ S.t j=2 := by
-    simpa only [List.mem_cons,List.not_mem_nil,or_false] using S.weight j hj
+    simpa only [System.t,List.mem_cons,List.not_mem_nil,or_false] using S.weight j hj
   have lim : S.t i ≤ 2 := by rcases target i hi with e|e|e <;> rw [e] <;> linarith
   have cr : 1 ≤ 3*S.c := by linarith [S.sum,S.ab,S.bc]
   have rsmall : ((S.v i).r:ℚ) ≤ 6 := by
@@ -179,5 +179,51 @@ theorem System.witness (S : System ι n) :
     have hsumJ := congrArg (fun z : ℚ => (S.v j).r*z) S.sum
     linear_combination v - (((S.v j).q:ℚ)-(S.v j).r)*loweq -
       (((S.v j).q:ℚ)-(S.v j).r)*hsumI - (((S.v i).r:ℚ)-(S.v i).q)*hsumJ
+
+noncomputable section
+
+def keydata (k : Key) : Prop :=
+  0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c=k.denominator
+
+theorem expands (k : Key) (v : Counts) :
+    (v.p:ℚ)*k.qa+(v.q:ℚ)*k.qb+(v.r:ℚ)*k.qc=v.weight k := by
+  simp only [Key.qa,Key.qb,Key.qc,Counts.weight,Nat.cast_add,Nat.cast_mul]
+  ring
+
+def asSystem (k : Key) (d : LabelledDissection k) (hn : AllowedOrder k.sides)
+    (key : keydata k) (irr : d.irregular) : System Point k.sides where
+  M := tilingVertices k.sides d.pieces
+  v := vertexCounts d.pieces
+  a := k.qa
+  b := k.qb
+  c := k.qc
+  positive := by
+    obtain ⟨a,_,_,_⟩ := key
+    exact div_pos (by exact_mod_cast a) (by exact_mod_cast (show 0 < k.denominator by omega))
+  ab := div_le_div_of_nonneg_right (by exact_mod_cast key.2.1) (Nat.cast_nonneg _)
+  bc := div_le_div_of_nonneg_right (by exact_mod_cast key.2.2.1) (Nat.cast_nonneg _)
+  sum := by
+    obtain ⟨a,_,_,t⟩ := key
+    have den : (k.denominator:ℚ)≠0 := by exact_mod_cast (show k.denominator≠0 by omega)
+    unfold Key.qa Key.qb Key.qc
+    rw [← add_div,← add_div,← Nat.cast_add,← Nat.cast_add,t,div_self den]
+  balanceP := by
+    obtain ⟨p,_,r⟩ := total_vertex_counts k.sides d.pieces
+    exact_mod_cast (p.trans r.symm)
+  balanceQ := by
+    obtain ⟨_,q,r⟩ := total_vertex_counts k.sides d.pieces
+    exact_mod_cast (q.trans r.symm)
+  weight := by
+    intro i hi
+    obtain ⟨corn,non⟩ := labelled_vertex_weights k d hn.1
+    rw [expands]
+    by_cases ci : i∈polygonCorners k.sides
+    · simp [(corn i ci).2]
+    · rcases non i hi ci with h|h <;> simp [h]
+  rank := by
+    let E : RealDissection k.sides := ⟨d.prototype,d.nd,d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
+    exact irregular_incidence_rank k.sides hn E irr
+
+end
 
 end RegularPolygonTiling.CapFree

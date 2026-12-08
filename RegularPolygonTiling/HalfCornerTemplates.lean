@@ -1,6 +1,6 @@
 module
 
-public import RegularPolygonTiling.CapFreeSearch
+public import RegularPolygonTiling.CapFreeIncidence
 
 @[expose] public section
 namespace RegularPolygonTiling
@@ -12,8 +12,8 @@ the number of tiles. The first and last multiplicities are bounded by the
 sizes of the specified half-corner and its larger complementary angle. -/
 def templates (n : ℕ) : List Key :=
   let a := cornerAngle n/2
-  (List.range 5).flatMap fun p => (List.range 8).flatMap fun r =>
-    (List.range r).flatMap fun q => [cornerAngle n,(1:ℚ),2].map fun T =>
+  (List.range 5).flatMap fun (p : ℕ) => (List.range 8).flatMap fun r =>
+    (List.range r).flatMap fun (q : ℕ) => [cornerAngle n,(1:ℚ),2].map fun T =>
       let c := (T-q-((p:ℚ)-q)*a)/((r:ℚ)-q)
       pack n a (1-a-c) c
 
@@ -41,7 +41,11 @@ theorem row_bounds (n p q r : ℕ) (a b c T : ℚ) (hn : 25 ≤ n)
   have cmin : 1/4 < c := by linarith
   have ulim : T ≤ 2 := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at target
-    rcases target with h|h|h <;> rw [h] <;> first | norm_num | unfold cornerAngle; linarith [div_pos two_pos np]
+    rcases target with h|h|h
+    · rw [h,cornerAngle]
+      linarith [div_pos two_pos np]
+    · rw [h]; norm_num
+    · rw [h]
   have pc : p < 5 := by
     by_contra! h
     have lb := mul_le_mul_of_nonneg_right (show (5:ℚ) ≤ p by exact_mod_cast h) (by linarith : 0 ≤ a)

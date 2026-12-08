@@ -34,16 +34,17 @@ theorem route_exists {sw : Bool} (ex : extremeLength d sw) {x : Point} (start : 
   have right := fun i => (EdgeIndex.interval_length F.frame.opposite (neg_ne_zero.mpr F.nf) i).trans (tr i.val.2)
   have eq : F.I.support=F.J.support := by
     rw [EdgeIndex.interval_support,EdgeIndex.interval_support,banks_equal d F.f F.nf F.c F.above F.below]
+    rfl
   rcases start.2 with pos|neg
   · obtain ⟨z,h⟩ := pos.route eq u v c up vp cp ex left right
     obtain ⟨i,iz⟩ := h.switch.endpoints.1
     obtain ⟨y,fy,zy,_⟩ := EdgeIndex.at_end F.frame F.nf i z iz
-    exact ⟨y,start,by rwa [F.line_eq],Or.inl (by rwa [zy])⟩
+    exact ⟨y,start,by rwa [F.line_eq],Or.inl (by change BankRun _ _ _ _ (F.frame.axis y); rwa [zy])⟩
   · obtain ⟨z,h⟩ := neg.route eq.symm u v c up vp cp ex right left
     obtain ⟨i,iz⟩ := h.switch.endpoints.1
     obtain ⟨y,fy,zy,_⟩ := EdgeIndex.at_end F.frame.opposite (neg_ne_zero.mpr F.nf) i z iz
     have fy' : F.f y=F.c := neg_injective fy
-    exact ⟨y,start,by rwa [F.line_eq],Or.inr (by rwa [zy])⟩
+    exact ⟨y,start,by rwa [F.line_eq],Or.inr (by change BankRun _ _ _ _ (F.frame.opposite.axis y); rwa [zy])⟩
 
 /-- An interior-line transition cannot end on an original polygon side.
 The outer normal would have to be constant on a line which crosses the
@@ -59,20 +60,35 @@ theorem avoids_boundary (hn : 3 ≤ n) {sw : Bool} {x z : Point} (r : F.Route sw
   let b := Real.cos (halfStep n)
   have gz : g z=b := jh.2
   obtain ⟨_,_,q,k,_,line,ed,mid,_⟩ := F.terminal r
-  have inpoly (w : Point) (hw : w∈(d.pieces ed.val.1).vertices) : w∈polygon n :=
-    d.covers ▸ mem_iUnion.mpr ⟨ed.val.1,subset_convexHull ℝ _ hw⟩
+  have inpoly (w : Point) (hw : w∈(d.pieces ed.val.1).vertices) : w∈polygon n := by
+    rw [← d.covers]
+    exact mem_iUnion.mpr ⟨ed.val.1,subset_convexHull ℝ _ hw⟩
   have eu : ed.left∈L := by rw [line]; exact ed.property.1
   have ev : ed.right∈L := by rw [line]; exact ed.property.2.1
-  have fu : F.f ed.left=F.c := F.line_eq ▸ eu
-  have fv : F.f ed.right=F.c := F.line_eq ▸ ev
+  have fu : F.f ed.left=F.c := by
+    change ed.left ∈ {p | F.f p=F.c}
+    rwa [← F.line_eq]
+  have fv : F.f ed.right=F.c := by
+    change ed.right ∈ {p | F.f p=F.c}
+    rwa [← F.line_eq]
   have tu := ends_members (d.pieces ed.val.1) ed.val.2
   have same := support_line_unique F.f g F.nf ng F.c b ed.left ed.right z ed.distinct mid fu fv
     (sup _ (inpoly _ tu.1)) (sup _ (inpoly _ tu.2)) gz
-  have gu : g ed.left=b := same ▸ (show ed.left∈{p | F.f p=F.c} from fu)
-  have gv : g ed.right=b := same ▸ (show ed.right∈{p | F.f p=F.c} from fv)
+  have gu : g ed.left=b := by
+    change ed.left ∈ {p | g p=b}
+    rwa [← same]
+  have gv : g ed.right=b := by
+    change ed.right ∈ {p | g p=b}
+    rwa [← same]
   obtain ⟨rate,scale⟩ := same_normal F.f g F.nf (ed.left-ed.right) (sub_ne_zero.mpr ed.distinct)
     (by rw [map_sub,fu,fv,sub_self]) (by rw [map_sub,gu,gv,sub_self])
-  have zero : rate≠0 := by intro zero; apply ng; ext p; change g p=0; simp [scale p,zero]
+  have zero : rate≠0 := by
+    intro zero
+    apply ng
+    apply LinearMap.ext
+    intro p
+    change g p=0
+    simp [scale p,zero]
   have rb : rate*F.c=b := by rw [← fu,← scale ed.left,gu]
   rcases lt_or_gt_of_ne zero with neg|pos
   · obtain ⟨p,hp,pf⟩ := F.below

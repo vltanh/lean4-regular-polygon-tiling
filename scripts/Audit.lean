@@ -5,6 +5,7 @@ import all Palomar.Solution
 import all RegularPolygonTiling
 import all RegularPolygonTiling.AngleSearch
 import all RegularPolygonTiling.AngularPacking
+import all RegularPolygonTiling.AreaSign
 import all RegularPolygonTiling.AreaSignSearch
 import all RegularPolygonTiling.BankPotentials
 import all RegularPolygonTiling.BoundaryIntervals

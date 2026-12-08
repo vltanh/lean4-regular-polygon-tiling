@@ -21,14 +21,14 @@ def current (E : Point→Point→ℝ) (t : Triangle) : ℝ :=
 
 theorem opposite (o a b : Point) : increment o b a= -(increment o a b) := by
   have neg : det (b-o) (a-o)= -det (a-o) (b-o) := by dsimp [det]; ring
-  unfold increment
+  dsimp only [increment]
   rw [neg,angle_reverse o a b]
   split_ifs <;> grind
 
 theorem vanishes (o a b : Point) (flat : det (a-o) (b-o)=0) : increment o a b=0 := by
   simp [increment,flat]
 
-private theorem bear_data (base : ℝ) (o a : Point) (inside : 0 < det (ray base) (a-o)) :
+theorem bear_data (base : ℝ) (o a : Point) (inside : 0 < det (ray base) (a-o)) :
     ∃ θ : ℝ, base < θ ∧ θ < base+Real.pi ∧ ∃ r : ℝ, 0 < r ∧ a=o+r • ray θ := by
   have ne : a-o≠0 := by intro eq; rw [eq] at inside; simpa [det] using inside
   obtain ⟨θ,⟨lo,hi⟩,r,rp,eq⟩ := half_plane_direction base (a-o) ne inside.le
@@ -57,7 +57,8 @@ theorem increment_rays (o : Point) (l h a b : ℝ) (ap : 0 < a) (bp : 0 < b)
   · have sg := mul_pos (mul_pos ap bp) (Real.sin_pos_of_pos_of_lt_pi (sub_pos.mpr le) near.2)
     simp only [increment,id,if_pos sg]
     exact MismatchRouting.angle_of_rays o l h a b ap bp ⟨(sub_pos.mpr le).le,near.2.le⟩
-  · subst h; simp [increment,id]
+  · subst h
+    rw [vanishes _ _ _ (by rw [id,sub_self,Real.sin_zero,mul_zero]),sub_self,zero_div]
   · have sg := Real.sin_pos_of_pos_of_lt_pi (sub_pos.mpr ge) (by linarith [near.1] : l-h < Real.pi)
     have sr : Real.sin (h-l) < 0 := by rw [← neg_sub l h,Real.sin_neg]; linarith
     have neg := mul_neg_of_pos_of_neg (mul_pos ap bp) sr
@@ -136,9 +137,10 @@ private theorem triangle_positive (o a b c : Point) (positive : 0 < det (b-a) (c
   · have eq := outside c a b (by dsimp [det] at *; nlinarith) three
     linarith
   have nn (u v : Point) (h : ¬det (u-o) (v-o) < 0) : 0 ≤ increment o u v := by
-    unfold increment; split
+    dsimp only [increment]
+    split
     · exact div_nonneg (Real.arccos_nonneg _) Real.pi_pos.le
-    · rw [if_neg h]
+    · exact le_rfl
   linarith [nn a b one,nn b c two,nn c a three]
 
 /-- Every oriented triangle contributes nonnegatively, including triangles
@@ -148,7 +150,10 @@ theorem current_nonnegative (o : Point) (t : Triangle) (nd : t.nondegenerate) :
   have ne : t.cross≠0 := sub_ne_zero.mpr nd
   by_cases h : 0 < t.cross
   · simpa [current,orientation,h] using triangle_positive o t.p t.q t.r h
-  · have rr : 0 < det (t.r-t.p) (t.q-t.p) := by dsimp [det,Triangle.cross] at *; nlinarith
+  · have neg : t.cross < 0 := lt_of_le_of_ne (le_of_not_gt h) ne
+    have rr : 0 < det (t.r-t.p) (t.q-t.p) := by
+      dsimp [det,Triangle.cross] at neg ⊢
+      nlinarith only [neg]
     have hi := triangle_positive o t.p t.r t.q rr
     rw [opposite o t.r t.p,opposite o t.q t.r,opposite o t.p t.q] at hi
     simp only [current,orientation,if_neg h,neg_one_mul]; linarith

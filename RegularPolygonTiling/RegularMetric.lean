@@ -45,8 +45,11 @@ theorem angle_data (t : Triangle) (h : t.nondegenerate) :
     apply sub_ne_zero.mp
     have eq : (Triangle.mk s.q s.r s.p).cross=s.cross := by unfold Triangle.cross; ring
     change (Triangle.mk s.q s.r s.p).cross≠0; rw [eq]; exact sub_ne_zero.mpr hs
-  exact ⟨mul_pos Real.pi_pos (angle_pos _ h),mul_pos Real.pi_pos (angle_pos _ (rot _ h)),
-    mul_pos Real.pi_pos (angle_pos _ (rot _ (rot _ h))),by rw [← mul_add,← mul_add,triangle_angle_sum t h,mul_one]⟩
+  let a := Triangle.mk t.q t.r t.p
+  let b := Triangle.mk a.q a.r a.p
+  have ha : a.nondegenerate := rot t h
+  exact ⟨mul_pos Real.pi_pos (angle_pos t h),mul_pos Real.pi_pos (angle_pos a ha),
+    mul_pos Real.pi_pos (angle_pos b (rot a ha)),by rw [← mul_add,← mul_add,triangle_angle_sum t h,mul_one]⟩
 
 private theorem rational_cos_of_commensurable (t : Triangle) (ht : t.nondegenerate)
     (he : t.commensurableSides) : ∃ q : ℚ, Real.cos (Real.pi*t.C)=q := by
@@ -56,7 +59,7 @@ private theorem rational_cos_of_commensurable (t : Triangle) (ht : t.nondegenera
   obtain ⟨ap,bp,cp,total⟩ := angle_data t ht
   change 0 < A at ap; change 0 < B at bp; change 0 < C at cp; change A+B+C=Real.pi at total
   obtain ⟨a,b,sa,sb⟩ := he
-  obtain ⟨pos,p,q,r⟩ := t.sineScale_spec ht
+  obtain ⟨pos,p,q,r,_⟩ := t.sineScale_spec ht
   change t.sineScale*Real.sin A=_ at p
   change t.sineScale*Real.sin B=_ at q
   change t.sineScale*Real.sin C=_ at r
@@ -115,11 +118,11 @@ private theorem paired_shape {n : ℕ} (d : RealDissection n) (hn : AllowedOrder
   have one := triangle_angle_sum t d.nd
   rcases unpaired_vertex_angle d hn paired with turn|corner
   · change t.C=2/(n:ℝ) at turn
-    have a : t.A=1/2-1/(n:ℝ) := by rw [ab] at one ⊢; linarith only [one,turn]
+    have a : t.A=1/2-1/(n:ℝ) := by linear_combination (one - turn + ab)/2
     change [t.A,t.B,t.C].Perm [1/2-1/(n:ℝ),1/2-1/(n:ℝ),2/(n:ℝ)]
     rw [← ab,a,turn] <;> exact List.Perm.refl _
   · change t.C=1-2/(n:ℝ) at corner
-    have a : t.A=1/(n:ℝ) := by rw [ab] at one ⊢; linarith only [one,corner]
+    have a : t.A=1/(n:ℝ) := by linear_combination (one - corner + ab)/2
     apply (tipShapeImpossible n hn ?_).elim
     refine ⟨t,d.nd,?_,d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
     change [t.A,t.B,t.C].Perm [1/(n:ℝ),1/(n:ℝ),1-2/(n:ℝ)]

@@ -95,7 +95,9 @@ theorem on_polygon_side {n : ℕ} (d : RealDissection n) (hn : 3 ≤ n)
     change |t.cross|=|d.prototype.cross| at h
     rw [e,abs_zero] at h
     exact (sub_ne_zero.mpr d.nd) (abs_eq_zero.mp h.symm)
-  have sub : t.region⊆polygon n := by rw [← d.covers]; exact subset_iUnion _ i
+  have sub : t.region⊆polygon n := by
+    rw [← d.covers]
+    exact subset_iUnion (fun j => (d.pieces j).region) i
   have ex := polygonSide_exposed n hn j
   rw [← ex.2.2] at atSide
   have side (y : Point) (hy : y∈t.vertices) : 0 ≤ det (ray base) (y-x) := by

@@ -13,7 +13,8 @@ private theorem star_residue (n j : ℕ) (np : 0 < n) (i : ℕ) :
   have nr : (n:ℝ)≠0 := by exact_mod_cast np.ne'
   have d : (j:ℝ)*i=(((j*i)%n:ℕ):ℝ)+(n:ℝ)*((j*i)/n:ℕ) := by exact_mod_cast (Nat.mod_add_div (j*i) n).symm
   have eq : (j:ℝ)*start n i=2*Real.pi*((j*i)%n:ℕ)/n+(((j*i)/n:ℕ):ℝ)*(2*Real.pi) := by
-    dsimp [start,halfStep]; field_simp [nr]; linear_combination 2*Real.pi*d
+    dsimp [start,halfStep]; field_simp [nr]
+    nlinarith only [d,congrArg (fun x : ℝ => 2*Real.pi*x) d]
   rw [eq]
   exact Prod.ext (Real.cos_add_nat_mul_two_pi _ _) (Real.sin_add_nat_mul_two_pi _ _)
 
@@ -54,26 +55,28 @@ theorem star_increment (n j : ℕ) (hn : 3 ≤ n) (cp : j.Coprime n)
     have pos : 0 < θ := div_pos (mul_pos Real.pi_pos (by exact_mod_cast ns)) nr
     have up : θ < Real.pi := (div_lt_iff₀ nr).mpr (mul_lt_mul_of_pos_left sn Real.pi_pos)
     have sin := Real.sin_pos_of_pos_of_lt_pi pos up
-    rw [show z i=ray (2*θ) by rw [z,star_residue n j np]; dsimp [θ,s]; congr 1; ring]
+    rw [show z i=ray (2*θ) by dsimp only [z]; rw [star_residue n j np]; dsimp [θ,s]; congr 1; ring]
     simp only [base,det,ray,o,vertex,start,Nat.cast_zero,zero_mul,Real.cos_zero,Real.sin_zero,
       Real.sin_pi_div_two,Real.cos_pi_div_two,Prod.fst_sub,Prod.snd_sub,one_mul,sub_zero]
     nlinarith only [Real.cos_two_mul θ,Real.sin_sq_add_cos_sq θ,sq_pos_of_pos sin]
   have first : z 1=ray (2*a) := by
-    rw [z,star_residue n j np]
+    dsimp only [z]
+    rw [star_residue n j np]
     simp only [Nat.mul_one]
     dsimp [a,r]; congr 1; ring
   have last : z (n-1)=ray (-2*a) := by
     have rem : (j*(n-1))%n=n-r := by
-      have ne : j*(n-1)+j=j*n := by rw [← Nat.mul_succ,show (n-1)+1=n by omega]
+      have ne : j*(n-1)+j=j*n := by rw [← Nat.mul_succ,show (n-1).succ=n by omega]
       have er : j*(n-1) ≡ n-r [MOD n] := by
         apply Nat.ModEq.add_right_cancel (Nat.mod_modEq j n).symm
         rw [ne,show n-r+r=n by dsimp [r]; exact Nat.sub_add_cancel (Nat.mod_lt _ np).le]
         simp [Nat.ModEq]
-      exact er.trans (Nat.mod_eq_of_lt (by omega))
+      exact (show (j*(n-1))%n=(n-r)%n from er).trans (Nat.mod_eq_of_lt (by omega))
     have eq : 2*Real.pi*(((n-r:ℕ):ℝ))/n=(-2*a)+2*Real.pi := by
       dsimp [a]; rw [Nat.cast_sub (show r ≤ n by dsimp [r]; omega)]
       field_simp [nr.ne']; ring
-    rw [z,star_residue n j np,rem,eq,ray_period]
+    dsimp only [z]
+    rw [star_residue n j np,rem,eq,ray_period]
   have xo : o=ray 0 := by simp [o,vertex,start]
   have nearFirst : z 1=o+(2*Real.sin a) • ray (base+a) := by
     have eq := LocalAngles.ray_mid_chord a a
@@ -109,7 +112,7 @@ theorem star_increment (n j : ℕ) (hn : 3 ≤ n) (cp : j.Coprime n)
   change (∑ i : Fin n,increment o (z i.val) (z (i.val+1)))=_
   calc
     _ = ∑ i∈Finset.range n,(f (i+1)-f i) := by
-      rw [Fin.sum_univ_eq_sum_range]
+      rw [Fin.sum_univ_eq_sum_range (fun i => increment o (z i) (z (i+1)))]
       exact Finset.sum_congr rfl (fun i hi => inc i (Finset.mem_range.mp hi))
     _ = f n-f 0 := Finset.sum_range_sub f n
     _ = increment o (z 1) (z (n-1)) := by simpa [f,np.ne'] using between.symm

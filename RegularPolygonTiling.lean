@@ -4,6 +4,7 @@ public import RegularPolygonTiling.Catalogue
 public import RegularPolygonTiling.Classification
 public import RegularPolygonTiling.FirstCornerConjugacy
 public import RegularPolygonTiling.BoundedOrders
+public import RegularPolygonTiling.AreaSignSearch
 public import RegularPolygonTiling.HalfCornerTemplates
 public import RegularPolygonTiling.OneCornerLaw
 public import RegularPolygonTiling.ExtraAreaObstructions

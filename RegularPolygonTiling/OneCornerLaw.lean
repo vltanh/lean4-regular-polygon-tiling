@@ -22,17 +22,18 @@ private theorem canonical_from_central (k : Key) (d : LabelledDissection k) (hn 
   have p : [f u,f v,f w].Perm k.rationals := perm.map f
   have sum : f u+f v+f w=1 := by
     have funSum := p.sum_eq
+    change [f u,f v,f w].sum = [k.qa,k.qb,k.qc].sum at funSum
     have sa : k.qa+k.qb+k.qc=1 := by
       unfold Key.qa Key.qb Key.qc
       have tot : (k.a:ℚ)+k.b+k.c=k.denominator := by exact_mod_cast key.2.2.2
       field_simp [show (k.denominator:ℚ)≠0 by exact_mod_cast dp.ne']; linarith
-    simpa only [Key.rationals,List.sum_cons,List.sum_nil,add_zero,add_assoc] using
-      funSum.trans (by simpa only [Key.rationals,List.sum_cons,List.sum_nil,add_zero,add_assoc] using sa)
+    simpa only [List.sum_cons,List.sum_nil,add_zero,add_assoc] using
+      funSum.trans (by simpa only [List.sum_cons,List.sum_nil,add_zero,add_assoc] using sa)
   let h : ℚ := 1/2-1/(k.sides:ℚ)
   change f u=_ at central
   have fv : f v=h := by
     rw [← same,central] at sum
-    dsimp only [h]; linarith
+    dsimp only [h]; linear_combination sum/2
   have fw : f w=h := same ▸ fv
   have pc : k.rationals.Perm [2/(k.sides:ℚ),h,h] := by simpa only [central,fv,fw] using p.symm
   exact Or.inl (pc.trans ((List.Perm.swap _ _ _).trans (List.Perm.cons _ (List.Perm.swap _ _ _))))
@@ -62,12 +63,12 @@ theorem large_canonical_of_one_corner (k : Key) (d : LabelledDissection k) (hn :
     have dp : 0 < k.denominator := by obtain ⟨_,_,_,_⟩ := key; omega
     have e' : (k.c:ℚ)/k.denominator=((n-2:ℕ):ℚ)/n := by
       change k.qc=_; rw [e,cornerAngle,Nat.cast_sub (by dsimp [n]; omega : 2 ≤ n),Nat.cast_ofNat]
-      field_simp [np.ne']; ring
+      field_simp [np.ne'] <;> ring
     have cross := (div_eq_div_iff (show (k.denominator:ℚ)≠0 by exact_mod_cast dp.ne') np.ne').mp e'
     have natCross : n*k.c=(n-2)*k.denominator := by rw [Nat.mul_comm n]; exact_mod_cast cross
     have eq := CornerArithmetic.single_corner_isosceles k d (by omega) key natCross
     have eq' : k.qa=k.qb := by unfold Key.qa Key.qb; rw [eq]
-    have a : k.qa=1/(n:ℚ) := by rw [← eq',e,cornerAngle] at sum; linarith
+    have a : k.qa=1/(n:ℚ) := by rw [← eq',e,cornerAngle] at sum; linear_combination sum/2
     have tip : k.rationals.Perm [1/(n:ℚ),1/(n:ℚ),1-2/(n:ℚ)] := by
       change [k.qa,k.qb,k.qc].Perm _
       rw [← eq',a,e,cornerAngle] <;> exact List.Perm.refl _

@@ -46,7 +46,9 @@ theorem propagate {n} (d : RealDissection n) (good : Fin d.count → Prop)
     · exact Or.inr (mem_iUnion.mpr ⟨⟨i,gi⟩,wi⟩)
   have fin : (G∩B).Finite := by
     have eq : G∩B=⋃ i : {i // good i},⋃ j : {j // ¬good j},
-        (d.pieces i.val).region∩(d.pieces j.val).region := by ext; simp [G,B]; aesop
+        (d.pieces i.val).region∩(d.pieces j.val).region := by
+      ext
+      simp [G,B]
     rw [eq]
     apply Set.finite_iUnion
     intro i; apply Set.finite_iUnion
@@ -59,12 +61,14 @@ theorem propagate {n} (d : RealDissection n) (good : Fin d.count → Prop)
   have gx : x∈G := mem_iUnion.mpr ⟨⟨i,gi⟩,interior_subset ix⟩
   intro j
   by_contra bj
-  let lines := ⋃ v : (G∩B), (line[ℝ,x,v.val] : Set Point)
+  let lines := ⋃ v : ↥(G ∩ B : Set Point), (line[ℝ,x,v.val] : Set Point)
   letI := fin.fintype
   have null : volume lines=0 := measure_iUnion_null (fun v => line_null x v.val)
   obtain ⟨y,jy,ny⟩ := interior_avoids _ (EdgeIndex.nd d j) null
   have by' : y∈B := mem_iUnion.mpr ⟨⟨j,bj⟩,interior_subset jy⟩
-  have ins (k : Fin d.count) : (d.pieces k).region⊆polygon n := by rw [← d.covers]; exact subset_iUnion _ k
+  have ins (k : Fin d.count) : (d.pieces k).region⊆polygon n := by
+    rw [← d.covers]
+    exact subset_iUnion (fun j => (d.pieces j).region) k
   have sub := (convex_convexHull ℝ _).segment_subset (ins i (interior_subset ix)) (ins j (interior_subset jy))
   obtain ⟨v,vs,vb⟩ := isPreconnected_closed_iff.mp (convex_segment (𝕜:=ℝ) x y).isPreconnected G B
     gcl bcl (sub.trans cov) ⟨x,left_mem_segment ℝ _ _,gx⟩ ⟨y,right_mem_segment ℝ _ _,by'⟩

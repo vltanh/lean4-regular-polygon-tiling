@@ -39,10 +39,14 @@ private theorem right_count_eq (I : CutIntervals ι) (J : CutIntervals κ) (same
     (∑ i, if I.lo i ≤ x ∧ x < I.hi i then (1:ℝ) else 0)=
       ∑ j, if J.lo j ≤ x ∧ x < J.hi j then 1 else 0 := by
   classical
-  rw [right_count,right_count,propext ⟨right_exists I J same.le x,right_exists J I same.ge x⟩]
+  rw [right_count,right_count]
+  by_cases h : ∃ i, I.lo i ≤ x ∧ x < I.hi i
+  · rw [if_pos h,if_pos (right_exists I J same.le x h)]
+  · have h' : ¬ ∃ i, J.lo i ≤ x ∧ x < J.hi i := fun p => h (right_exists J I same.ge x p)
+    rw [if_neg h,if_neg h']
 
 private def jump (I : CutIntervals ι) (x : ℝ) : ℝ :=
-  ∑ i, (if I.hi i=x then (1:ℝ) else 0)-(if I.lo i=x then 1 else 0)
+  ∑ i, ((if I.hi i=x then (1:ℝ) else 0)-(if I.lo i=x then 1 else 0))
 
 private theorem jump_counts (I : CutIntervals ι) (x : ℝ) : jump I x =
     (∑ i,if I.lo i < x ∧ x ≤ I.hi i then (1:ℝ) else 0) -
@@ -56,7 +60,7 @@ private theorem jump_counts (I : CutIntervals ι) (x : ℝ) : jump I x =
 
 /-- A common closed support determines the signed endpoint multiplicity
 at each coordinate, even when the two interval partitions differ. -/
-theorem jump_eq (I : CutIntervals ι) (J : CutIntervals κ) (same : I.support=J.support) (x : ℝ) :
+private theorem jump_eq (I : CutIntervals ι) (J : CutIntervals κ) (same : I.support=J.support) (x : ℝ) :
     jump I x=jump J x := by
   rw [jump_counts,jump_counts,right_count_eq I J same x]
   apply congrArg (fun z : ℝ => z-_)
@@ -68,24 +72,26 @@ theorem jump_eq (I : CutIntervals ι) (J : CutIntervals κ) (same : I.support=J.
       _ ↔ z∈J.flip.support := by simpa using (support_flip J (-z)).symm
   simpa only [flip,neg_le_neg_iff,neg_lt_neg_iff,and_comm] using right_count_eq I.flip J.flip rev (-x)
 
+private theorem expand {α : Type*} [Fintype α] (G : CutIntervals α) (E : Finset ℝ) (φ : ℝ → ℝ)
+    (bounds : ∀ i : α,G.lo i∈E ∧ G.hi i∈E) :
+    (∑ i : α, (φ (G.hi i)-φ (G.lo i)))=∑ x∈E, φ x*jump G x := by
+  classical
+  simp only [jump,Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [mul_sub,Finset.sum_sub_distrib,mul_ite,mul_one,mul_zero]
+  simp [eq_comm, (bounds i).1,(bounds i).2]
+
 /-- The endpoint telescope holds for arbitrary potentials. In particular
 the potential may depend on a field embedding that reverses the order of
 intermediate points along an edge. -/
 theorem potential_eq (I : CutIntervals ι) (J : CutIntervals κ) (same : I.support=J.support) (φ : ℝ→ℝ) :
-    (∑ i,φ (I.hi i)-φ (I.lo i))=∑ j,φ (J.hi j)-φ (J.lo j) := by
+    (∑ i, (φ (I.hi i)-φ (I.lo i)))=∑ j, (φ (J.hi j)-φ (J.lo j)) := by
   classical
   let E := (Finset.univ.image I.lo ∪ Finset.univ.image I.hi) ∪
     (Finset.univ.image J.lo ∪ Finset.univ.image J.hi)
-  have expand {α : Type*} [Fintype α] (G : CutIntervals α)
-      (bounds : ∀ i,G.lo i∈E ∧ G.hi i∈E) :
-      (∑ i,φ (G.hi i)-φ (G.lo i))=∑ x∈E, φ x*jump G x := by
-    simp only [jump,Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [mul_sub,Finset.sum_sub_distrib,mul_ite,mul_one,mul_zero]
-    simp [eq_comm, (bounds i).1,(bounds i).2]
-  rw [expand I (by intro i; simp [E]),expand J (by intro i; simp [E])]
+  rw [expand I E φ (by intro i; simp [E]),expand J E φ (by intro i; simp [E])]
   exact Finset.sum_congr rfl (fun x _ => congrArg (fun z => φ x*z) (jump_eq I J same x))
 
 end CutIntervals
@@ -105,7 +111,9 @@ theorem bank_exposed_subset {n : ℕ} (d e : RealDissection n) (f : Point →ₗ
   have finite : V.Finite := Set.finite_iUnion (fun j => by simp [Triangle.vertices])
   have diff : u≠v := Leaves.ne (EdgeIndex.nd d i) (show Leaves (d.pieces i) l u v from Or.inl ⟨rfl,rfl⟩)
   have isIn {m : ℕ} {p : Fin m → Triangle} (cover : (⋃ j,(p j).region)=polygon n) (j : Fin m) :
-      (p j).region⊆polygon n := by rw [← cover]; exact subset_iUnion _ j
+      (p j).region⊆polygon n := by
+        rw [← cover]
+        exact subset_iUnion (fun j => (p j).region) j
   have src := ends_members (d.pieces i) l
   have pu := isIn d.covers i (subset_convexHull ℝ _ src.1)
   have pv := isIn d.covers i (subset_convexHull ℝ _ src.2)
@@ -117,6 +125,7 @@ theorem bank_exposed_subset {n : ℕ} (d e : RealDissection n) (f : Point →ₗ
     obtain ⟨t,_,eq⟩ := inside
     rw [← eq,AffineMap.lineMap_apply_module,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul,
       bankI.1,bankI.2.1]; ring
+  change z ∈ polygon n at inz
   rw [← e.covers] at inz
   obtain ⟨j,jz⟩ := mem_iUnion.mp inz
   have sup : ∀ y∈(e.pieces j).region,f y ≤ c := fun y h => lim y (isIn e.covers j h)
@@ -129,7 +138,7 @@ def bankPotential {n : ℕ} (d : RealDissection n) {f : Point →ₗ[ℝ] ℝ} {
     (nf : f≠0) (F : CutChart f c) (φ : ℝ→ℝ) : ℝ := by
   classical
   letI : Fintype (EdgeIndex d f c) := Fintype.ofFinite _
-  exact ∑ e : EdgeIndex d f c, φ (EdgeIndex.hi F e)-φ (EdgeIndex.lo F e)
+  exact ∑ e : EdgeIndex d f c, (φ (EdgeIndex.hi F e)-φ (EdgeIndex.lo F e))
 
 private theorem potentials_same {n : ℕ} (d e : RealDissection n)
     {f g : Point →ₗ[ℝ] ℝ} {c b : ℝ} (nf : f≠0) (ng : g≠0)
@@ -139,6 +148,7 @@ private theorem potentials_same {n : ℕ} (d e : RealDissection n)
   classical
   letI : Fintype (EdgeIndex d f c) := Fintype.ofFinite _
   letI : Fintype (EdgeIndex e g b) := Fintype.ofFinite _
+  unfold bankPotential
   apply CutIntervals.potential_eq (EdgeIndex.intervals (d:=d) F nf) (EdgeIndex.intervals (d:=e) G ng)
   rw [EdgeIndex.interval_support,EdgeIndex.interval_support,axis,same]
 

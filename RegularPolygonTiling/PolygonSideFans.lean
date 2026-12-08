@@ -28,7 +28,7 @@ noncomputable def clean_side_fans {n : ℕ} (d : RealDissection n) (hn : Allowed
   classical
   let A := vertex n k.val
   let B := vertex n (k.val+1)
-  let L := AffineMap.lineMap A B
+  let L : ℝ →ᵃ[ℝ] Point := AffineMap.lineMap A B
   obtain ⟨nf,sup,face⟩ := polygonSide_exposed n hn.1 k
   let P : ChordPartition d.pieces A B := Classical.choice (chordPartition_exists d.prototype
     d.nd d.pieces d.congruent d.disjoint d.covers A B (polygonSide_chord n hn.1 k).1 _ nf _ sup face)

@@ -32,8 +32,18 @@ def bank {m : ℕ} (p : Fin m → Triangle) (f : Point →ₗ[ℝ] ℝ) (c : ℝ
 theorem bank_closed {m : ℕ} (p : Fin m → Triangle) (f : Point →ₗ[ℝ] ℝ) (c : ℝ) :
     IsClosed (bank p f c) := by
   unfold bank
-  exact isClosed_iUnion_of_finite fun _ => isClosed_iUnion_of_finite fun _ =>
-    isClosed_iUnion_of_finite fun _ => (isCompact_segment ℝ _ _).isClosed
+  apply isClosed_iUnion_of_finite
+  intro i
+  apply isClosed_iUnion_of_finite
+  intro l
+  apply isClosed_iUnion_of_finite
+  intro _
+  rw [segment_eq_image_lineMap]
+  apply IsCompact.isClosed
+  apply isCompact_Icc.image
+  change Continuous (fun t : ℝ => AffineMap.lineMap (fromEnd (p i) l) (toEnd (p i) l) t)
+  simp only [AffineMap.lineMap_apply_module]
+  fun_prop
 
 theorem mem_bank {m : ℕ} {p : Fin m → Triangle} (i : Fin m) {a b w x : Point}
     (ed : IsTileEdge (p i) a b w) (on : x∈segment ℝ a b) (f : Point →ₗ[ℝ] ℝ) (c : ℝ)
@@ -48,7 +58,7 @@ theorem mem_bank {m : ℕ} {p : Fin m → Triangle} (i : Fin m) {a b w x : Point
 possibly at finitely many points also contains the entire segment. -/
 theorem close_segment (u v : Point) (uv : u≠v) (K V : Set Point) (cl : IsClosed K)
     (fin : V.Finite) (sub : ∀ x∈openSegment ℝ u v,x∉V → x∈K) : segment ℝ u v⊆K := by
-  let L := AffineMap.lineMap u v
+  let L : ℝ →ᵃ[ℝ] Point := AffineMap.lineMap u v
   have inj : Function.Injective L := AffineMap.lineMap_injective ℝ uv
   let T := L ⁻¹' K
   have tc : IsClosed T := cl.preimage (by dsimp [L]; fun_prop)

@@ -45,7 +45,7 @@ its entire inward half-circle. -/
 def directions (K : Set Point) (x : Point) : Set Direction :=
   {v | x ∈ K ∧ ∃ r : ℝ, 0 < r ∧ x+r • unitVector v ∈ K}
 
-def angularMeasure (K : Set Point) (x : Point) : ℝ ≥ 0∞ := volume (directions K x)
+def angularMeasure (K : Set Point) (x : Point) : ℝ≥0∞ := volume (directions K x)
 
 theorem shrink (K : Set Point) (cv : Convex ℝ K) (x w : Point)
     (hx : x ∈ K) {r s : ℝ} (hr : 0 < r) (hs : 0 ≤ s) (hsr : s ≤ r)

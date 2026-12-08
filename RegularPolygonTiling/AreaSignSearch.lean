@@ -1,69 +1,11 @@
 module
 
-public import RegularPolygonTiling.ConjugateArea
+public import RegularPolygonTiling.AreaSign
 public import RegularPolygonTiling.LocalVertexWeights
 
 @[expose] public section
 
 namespace RegularPolygonTiling
-
-/-- The sign of sin(πp/d), using quotient and remainder of the angle index. -/
-def halfTurnSign (p d : ℕ) : ℤ :=
-  if p % d = 0 then 0 else (-1 : ℤ)^(p/d)
-
-private theorem halfTurnScale (p d : ℕ) (hd : 0 < d) :
-    ∃ u : ℝ, 0 < u ∧ Real.sin (Real.pi*(p:ℝ)/d) = (halfTurnSign p d : ℝ)*u := by
-  let r := p%d
-  let q := p/d
-  have dn : (0:ℝ) < d := by exact_mod_cast hd
-  have decomp : (p:ℝ) = (r:ℝ)+(q:ℝ)*(d:ℝ) := by
-    exact_mod_cast (show p = r+q*d by simpa [r,q,Nat.mul_comm] using (Nat.mod_add_div p d).symm)
-  have phase : Real.pi*(p:ℝ)/d = Real.pi*(r:ℝ)/d + (q:ℝ)*Real.pi := by
-    rw [decomp]; field_simp [dn.ne']; ring
-  rw [phase,Real.sin_add_nat_mul_pi]
-  by_cases z : r=0
-  · refine ⟨1,by norm_num,?_⟩
-    simp [halfTurnSign,show p%d=0 from z,z]
-  · have rp : (0:ℝ) < r := by exact_mod_cast Nat.pos_of_ne_zero z
-    have bound : (r:ℝ) < d := by exact_mod_cast Nat.mod_lt p hd
-    refine ⟨Real.sin (Real.pi*(r:ℝ)/d),Real.sin_pos_of_pos_of_lt_pi (by positivity)
-      ((div_lt_iff₀ dn).mpr (mul_lt_mul_of_pos_left bound Real.pi_pos)),?_⟩
-    simp [halfTurnSign,show p%d≠0 from z,q]
-
-def signProduct (k : Key) (j : ℕ) : ℤ :=
-  halfTurnSign (2*j) k.sides * halfTurnSign (j*k.a) k.denominator *
-    halfTurnSign (j*k.b) k.denominator * halfTurnSign (j*k.c) k.denominator
-
-def areaSignTest (k : Key) : Bool :=
-  (List.range (Area.order k)).all fun j =>
-    decide (Nat.Coprime j (Area.order k) → 0 ≤ signProduct k j)
-
-theorem actual_sign_product (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sides)
-    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator)
-    (j : ℕ) (cop : Nat.Coprime j (Area.order k)) : 0 ≤ signProduct k j := by
-  have dpos : 0 < k.denominator := by obtain ⟨_,_,_,_⟩ := key; omega
-  obtain ⟨x,hx,ex⟩ := halfTurnScale (2*j) k.sides (by omega)
-  obtain ⟨a,ha,ea⟩ := halfTurnScale (j*k.a) k.denominator dpos
-  obtain ⟨b,hb,eb⟩ := halfTurnScale (j*k.b) k.denominator dpos
-  obtain ⟨c,hc,ec⟩ := halfTurnScale (j*k.c) k.denominator dpos
-  have h := area_conjugate_sign k d hn key j cop
-  push_cast at ex ea eb ec
-  rw [show 2*Real.pi*(j:ℝ) = Real.pi*(2*(j:ℝ)) by ring,
-      show Real.pi*(j:ℝ)*k.a = Real.pi*((j:ℝ)*k.a) by ring,
-      show Real.pi*(j:ℝ)*k.b = Real.pi*((j:ℝ)*k.b) by ring,
-      show Real.pi*(j:ℝ)*k.c = Real.pi*((j:ℝ)*k.c) by ring,ex,ea,eb,ec] at h
-  have signed : 0 ≤ (signProduct k j : ℝ)*(x*a*b*c) := by
-    unfold signProduct
-    push_cast
-    convert h using 1 <;> ring
-  exact_mod_cast (nonneg_of_mul_nonneg_left signed (by positivity : 0 < x*a*b*c))
-
-theorem actual_area_sign (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sides)
-    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator) :
-    areaSignTest k = true := by
-  apply List.all_eq_true.mpr
-  intro j _
-  exact decide_eq_true (actual_sign_product k d hn key j)
 
 private instance (k : Key) (v : Counts) : Decidable (GaloisCorner k v) := by
   unfold GaloisCorner
@@ -76,60 +18,82 @@ private instance (k : Key) (v : Counts) : Decidable (ordinary k v) := by unfold 
 
 /-- On the finite candidate set, the sign of the conjugated area equation
 and the ordinary corner weight imply the fractional-part identities. -/
-private def signImpliesCorners (n : ℕ) : Bool :=
-  (rawKeys n).all fun k => !areaSignTest k || (profiles 2 2 2).all fun v =>
+private def signImpliesCorners (n : ℕ) (batch : Fin 8) : Bool :=
+  (rawKeysBatch n batch).dedup.all fun k => !areaSignTest k || (profiles 2 2 2).all fun v =>
     decide (ordinary k v → GaloisCorner k v)
 
 section
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
-private theorem sign_corners_5 : signImpliesCorners 5 = true := by decide +kernel
-private theorem sign_corners_7 : signImpliesCorners 7 = true := by decide +kernel
-private theorem sign_corners_8 : signImpliesCorners 8 = true := by decide +kernel
-private theorem sign_corners_9 : signImpliesCorners 9 = true := by decide +kernel
-private theorem sign_corners_10 : signImpliesCorners 10 = true := by decide +kernel
-private theorem sign_corners_11 : signImpliesCorners 11 = true := by decide +kernel
-private theorem sign_corners_12 : signImpliesCorners 12 = true := by decide +kernel
-private theorem sign_corners_13 : signImpliesCorners 13 = true := by decide +kernel
-private theorem sign_corners_14 : signImpliesCorners 14 = true := by decide +kernel
-private theorem sign_corners_15 : signImpliesCorners 15 = true := by decide +kernel
-private theorem sign_corners_16 : signImpliesCorners 16 = true := by decide +kernel
-private theorem sign_corners_17 : signImpliesCorners 17 = true := by decide +kernel
-private theorem sign_corners_18 : signImpliesCorners 18 = true := by decide +kernel
-private theorem sign_corners_19 : signImpliesCorners 19 = true := by decide +kernel
-private theorem sign_corners_20 : signImpliesCorners 20 = true := by decide +kernel
-private theorem sign_corners_21 : signImpliesCorners 21 = true := by decide +kernel
-private theorem sign_corners_22 : signImpliesCorners 22 = true := by decide +kernel
-private theorem sign_corners_23 : signImpliesCorners 23 = true := by decide +kernel
-private theorem sign_corners_24 : signImpliesCorners 24 = true := by decide +kernel
-private theorem sign_corners_30 : signImpliesCorners 30 = true := by decide +kernel
-private theorem sign_corners_42 : signImpliesCorners 42 = true := by decide +kernel
+private theorem sign_corners_5 (b : Fin 8) : signImpliesCorners 5 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_7 (b : Fin 8) : signImpliesCorners 7 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_8 (b : Fin 8) : signImpliesCorners 8 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_9 (b : Fin 8) : signImpliesCorners 9 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_10 (b : Fin 8) : signImpliesCorners 10 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_11 (b : Fin 8) : signImpliesCorners 11 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_12 (b : Fin 8) : signImpliesCorners 12 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_13 (b : Fin 8) : signImpliesCorners 13 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_14 (b : Fin 8) : signImpliesCorners 14 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_15 (b : Fin 8) : signImpliesCorners 15 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_16 (b : Fin 8) : signImpliesCorners 16 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_17 (b : Fin 8) : signImpliesCorners 17 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_18 (b : Fin 8) : signImpliesCorners 18 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_19 (b : Fin 8) : signImpliesCorners 19 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_20 (b : Fin 8) : signImpliesCorners 20 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_21 (b : Fin 8) : signImpliesCorners 21 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_22 (b : Fin 8) : signImpliesCorners 22 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_23 (b : Fin 8) : signImpliesCorners 23 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_24 (b : Fin 8) : signImpliesCorners 24 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_30 (b : Fin 8) : signImpliesCorners 30 b = true := by
+  fin_cases b <;> decide +kernel
+private theorem sign_corners_42 (b : Fin 8) : signImpliesCorners 42 b = true := by
+  fin_cases b <;> decide +kernel
 end
 
-private theorem sign_implies_corners (n : ℕ) (h : n ∈ finiteOrders) : signImpliesCorners n = true := by
+private theorem sign_implies_corners (n : ℕ) (h : n ∈ finiteOrders) (b : Fin 8) :
+    signImpliesCorners n b = true := by
   simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact sign_corners_5
-  · exact sign_corners_7
-  · exact sign_corners_8
-  · exact sign_corners_9
-  · exact sign_corners_10
-  · exact sign_corners_11
-  · exact sign_corners_12
-  · exact sign_corners_13
-  · exact sign_corners_14
-  · exact sign_corners_15
-  · exact sign_corners_16
-  · exact sign_corners_17
-  · exact sign_corners_18
-  · exact sign_corners_19
-  · exact sign_corners_20
-  · exact sign_corners_21
-  · exact sign_corners_22
-  · exact sign_corners_23
-  · exact sign_corners_24
-  · exact sign_corners_30
-  · exact sign_corners_42
+  · exact sign_corners_5 b
+  · exact sign_corners_7 b
+  · exact sign_corners_8 b
+  · exact sign_corners_9 b
+  · exact sign_corners_10 b
+  · exact sign_corners_11 b
+  · exact sign_corners_12 b
+  · exact sign_corners_13 b
+  · exact sign_corners_14 b
+  · exact sign_corners_15 b
+  · exact sign_corners_16 b
+  · exact sign_corners_17 b
+  · exact sign_corners_18 b
+  · exact sign_corners_19 b
+  · exact sign_corners_20 b
+  · exact sign_corners_21 b
+  · exact sign_corners_22 b
+  · exact sign_corners_23 b
+  · exact sign_corners_24 b
+  · exact sign_corners_30 b
+  · exact sign_corners_42 b
 
 /-- The corner multiplicity input for congruent triangles. The finite-order
 argument recovers all needed conjugacy equations from the area itself. -/
@@ -155,7 +119,10 @@ theorem finite_conditions_from_area (cap : FiniteCornerCap) (k : Key) (hn : 3 �
     obtain ⟨lo,hi,eq⟩ := simple x hx
     exact ⟨lo,hi,eq,trivial⟩
   have raw := raw_complete_with k (by omega) _ weak
-  have chk := List.all_eq_true.mp (sign_implies_corners k.sides finite) k raw
+  change k ∈ ((List.finRange 8).flatMap (rawKeysBatch k.sides)).dedup at raw
+  obtain ⟨batch, _, member⟩ := List.mem_flatMap.mp (List.mem_dedup.mp raw)
+  have chk := List.all_eq_true.mp (sign_implies_corners k.sides finite batch) k
+    (List.mem_dedup.mpr member)
   rw [actual_area_sign k d hn base] at chk
   simp only [Bool.not_true,Bool.false_or] at chk
   apply angleConditions_of_vertex_counts k d.pieces hn key _ ho irr.1 irr.2.1 irr.2.2

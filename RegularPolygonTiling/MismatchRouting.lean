@@ -87,6 +87,7 @@ theorem boundary_propagation (acute : Bool) (s t : Supported) (start : Start acu
     (finish : Finish acute t)
     (path : Relation.ReflTransGen (fun x y => ∃ z, Fits x y z) s t) : False := by
   have step : s.forward=t.forward := by
+    clear finish
     induction path with
     | refl => rfl
     | tail _ h ih =>
@@ -209,7 +210,8 @@ theorem SideFans.meets {m : ℕ} {p : Fin m → Triangle} {a b : Point} {q : Poi
     rcases f.finish i hi z with charged|fin
     · exact ⟨b,right_mem_segment ℝ a b,charged⟩
     · have eq := dir.symm.trans (finish_orientation _ _ fin)
-      cases f.acute <;> simp_all
+      have opposite : ∀ b : Bool, b ≠ !b := by decide
+      exact (opposite f.acute eq).elim
   · obtain ⟨i,j,hi,hj,ne,adj,di,dj⟩ := inner
     rcases f.inner i j hi hj ne adj with charged|⟨m,hm⟩
     · refine ⟨_,?_,charged⟩

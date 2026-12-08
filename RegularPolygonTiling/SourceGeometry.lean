@@ -129,7 +129,10 @@ theorem source_from_mismatch {n : ℕ} (d : RealDissection n) (sw : Bool) (x : P
       obtain ⟨w,hw,high⟩ := strict_bank (neg_ne_zero.mpr nf) pr <;> exact ⟨w,hw,neg_lt_neg_iff.mp high⟩
   let L : CutLine d := ⟨{w | f w=c},⟨⟨f,nf,c,polarChart θ c,rfl,ext.1,ext.2⟩⟩⟩
   let F := L.chart
-  have membership {w : Point} (fw : f w=c) : F.f w=F.c := F.line_eq ▸ (show w∈L.val from fw)
+  have membership {w : Point} (fw : f w=c) : F.f w=F.c := by
+    change w ∈ {v | F.f v = F.c}
+    rw [← F.line_eq]
+    exact fw
   have fx' := membership (w:=x) rfl
   have fy' := membership fy; have fz' := membership fz
   have opposite' := banks_opposed d lk ey ez rp along F.f F.nf F.c fx' fy' fz'
