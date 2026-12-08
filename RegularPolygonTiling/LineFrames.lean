@@ -19,7 +19,7 @@ theorem actual_vertex {n : ℕ} (d : RealDissection n) {x : Point} {k : Fin d.co
 theorem ends_members (t : Triangle) (l : Label) : fromEnd t l∈t.vertices ∧ toEnd t l∈t.vertices := by
   cases l <;> simp [fromEnd,toEnd,Triangle.vertices]
 
-private theorem CutChart.scale {f : Point →ₗ[ℝ] ℝ} {c : ℝ} (F : CutChart f c) {x y z : Point}
+theorem CutChart.scale {f : Point →ₗ[ℝ] ℝ} {c : ℝ} (F : CutChart f c) {x y z : Point}
     (fx : f x=c) (fy : f y=c) (fz : f z=c) (diff : F.axis y-F.axis x≠0) :
     z-x=((F.axis z-F.axis x)/(F.axis y-F.axis x)) • (y-x) := by
   let r := (F.axis z-F.axis x)/(F.axis y-F.axis x)

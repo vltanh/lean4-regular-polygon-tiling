@@ -29,13 +29,13 @@ nothing. -/
 def bank {m : ℕ} (p : Fin m → Triangle) (f : Point →ₗ[ℝ] ℝ) (c : ℝ) : Set Point :=
   ⋃ i, ⋃ l, ⋃ _ : BankSide (p i) l f c, segment ℝ (fromEnd (p i) l) (toEnd (p i) l)
 
-private theorem bank_closed {m : ℕ} (p : Fin m → Triangle) (f : Point →ₗ[ℝ] ℝ) (c : ℝ) :
+theorem bank_closed {m : ℕ} (p : Fin m → Triangle) (f : Point →ₗ[ℝ] ℝ) (c : ℝ) :
     IsClosed (bank p f c) := by
   unfold bank
   exact isClosed_iUnion_of_finite fun _ => isClosed_iUnion_of_finite fun _ =>
     isClosed_iUnion_of_finite fun _ => (isCompact_segment ℝ _ _).isClosed
 
-private theorem mem_bank {m : ℕ} {p : Fin m → Triangle} (i : Fin m) {a b w x : Point}
+theorem mem_bank {m : ℕ} {p : Fin m → Triangle} (i : Fin m) {a b w x : Point}
     (ed : IsTileEdge (p i) a b w) (on : x∈segment ℝ a b) (f : Point →ₗ[ℝ] ℝ) (c : ℝ)
     (fa : f a=c) (fb : f b=c) (sup : ∀ z∈(p i).region,f z≤c) : x∈bank p f c := by
   obtain ⟨l,⟨ea,eb⟩|⟨ea,eb⟩⟩ := edge_code ed
@@ -46,7 +46,7 @@ private theorem mem_bank {m : ℕ} {p : Fin m → Triangle} (i : Fin m) {a b w x
 
 /-- A closed set containing the relative interior of a segment except
 possibly at finitely many points also contains the entire segment. -/
-private theorem close_segment (u v : Point) (uv : u≠v) (K V : Set Point) (cl : IsClosed K)
+theorem close_segment (u v : Point) (uv : u≠v) (K V : Set Point) (cl : IsClosed K)
     (fin : V.Finite) (sub : ∀ x∈openSegment ℝ u v,x∉V → x∈K) : segment ℝ u v⊆K := by
   let L := AffineMap.lineMap u v
   have inj : Function.Injective L := AffineMap.lineMap_injective ℝ uv

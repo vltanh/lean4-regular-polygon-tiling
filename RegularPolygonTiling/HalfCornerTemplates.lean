@@ -17,7 +17,7 @@ def templates (n : ℕ) : List Key :=
       let c := (T-q-((p:ℚ)-q)*a)/((r:ℚ)-q)
       pack n a (1-a-c) c
 
-private theorem small_row {ι : Type*} (M : Finset ι) (f g : ι→ℕ)
+theorem small_row {ι : Type*} (M : Finset ι) (f g : ι→ℕ)
     (balance : (∑ x∈M, f x)=∑ x∈M,g x)
     (unpaired : ∃ x∈M, f x≠g x) : ∃ x∈M, f x<g x := by
   by_contra! no
@@ -25,11 +25,11 @@ private theorem small_row {ι : Type*} (M : Finset ι) (f g : ι→ℕ)
   have lt : g x<f x := lt_of_le_of_ne (no x hx) ne.symm
   exact (Finset.sum_lt_sum no ⟨x,hx,lt⟩).ne balance.symm
 
-private theorem put (n p q r : ℕ) (a b c T : ℚ) (hn : 25≤n)
+theorem row_bounds (n p q r : ℕ) (a b c T : ℚ) (hn : 25≤n)
     (ha : a=cornerAngle n/2) (bp : 0<b) (bc : b≤c) (sum : a+b+c=1)
     (eq : (p:ℚ)*a+(q:ℚ)*b+(r:ℚ)*c=T)
     (target : T∈[cornerAngle n,(1:ℚ),2]) (qr : q<r) :
-    pack n a b c∈templates n := by
+    p<5 ∧ r<8 := by
   have np : 0<(n:ℚ) := by exact_mod_cast (show 0<n by omega)
   have amin : (2:ℚ)/5<a := by
     rw [ha,cornerAngle]
@@ -50,6 +50,14 @@ private theorem put (n p q r : ℕ) (a b c T : ℚ) (hn : 25≤n)
     by_contra! h
     have lb := mul_le_mul_of_nonneg_right (show (8:ℚ)≤r by exact_mod_cast h) (bp.trans_le bc).le
     nlinarith [mul_nonneg (Nat.cast_nonneg p) (by linarith : 0≤a),mul_nonneg (Nat.cast_nonneg q) bp.le]
+  exact ⟨pc,rc⟩
+
+private theorem put (n p q r : ℕ) (a b c T : ℚ) (hn : 25≤n)
+    (ha : a=cornerAngle n/2) (bp : 0<b) (bc : b≤c) (sum : a+b+c=1)
+    (eq : (p:ℚ)*a+(q:ℚ)*b+(r:ℚ)*c=T)
+    (target : T∈[cornerAngle n,(1:ℚ),2]) (qr : q<r) :
+    pack n a b c∈templates n := by
+  obtain ⟨pc,rc⟩ := row_bounds n p q r a b c T hn ha bp bc sum eq target qr
   have cform : (T-q-((p:ℚ)-q)*a)/((r:ℚ)-q)=c := by
     apply (div_eq_iff (sub_ne_zero.mpr (by exact_mod_cast qr.ne'))).2
     linear_combination -eq + (q:ℚ)*sum

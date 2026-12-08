@@ -33,7 +33,7 @@ private theorem vertices_support (t : Triangle) (f : Point →ₗ[ℝ] ℝ) (c :
   nlinarith only [mul_le_mul_of_nonneg_left hu ap,mul_le_mul_of_nonneg_left hv bp,
     show a*c+b*c=c by rw [← add_mul,sum,one_mul]]
 
-private theorem bankside_choice (t : Triangle) (l : Label) (f : Point →ₗ[ℝ] ℝ) (c : ℝ)
+theorem bankside_choice (t : Triangle) (l : Label) (f : Point →ₗ[ℝ] ℝ) (c : ℝ)
     (a : f (fromEnd t l)=c) (b : f (toEnd t l)=c) :
     BankSide t l f c ∨ BankSide t l (-f) (-c) := by
   by_cases h : f (apexOf t l)≤c
@@ -46,7 +46,7 @@ private theorem bankside_choice (t : Triangle) (l : Label) (f : Point →ₗ[ℝ
       simp only [Triangle.vertices,mem_insert_iff,mem_singleton_iff] at hz <;>
       dsimp [fromEnd,toEnd,apexOf] at a b h <;> rcases hz with e|e|e <;> rw [e] <;> linarith
 
-private theorem strict_bank {n : ℕ} {d : RealDissection n} {f : Point →ₗ[ℝ] ℝ} {c : ℝ}
+theorem strict_bank {n : ℕ} {d : RealDissection n} {f : Point →ₗ[ℝ] ℝ} {c : ℝ}
     (nf : f≠0) {i : Fin d.count} {l : Label} (h : BankSide (d.pieces i) l f c) :
     ∃ w∈polygon n,f w<c := by
   by_contra! neg

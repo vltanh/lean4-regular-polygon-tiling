@@ -106,4 +106,9 @@ theorem regular_metric_law : RegularMetricLaw :=
 theorem regular_tiling_angle_law : RegularTilingAngleLaw :=
   regular_classification_of_metric regular_metric_law
 
+/-- Regular congruent tilings select the centre-fan shape at every allowed order. -/
+theorem regular_center_shape {n : ℕ} (hn : AllowedOrder n) (d : RealDissection n)
+    (regular : ¬d.irregular) : d.prototype.angles.Perm (central n) :=
+  regular_center_of_metric regular_metric_law hn d regular
+
 end RegularPolygonTiling

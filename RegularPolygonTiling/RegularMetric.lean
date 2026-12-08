@@ -95,7 +95,7 @@ theorem regular_sides_incommensurable {n : ℕ} (d : RealDissection n) (hn : All
 
 private theorem paired_shape {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
     (paired : ∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q)
-    (metric : RegularMetricLaw) : Canonical n d.prototype.angles := by
+    (metric : RegularMetricLaw) : d.prototype.angles.Perm (central n) := by
   let t := d.prototype
   have sides := (metric n hn d paired).resolve_right (regular_sides_incommensurable d hn paired)
   obtain ⟨pos,sa,sb,_⟩ := t.sineScale_spec d.nd
@@ -115,7 +115,6 @@ private theorem paired_shape {n : ℕ} (d : RealDissection n) (hn : AllowedOrder
   have one := triangle_angle_sum t d.nd
   rcases unpaired_vertex_angle d hn paired with turn|corner
   · change t.C=2/(n:ℝ) at turn
-    left
     have a : t.A=1/2-1/(n:ℝ) := by rw [ab] at one ⊢; linarith only [one,turn]
     change [t.A,t.B,t.C].Perm [1/2-1/(n:ℝ),1/2-1/(n:ℝ),2/(n:ℝ)]
     rw [← ab,a,turn] <;> exact List.Perm.refl _
@@ -128,12 +127,12 @@ private theorem paired_shape {n : ℕ} (d : RealDissection n) (hn : AllowedOrder
 
 /-- The geometric classification of regular tilings requires only the metric
 alternative for the two labels of equal multiplicity. -/
-theorem regular_classification_of_metric (metric : RegularMetricLaw) : RegularTilingAngleLaw := by
+theorem regular_center_of_metric (metric : RegularMetricLaw) {n : ℕ} (hn : AllowedOrder n)
+    (d : RealDissection n) (reg : ¬d.irregular) : d.prototype.angles.Perm (central n) := by
   classical
-  intro n hn d reg
   have lift (u : RealDissection n) (h : u.prototype.angles.Perm d.prototype.angles)
-      (c : Canonical n u.prototype.angles) : Canonical n d.prototype.angles :=
-    c.elim (fun a => Or.inl (h.symm.trans a)) (fun a => Or.inr (h.symm.trans a))
+      (c : u.prototype.angles.Perm (central n)) : d.prototype.angles.Perm (central n) :=
+    h.symm.trans c
   unfold RealDissection.irregular at reg
   by_cases pq : ∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q
   · exact paired_shape d hn pq metric
@@ -146,5 +145,8 @@ theorem regular_classification_of_metric (metric : RegularMetricLaw) : RegularTi
     exact reg ⟨pq,qr,no⟩
   apply lift d.cycle.cycle (d.cycle.cycle_shape.trans d.cycle_shape) (paired_shape d.cycle.cycle hn ?_ metric)
   simpa only [RealDissection.cycle_vertices,RealDissection.cycle_counts] using rp
+
+theorem regular_classification_of_metric (metric : RegularMetricLaw) : RegularTilingAngleLaw :=
+  fun _ hn d reg => Or.inl (regular_center_of_metric metric hn d reg)
 
 end RegularPolygonTiling

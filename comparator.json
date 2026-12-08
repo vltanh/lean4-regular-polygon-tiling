@@ -46,7 +46,13 @@
     "RegularPolygonTiling.regular_metric_law",
     "RegularPolygonTiling.regular_tiling_angle_law",
     "RegularPolygonTiling.classification_to_420",
-    "RegularPolygonTiling.classification_from_2012_tail"
+    "RegularPolygonTiling.classification_from_2012_tail",
+    "RegularPolygonTiling.CornerArithmetic.cap_above_420",
+    "RegularPolygonTiling.CornerArithmetic.thirds_half_impossible",
+    "RegularPolygonTiling.classification_from_one_large_corner",
+    "RegularPolygonTiling.classification_from_one_large_galois_corner",
+    "RegularPolygonTiling.regular_center_shape",
+    "RegularPolygonTiling.regular_polygon_classification"
   ],
   "definition_names": [],
   "permitted_axioms": [

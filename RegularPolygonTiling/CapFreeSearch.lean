@@ -271,7 +271,7 @@ def keydata (k : Key) : Prop :=
 
 noncomputable section
 
-private theorem expands (k : Key) (v : Counts) :
+theorem expands (k : Key) (v : Counts) :
     (v.p:ℚ)*k.qa+(v.q:ℚ)*k.qb+(v.r:ℚ)*k.qc=v.weight k := by
   simp only [Key.qa,Key.qb,Key.qc,Counts.weight,Nat.cast_add,Nat.cast_mul]
   ring

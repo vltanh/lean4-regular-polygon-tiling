@@ -2,11 +2,11 @@ version: "v0.4"
 project:
   name: "Congruent triangular tilings of regular polygons"
   description: >-
-    A finite enumeration at all 415 allowed polygon orders through 420 proves
-    the two-shape classification for irregular congruent tilings. Exact proofs
-    exclude the isosceles tip and all 26 exceptional angle keys. The two canonical
-    shapes have explicit Euclidean tilings. The all-order 2012 interface uses
-    the published regular classification and the classification above 420.
+    An uncompiled Lean draft of the two-shape classification for all regular
+    polygons with at least three sides except the triangle, square and hexagon.
+    It treats regular tilings by marked-side routing, irregular tilings through
+    order 420 by finite enumeration, and larger orders by conjugating the
+    dissection and measuring the transformed angle at one original corner.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -18,7 +18,7 @@ sources:
     type: other
     location: "https://github.com/vltanh/lean4-regular-polygon-tiling/blob/8944933935cb17f349fe93fbac9d3b1fc1c00bec/paper/regular-polygon-tilings.md"
     relationship: formalizes
-    note: "An unpublished manuscript from the same project. This draft formalizes its finite angle search and area obstruction, and states its geometric conclusion conditionally."
+    note: "An unpublished manuscript from the same project. The original project manuscript supplies the finite angle search and area obstruction. The current source also includes the geometric reductions and an independent large-order argument."
   - title: "Tilings of Polygons with Similar Triangles II"
     authors: ["Miklós Laczkovich"]
     id: "doi:10.1007/PL00009359"
@@ -40,11 +40,10 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    The finite cases through 420, arbitrary corner multiplicities, T-junctions,
-    area and boundary identities, rationality and both realization constructions
-    have uncompiled proof terms. Separate modules derive the marked-edge routing
-    for regular tilings. The infinite irregular tail has a published mathematical
-    proof and remains an external hypothesis in the all-order theorem.
+    The source of regular_polygon_classification contains an unconditional
+    all-order proof draft. It covers arbitrary finite tilings, T-junctions,
+    multiple original-corner incidences, the regular case, the 415 admissible
+    orders through 420, and the uniform conjugation argument above 420.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -60,12 +59,13 @@ automation:
         hardware: "hosted compute"
       prompting_notes: "Prepare an uncompiled, self-contained Lean draft for the proposed polygon classification."
   spend_usd: "not tracked"
-  notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
+  notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python and C++ scripts provide independent exact arithmetic replays. They are outside the Lake targets."
 fidelity:
   divergences: >-
     The uniqueness statement excludes the triangle, square and regular hexagon.
     The finite arithmetic is independently replayed in Python and C++.
-    The unbounded irregular case is not independently formalized.
+    For the infinite tail the source derives a conjugate identity at vertex zero
+    and applies it to the one-corner reduction.
 review:
   status: "self-assessed, uncompiled"
   reviewers: []
@@ -73,6 +73,10 @@ review:
 alignment:
   namespace: "RegularPolygonTiling"
   statements:
+    - {source: "Full congruent-triangle spectrum conjectured after Laczkovich 2012 Theorem 3.4", lean: "RegularPolygonTiling.regular_polygon_classification", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Regular tilings have the centre-fan angles at every allowed order", lean: "RegularPolygonTiling.regular_center_shape", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Uniform two-angle bound above 420 from the corner conjugacy equations", lean: "RegularPolygonTiling.CornerArithmetic.cap_above_420", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "The half-corner templates with small angle 2π/(3n) or 4π/(3n)", lean: "RegularPolygonTiling.CornerArithmetic.thirds_half_impossible", module: "Solution", status: "uncompiled proof draft"}
     - {source: "Finite gap identified after Laczkovich 2012 Theorem 3.4", lean: "RegularPolygonTiling.irregular_classification_to_420", module: "Solution", status: "uncompiled draft"}
     - {source: "Directed marked-side graph in an actual regular dissection", lean: "RegularPolygonTiling.geometric_extremal_routing", module: "Solution", status: "uncompiled proof draft"}
     - {source: "Regular side-length alternative", lean: "RegularPolygonTiling.regular_metric_law", module: "Solution", status: "uncompiled proof draft"}
@@ -188,5 +192,5 @@ alignment:
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Solution"
       status: "conditional uncompiled proof draft"
-      note: "An earlier conditional interface. The bounded-order classification and the theorem from the 2012 tail give the stronger conclusions."
+      note: "An earlier conditional interface. The main source declaration is regular_polygon_classification."
 acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

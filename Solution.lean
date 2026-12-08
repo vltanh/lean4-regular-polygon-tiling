@@ -341,4 +341,53 @@ theorem classification_from_2012_tail
   · exact classification_to_420 n s hn small
   · exact ⟨published n (by omega) s,canonicalRealizes n hn.1 s⟩
 
+/-- It suffices to find one original vertex occupied by at most two tile
+angles in each normalized irregular dissection of a large polygon. -/
+theorem classification_from_one_large_corner
+    (corner : ∀ (k : Key) (d : LabelledDissection k), 421≤k.sides →
+      (0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator) → d.irregular →
+      ∃ x∈polygonCorners k.sides, (vertexCounts d.pieces x).p+(vertexCounts d.pieces x).q+
+        (vertexCounts d.pieces x).r≤2)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  by_cases small : n≤420
+  · exact classification_to_420 n s hn small
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  obtain ⟨d,perm,ab,bc⟩ := sorted_dissection ht
+  have h : Canonical n d.prototype.angles := by
+    by_cases irr : d.irregular
+    · obtain ⟨k,D,kn,angles,key,I⟩ := key_of_sorted_irregular d hn ab bc irr
+        (irregular_incidence_rank n hn d irr)
+      subst n
+      rw [← angles]
+      have valid : CapFree.keydata k := ⟨key.1,key.2.1,key.2.2.1,key.2.2.2.1⟩
+      have big : 421≤k.sides := by omega
+      exact of_rational_canonical k (large_canonical_of_one_corner k D big valid I (corner k D big valid I))
+    · exact regular_tiling_angle_law n hn d irr
+  exact h.elim (fun h => Or.inl (perm.symm.trans h)) (fun h => Or.inr (perm.symm.trans h))
+
+/-- The same classification follows from conjugate angle identities at
+one original vertex in each large irregular dissection. -/
+theorem classification_from_one_large_galois_corner
+    (corner : ∀ (k : Key) (d : LabelledDissection k), 421≤k.sides →
+      (0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator) → d.irregular →
+      ∃ x∈polygonCorners k.sides, GaloisCorner k (vertexCounts d.pieces x))
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  apply classification_from_one_large_corner _ n s hn
+  intro k d big key irr
+  obtain ⟨x,hx,gal⟩ := corner k d big key irr
+  exact ⟨x,hx,CornerArithmetic.cap_above_420 k _ big key.1 (key.1.trans_le key.2.1)
+    ((key.1.trans_le key.2.1).trans_le key.2.2.1) key.2.2.2 gal⟩
+
+/-- A regular polygon other than the triangle, square or regular hexagon
+admits exactly the centre-fan and half-fan congruent triangular tile shapes.
+Arbitrary finite dissections and all relabellings are included. -/
+theorem regular_polygon_classification (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
+    Realizes n s ↔ Canonical n s := by
+  apply classification_from_one_large_galois_corner _ n s hn
+  intro k d big key _
+  have hn' : 3≤k.sides := by omega
+  exact ⟨Fan.vertex k.sides 0,Finset.mem_image.mpr ⟨⟨0,by omega⟩,Finset.mem_univ _,rfl⟩,
+    ConjugateTiling.first_corner_galois k d hn' key⟩
+
 end RegularPolygonTiling

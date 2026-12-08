@@ -2,7 +2,7 @@
 
 **Claim.** For every integer \(N\ge 3\) other than \(3,4,6\), exactly two similarity classes of triangles can tile the regular \(N\)-gon by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each resulting isosceles triangle from the center gives the second. Arbitrary numbers of tiles and vertices on the sides of adjoining tiles are allowed.
 
-Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof below combines published reductions with an exact finite computation. The companion checker uses Python and SymPy. This is a computer-assisted proof candidate awaiting independent mathematical review.
+Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The Lean draft combines marked-side routing, exact finite enumeration and a uniform conjugation argument for the infinite range. Independent Python, SymPy and C++ replays verify the finite arithmetic. The Lean source remains uncompiled and awaits independent mathematical review.
 
 ## Construction and area in the Lean draft
 
@@ -44,9 +44,10 @@ independent modulo the triangle-angle sum. The three equations determine
 rational tile angles, which are then normalized by clearing their common
 denominator. For regular tilings the vertex counts force the unpaired angle
 to equal the polygon corner or its supplement. The cosine law and Niven's
-theorem then exclude pairwise commensurable tile sides. The Lean classification
-assumes the side-length alternative from the regular-tiling theorem, the
-large-order theorem and the two-angle corner cap at the finite orders.
+theorem then exclude pairwise commensurable tile sides. The marked-edge routing argument derives the metric alternative from the
+actual dissection. Searching arbitrary corner multiplicities at each of the 415
+allowed orders through 420 then completes the finite range. For orders above
+420 the proof uses the conjugate geometry at one original corner, as described below.
 
 ## Published reductions
 
@@ -135,4 +136,14 @@ The later similar-triangle theorem reduces the problem to a small list of orders
 
 Across 415 orders the enumeration produces 7,674,019 normalized keys. The sign test retains 1,276 and the vertex balance test eliminates five. Of the remaining 1,271, two per order are the standard shapes and one per order is the excluded isosceles tip. Exact boundary and area arguments rule out the other 26, including two at order 60. The argument permits arbitrary corner multiplicities. The Python and C++ replays use integer arithmetic and agree on the orders shared by both computations. The corresponding Lean decisions and the passage from actual dissections to the candidate list are uncompiled. [Order tests](../RegularPolygonTiling/BoundedOrders.lean) · [Candidate completeness](../RegularPolygonTiling/CapFreeIncidence.lean) · [New certificates](../RegularPolygonTiling/ExtraAreaObstructions.lean)
 
-Together with the published regular classification and the unrestricted classification above 420, this gives the proposed two-shape spectrum. These two results are explicit hypotheses of the theorem that directly interfaces with the 2012 paper. [Lean statement](../Solution.lean) · [Laczkovich, Theorem 3.4](https://doi.org/10.1007/s00454-012-9404-x)
+## A single corner above 420
+
+Let a finite irregular tiling have sorted angle numerators \(a,b,c\) over denominator \(D\), and let \(n\ge421\). Take the direction grid of modulus \(4nD\). Propagating directions through pairs of tiles sharing a segment puts every tile edge on this grid, including edges at T-junctions. A unit multiplier on the grid induces an automorphism of the real cyclotomic coordinate field. Extending it additively to real coordinates and correcting the sign of the sine coordinate maps each original polygon vertex to its star-polygon vertex. The conjugated area sign and the triangle angle sum force the image of each tile to preserve its signed orientation and have angles given by the three fractional residues. [Direction propagation](../RegularPolygonTiling/TileAdjacency.lean) · [Scalar extension](../RegularPolygonTiling/GridConjugation.lean) · [Transformed tiles](../RegularPolygonTiling/TileImages.lean)
+
+Observe the transformed dissection from the image of vertex zero. Assign each directed segment the signed principal angle it subtends, measured in units of \(\pi\), and assign zero to a segment on a line through the observation point. On every other line the value is a difference of two arguments in a common open half-plane. It telescopes irrespective of the order of intermediate endpoints. The two banks of each original supporting line have the same signed endpoint multiplicities in the original dissection and the centre fan. Their contributions therefore agree after conjugation. Every oriented triangle contributes a nonnegative amount. A triangle at the distinguished vertex contributes precisely its angle there. The radial edges of the reference fan cancel, and the remaining polygon chain subtends \(1-2(j\bmod n)/n\) for each admissible unit multiplier \(j\). The resulting upper bound and the original rational angle congruence give equality for the sum of the corner residues. [Interval endpoint identity](../RegularPolygonTiling/BankPotentials.lean) · [Oriented line sums](../RegularPolygonTiling/LineCurrents.lean) · [Star angle](../RegularPolygonTiling/StarCorner.lean) · [Conjugate equation](../RegularPolygonTiling/FirstCornerConjugacy.lean)
+
+The modular corner tests force at most two tile angles to meet there. Write \(\delta=1-2/n\). A single angle gives \(\delta\), two equal labels give \(\delta/2\), and two distinct labels leave \(2/n\) at the third vertex of the tile. Residue descent gives the excluded isosceles tip in the first case and the centre-fan triangle in the third. [Uniform corner bound](../RegularPolygonTiling/UniformCornerCap.lean) · [Residue descent](../RegularPolygonTiling/ResidueDescent.lean)
+
+For the half-corner case, call the other angles \(b\le c\). Equal global counts of the three labels and irregularity supply a vertex with more \(c\)-labels than \(b\)-labels. Its angle equation and the triangle sum determine \(b,c\) as affine functions of \(1/n\). There are 420 choices of bounded multiplicities and angle sum on this row. When all three constant coefficients are positive, integral separation forces the constant and linear coefficients in every vertex equation to agree separately. The linear coefficients sum to zero over all tiles, whereas an original corner contributes a negative term and every other vertex contributes zero. The remaining possibilities for \(b\) are \(2/(3n),1/n,4/(3n),2/n,4/n\). Explicit units rule out the first, third and fifth values. The other two give the half-fan and centre-fan triangles. [Vertex separation](../RegularPolygonTiling/FrozenAngles.lean) · [Bounded coefficients](../RegularPolygonTiling/HalfCornerFamilies.lean) · [Five possibilities](../RegularPolygonTiling/HalfCornerLaw.lean)
+
+The unconditional statement in the uncompiled source is `regular_polygon_classification`. An alternative declaration, `classification_from_2012_tail`, records how the published large-order result combines with the finite calculation. [Lean statements](../Solution.lean) · [Independent benchmark](../Challenge.lean)

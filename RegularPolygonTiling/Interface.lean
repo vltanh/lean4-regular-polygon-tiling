@@ -1,10 +1,13 @@
 module
 
+public import RegularPolygonTiling.FirstCornerConjugacy
 public import RegularPolygonTiling.BoundedOrders
 public import RegularPolygonTiling.HalfCornerTemplates
+public import RegularPolygonTiling.OneCornerLaw
 public import RegularPolygonTiling.ExtraAreaObstructions
 public import RegularPolygonTiling.PolygonSideFans
-public import RegularPolygonTiling.IntervalUnit
+public import RegularPolygonTiling.UniformCornerCap
+public import RegularPolygonTiling.ThirdsHalf
 public import RegularPolygonTiling.RegularMetric
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea

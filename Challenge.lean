@@ -8,7 +8,7 @@ public import Mathlib
 # Rational angle candidates for triangular tilings of regular polygons
 
 All seventeen exceptional triangles and the isosceles tip are excluded. The
-classification still assumes the global geometric angle reduction.
+unrestricted classification is stated directly for actual Euclidean tilings.
 -/
 
 noncomputable section
@@ -741,6 +741,19 @@ theorem central_angle_isosceles (k : Key) (d : LabelledDissection k) (hn : 25≤
     (central : k.sides*u=k.denominator*2) : v=w  := by
   sorry
 
+
+theorem cap_above_420 (k : Key) (v : Counts) (large : 421≤k.sides)
+    (ha : 0<k.a) (hb : 0<k.b) (hc : 0<k.c)
+    (total : k.a+k.b+k.c=k.denominator) (gal : GaloisCorner k v) : v.p+v.q+v.r≤2 := by
+  sorry
+
+theorem thirds_half_impossible (k : Key) (d : LabelledDissection k) (hn : 421≤k.sides)
+    (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator)
+    (v : ℕ) (rest : v=k.b ∨ v=k.c)
+    (half : (2*k.sides)*v=k.denominator*(k.sides-2))
+    (small : (3*k.sides)*k.a=2*k.denominator ∨ (3*k.sides)*k.a=4*k.denominator) : False := by
+  sorry
+
 end CornerArithmetic
 
 /-- The full finite gap in the 2012 theorem, for actual irregular dissections
@@ -776,6 +789,32 @@ theorem classification_to_420 (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (up
 theorem classification_from_2012_tail
     (published : ∀ n, 420<n → ∀ s, Realizes n s → Canonical n s)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+theorem classification_from_one_large_corner
+    (corner : ∀ (k : Key) (d : LabelledDissection k), 421≤k.sides →
+      (0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator) → d.irregular →
+      ∃ x∈polygonCorners k.sides, (vertexCounts d.pieces x).p+(vertexCounts d.pieces x).q+
+        (vertexCounts d.pieces x).r≤2)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+theorem classification_from_one_large_galois_corner
+    (corner : ∀ (k : Key) (d : LabelledDissection k), 421≤k.sides →
+      (0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator) → d.irregular →
+      ∃ x∈polygonCorners k.sides, GaloisCorner k (vertexCounts d.pieces x))
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+theorem regular_center_shape {n : ℕ} (hn : AllowedOrder n) (d : RealDissection n)
+    (regular : ¬d.irregular) : d.prototype.angles.Perm (central n) := by
+  sorry
+
+/-- A regular polygon other than the triangle, square or regular hexagon
+admits exactly the centre-fan and half-fan congruent triangular tile shapes.
+Arbitrary finite dissections and all relabellings are included. -/
+theorem regular_polygon_classification (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
+    Realizes n s ↔ Canonical n s := by
   sorry
 
 end RegularPolygonTiling

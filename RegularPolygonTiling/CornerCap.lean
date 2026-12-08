@@ -12,7 +12,7 @@ for strictly less than half of every conjugate corner angle. -/
 private def Small (N d a : ℕ) : Prop :=
   ∀ j, j.Coprime d → 2*(j%N)<N → 2*N*((j*a)%d) < d*(N-2*(j%N))
 
-private def OrderTest (n : ℕ) : Prop :=
+def OrderTest (n : ℕ) : Prop :=
   0<n ∧ (∃ e : Fin n, e.val.Coprime n ∧ 2*e.val<n ∧ 3*(n-2*e.val)≤2*n) ∧
   ∀ a : Fin (2*n), 0<a.val → ∃ j : Fin (2*n), j.val.Coprime (2*n) ∧
     2*(j.val%n)<n ∧ n-2*(j.val%n)≤(j.val*a.val)%(2*n)
@@ -173,7 +173,7 @@ private theorem repeated_strict {p q r x y z : ℕ} (hp : 2≤p) (many : 2<p+q+r
 /-- The Galois equations alone give the two-angle corner bound at every
 order in the finite search. No restriction on the input angular denominator
 is used. -/
-theorem cap (k : Key) (v : Counts) (order : k.sides ∈ finiteOrders)
+theorem cap_with_test (k : Key) (v : Counts) (T : OrderTest k.sides) (large : 2<k.sides)
     (ha : 0<k.a) (hb : 0<k.b) (hc : 0<k.c)
     (sum : k.a+k.b+k.c=k.denominator) (gal : GaloisCorner k v) : v.p+v.q+v.r≤2 := by
   let N := k.sides
@@ -182,11 +182,7 @@ theorem cap (k : Key) (v : Counts) (order : k.sides ∈ finiteOrders)
   let A := k.a*f
   let B := k.b*f
   let C := k.c*f
-  have T := orderTest order
-  have n3 : 2<N := by
-    simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at order
-    dsimp [N]
-    omega
+  have n3 : 2<N := large
   have den : 0<k.denominator := by omega
   have dp : 0<d := Nat.lcm_pos (by omega) den
   have nd : N∣d := Nat.dvd_lcm_left _ _
@@ -254,6 +250,13 @@ theorem cap (k : Key) (v : Counts) (order : k.sides ∈ finiteOrders)
     have eq := repeated_strict r (show 2<v.r+v.p+v.q by omega)
       (posR cp posC (by omega)) (posR cp posA (by omega)) (posR cp posB (by omega))
     simpa only [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using eq
+
+theorem cap (k : Key) (v : Counts) (order : k.sides ∈ finiteOrders)
+    (ha : 0<k.a) (hb : 0<k.b) (hc : 0<k.c)
+    (sum : k.a+k.b+k.c=k.denominator) (gal : GaloisCorner k v) : v.p+v.q+v.r≤2 := by
+  apply cap_with_test k v (orderTest order) _ ha hb hc sum gal
+  simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at order
+  omega
 
 end CornerArithmetic
 

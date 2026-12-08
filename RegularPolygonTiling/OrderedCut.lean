@@ -72,7 +72,7 @@ private theorem maximal [Fintype ι] (I : CutIntervals ι) (i : ι) :
       exact ⟨b,j::w,.cons (meet ▸ ch),last,done⟩
     · exact ⟨I.hi i,[],.cons (.nil _),⟨i,rfl⟩,by simpa using extend⟩
 
-private theorem right_germ [Fintype ι] (I : CutIntervals ι) (x y : ℝ) (xy : x<y)
+theorem right_germ [Fintype ι] (I : CutIntervals ι) (x y : ℝ) (xy : x<y)
     (sub : Ioc x y⊆I.support) : ∃ i, I.lo i≤x ∧ x<I.hi i := by
   let J := fun i => Icc (I.lo i) (I.hi i) ∩ Ioc x y
   have cov : Ioc x y ⊆ ⋃ i, J i := by
