@@ -23,6 +23,9 @@ theorem order_test_to_420 (n : ℕ) (hn : AllowedOrder n) (upper : n ≤ 420) :
     simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at finite
     omega
   interval_cases n <;> apply orderTest_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 
 end RegularPolygonTiling.CapFree

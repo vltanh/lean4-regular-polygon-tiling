@@ -161,7 +161,8 @@ theorem System.candidate {ι : Type*} {n : ℕ} (S : System ι n) (hn : 3 ≤ n)
     rw [if_pos gap]
     change _ ∈ (List.range (m/H+1)).flatMap _
     simp only [List.mem_flatMap,List.mem_range]
-    refine ⟨v.p,by omega,w.p,by omega,?_⟩
+    refine ⟨v.p,Nat.lt_succ_of_le pbound,w.p,?_,?_⟩
+    · exact Nat.lt_succ_of_le Pbound
     rw [if_pos mass]
     rw [counts_eta v,counts_eta w]
     exact emits S i j det.ne
@@ -169,8 +170,8 @@ theorem System.candidate {ι : Type*} {n : ℕ} (S : System ι n) (hn : 3 ≤ n)
 private def otherKeys : List Key :=
   [⟨7,8,15,19,42⟩,⟨15,8,9,13,30⟩,⟨21,11,12,19,42⟩,⟨12,1,1,2,4⟩,⟨12,1,2,5,8⟩]
 
-private instance (k : Key) : Decidable (CanonicalQ k) := by unfold CanonicalQ; infer_instance
-private instance (k : Key) : Decidable (TipShape k) := by unfold TipShape; infer_instance
+instance (k : Key) : Decidable (CanonicalQ k) := by unfold CanonicalQ; infer_instance
+instance (k : Key) : Decidable (TipShape k) := by unfold TipShape; infer_instance
 
 private def checkedKey (k : Key) : Bool :=
   !areaSignTest k || decide (CanonicalQ k ∨ TipShape k ∨
@@ -191,67 +192,130 @@ set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 private theorem checked_5 : checked 5 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_7 : checked 7 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_8 : checked 8 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_9 : checked 9 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_10 : checked 10 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_11 : checked 11 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_12 : checked 12 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_13 : checked 13 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_14 : checked 14 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_15 : checked 15 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_16 : checked 16 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_17 : checked 17 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_18 : checked 18 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_19 : checked 19 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_20 : checked 20 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_21 : checked 21 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_22 : checked 22 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_23 : checked 23 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_24 : checked 24 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_30 : checked 30 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 private theorem checked_42 : checked 42 = true := by
   apply checked_of_parts
-  all_goals intro i hi; interval_cases i <;> decide +kernel
+  all_goals
+    intro i hi
+    norm_num [Nat.max_def] at hi
+    interval_cases i <;> decide +kernel
 end
 
 private theorem all_checked (n : ℕ) (hf : n ∈ finiteOrders) : checked n=true := by
@@ -295,7 +359,7 @@ def balanceObstruction (k : Key) : Bool :=
     ((cornerProfiles k).all (fun v => decide (0 < rowScore v)) &&
       (noncornerProfiles k).all (fun v => decide (0 ≤ rowScore v)))
 
-private theorem other_checked : otherKeys.all balanceObstruction=true := by decide
+private theorem other_checked : otherKeys.all balanceObstruction=true := by decide +kernel
 
 private theorem inBounds {k : Key} {v : Counts}
     (ha : 0 < k.a) (hb : 0 < k.b) (hc : 0 < k.c) (hd : 0 < k.denominator)
@@ -309,6 +373,7 @@ private theorem inBounds {k : Key} {v : Counts}
   · exact (Nat.le_div_iff_mul_le hb).mpr (by omega)
   · exact (Nat.le_div_iff_mul_le hc).mpr (by omega)
 
+set_option maxHeartbeats 2000000 in
 private theorem obstruction_impossible (k : Key) (d : LabelledDissection k)
     (hn : AllowedOrder k.sides) (key : keydata k) (bad : balanceObstruction k=true) : False := by
   classical
@@ -398,7 +463,8 @@ theorem order_test_at_finite {n : ℕ} (finite : n∈finiteOrders) : orderTest n
   apply List.all_eq_true.mpr
   intro k hk
   unfold orderKey
-  have h := List.all_eq_true.mp (all_checked n finite) k hk
+  have hAll : (candidates n).all checkedKey = true := all_checked n finite
+  have h := List.all_eq_true.mp hAll k hk
   unfold checkedKey at h
   by_cases sig : checkSigns k (Area.order k)=true
   · have area : areaSignTest k=true := by
@@ -434,9 +500,7 @@ theorem alternatives_of_order_test (k : Key) (d : LabelledDissection k) (hn : Al
   simp only [Bool.not_true,Bool.false_or,Bool.or_eq_true_iff,decide_eq_true_eq] at test
   exact test.resolve_right (obstruction_impossible k d hn data)
 
-/-- At all 21 finite orders every normalized key of an actual irregular
-dissection is canonical, the tip, one of the 17 original keys, or one of the
-seven extra area keys. No restriction on corner multiplicities is assumed. -/
+-- The finite catalogue for actual irregular dissections allows arbitrary corner multiplicities.
 theorem alternatives (k : Key) (d : LabelledDissection k) (hn : AllowedOrder k.sides)
     (finite : k.sides∈finiteOrders)
     (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c=k.denominator ∧ pack k.sides k.qa k.qb k.qc=k)
