@@ -10,7 +10,7 @@ public import Mathlib
 The main statements give a finite upper bound for normalized triples under
 explicit angle-count hypotheses and exclude the real sine-area identity for
 every one of the seventeen exceptional triples.
-The final geometric theorem names the three additional geometric obligations.
+The final geometric theorem names the two additional geometric obligations.
 All angles are measured in units of π. No project code enters this statement.
 -/
 
@@ -155,6 +155,12 @@ def polygon (n : ℕ) : Set Point := convexHull ℝ (Set.range (fun i : Fin n =>
   let arg := 2 * Real.pi * (i.val : ℝ) / (n : ℝ)
   (Real.cos arg, Real.sin arg)))
 
+/-- A congruent dissection of the regular n-gon using exactly m labelled triangles. -/
+def TilesWithCount (n m : ℕ) (prototype : Triangle) : Prop :=
+  ∃ pieces : Fin m → Triangle, (∀ i, (pieces i).congruent prototype) ∧
+    (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) ∧
+    (⋃ i, (pieces i).region) = polygon n
+
 /-- A finite nonempty cover by congruent closed triangles with disjoint interiors. -/
 def Tiles (n : ℕ) (prototype : Triangle) : Prop :=
   ∃ (m : ℕ) (_ : 0 < m) (pieces : Fin m → Triangle),
@@ -200,14 +206,6 @@ def sectorPrototype (n : ℕ) : Triangle :=
 def halfSectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)
   ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
-
-/-- The two specified prototypes have the indicated angles and each tiles the
-polygon by congruent copies. The two tiling witnesses include exact coverage
-and disjoint interiors as in `Tiles`. -/
-def SectorConstructions : Prop :=
-  ∀ n, AllowedOrder n →
-    (sectorPrototype n).angles.Perm (central n) ∧ Tiles n (sectorPrototype n) ∧
-    (halfSectorPrototype n).angles.Perm (halfCentral n) ∧ Tiles n (halfSectorPrototype n)
 
 /-- The exceptional decagon has angles π/10, 2π/10 and 7π/10. -/
 def decagonKey : Key := ⟨10,1,2,7,10⟩
@@ -265,27 +263,29 @@ def TrigonometricIdentity (k : Key) (u v w : ℤ) : Prop :=
   ∃ m : ℕ, 2 * (m : ℝ) * Real.sin x * s k.a * s k.b * s k.c =
     (k.sides : ℝ) * (1 + Real.cos x) * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c)^2
 
-/-- Boundary and area formulas in a unit-circumradius polygon. The triangle
-side lengths are a positive common scale times the sines of its three angles.
-The first equality is the squared chord length; the second equates twice the
-polygon area to twice the combined area of the congruent triangles. -/
-def SideAndAreaData (k : Key) (u v w : ℤ) : Prop :=
-  let x := 2 * Real.pi / (k.sides : ℝ)
-  let s := fun a : ℕ => Real.sin (Real.pi * (a : ℝ) / (k.denominator : ℝ))
-  ∃ (m : ℕ) (scale : ℝ), 0 < m ∧ 0 < scale ∧
-    (scale * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c))^2 = 2*(1 - Real.cos x) ∧
-    (m : ℝ)*scale^2*s k.a*s k.b*s k.c = (k.sides : ℝ)*Real.sin x
-
 end Area
 
-/-- An actual tiling of one of the exceptional shapes supplies a polygon edge
-partitioned into whole tile sides. Its counts satisfy the chord and total-area
-formulas; in the exceptional decagon the edge may be chosen to contain a
-longer tile side. -/
-def GeometricBoundaryData : Prop :=
-  ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
-      (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
+/-- Signed determinant of the two edge vectors based at the first vertex. -/
+def Triangle.cross (t : Triangle) : ℝ :=
+  (t.q.1 - t.p.1) * (t.r.2 - t.p.2) - (t.q.2 - t.p.2) * (t.r.1 - t.p.1)
+
+/-- Euclidean length in the Cartesian coordinates of the tiling model. -/
+def sideLength (p q : Point) : ℝ := Real.sqrt (squaredDistance p q)
+
+/-- The common side-length multiplier in the sine rule, equal to the three
+side lengths multiplied together and divided by twice the unsigned area. -/
+def Triangle.sineScale (t : Triangle) : ℝ :=
+  sideLength t.q t.r * sideLength t.r t.p * sideLength t.p t.q / |t.cross|
+
+/-- Whole tile sides partition a polygon edge. Their lengths are written in
+units of the actual prototype's common sine scale. At the exceptional decagon,
+an edge can be selected containing at least one of the two longer side types. -/
+def GeometricBoundaryCounts : Prop :=
+  ∀ k ∈ exceptionalKeys, ∀ t : Triangle, t.nondegenerate → t.angles.Perm k.angles → Tiles k.sides t →
+    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧ (k = decagonKey → 0 < v+w) ∧
+      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ)) +
+        (v:ℝ)*Real.sin (Real.pi*(k.b:ℝ)/(k.denominator:ℝ)) +
+        (w:ℝ)*Real.sin (Real.pi*(k.c:ℝ)/(k.denominator:ℝ))))^2 = 2*(1-Real.cos (2*Real.pi/(k.sides:ℝ)))
 
 /-- Over all 21 exceptional polygon orders, the angle and vertex-count
 conditions force a standard shape, the isosceles tip, or a listed triple. -/
@@ -318,10 +318,26 @@ theorem sectorShapesDistinct (n : ℕ) (hn : AllowedOrder n) :
     ¬ (central n).Perm (halfCentral n) := by
   sorry
 
-/-- The Euclidean classification, conditional on the geometric reduction
-for actual tilings, the edge and total-area formulas, and the two sector constructions. -/
+/-- The centre fan and its midpoint subdivision use exactly n and 2n tiles. -/
+theorem sectorTileCounts (n : ℕ) (hn : 3 ≤ n) :
+    TilesWithCount n n (sectorPrototype n) ∧ TilesWithCount n (2*n) (halfSectorPrototype n) := by
+  sorry
+
+/-- Every canonical angle triple is realized by a congruent-triangle tiling
+of the regular n-gon. The construction applies also for n = 3, 4, 6. -/
+theorem canonicalRealizes (n : ℕ) (hn : 3 ≤ n) (s : List ℝ)
+    (hs : Canonical n s) : Realizes n s := by
+  sorry
+
+/-- Lebesgue area of the actual convex hull of the unit-circle vertices. -/
+theorem polygon_area (n : ℕ) (hn : 3 ≤ n) :
+    MeasureTheory.volume (polygon n) = ENNReal.ofReal ((n:ℝ)*Real.sin (2*Real.pi/(n:ℝ))/2) := by
+  sorry
+
+/-- The Euclidean classification for unrestricted congruent tilings, given the
+geometric angle reduction and the boundary side-count theorem. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (boundaryReduction : GeometricBoundaryData) (sectors : SectorConstructions)
+    (boundaryCounts : GeometricBoundaryCounts)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 

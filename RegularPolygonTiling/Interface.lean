@@ -2,6 +2,7 @@ module
 
 public import RegularPolygonTiling.Classification
 public import RegularPolygonTiling.TrigonometricArea
+public import RegularPolygonTiling.PolygonArea
 
 @[expose] public section
 
@@ -50,14 +51,15 @@ def boundarySystems : List (Key × List Row) := [
 /-- The seventeen exceptional angle keys, in the order of the boundary systems. -/
 def exceptionalKeys : List Key := boundarySystems.map Prod.fst
 
-/-- An actual tiling of one of the exceptional shapes supplies a polygon edge
-partitioned into whole tile sides. Its counts satisfy the chord and total-area
-formulas; in the exceptional decagon the edge may be chosen to contain a
-longer tile side. -/
-def GeometricBoundaryData : Prop :=
-  ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
-      (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
+/-- Whole tile sides partition a polygon edge. Their lengths are written in
+units of the actual prototype's common sine scale. At the exceptional decagon,
+an edge can be selected containing at least one of the two longer side types. -/
+def GeometricBoundaryCounts : Prop :=
+  ∀ k ∈ exceptionalKeys, ∀ t : Triangle, t.nondegenerate → t.angles.Perm k.angles → Tiles k.sides t →
+    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧ (k = decagonKey → 0 < v+w) ∧
+      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ)) +
+        (v:ℝ)*Real.sin (Real.pi*(k.b:ℝ)/(k.denominator:ℝ)) +
+        (w:ℝ)*Real.sin (Real.pi*(k.c:ℝ)/(k.denominator:ℝ))))^2 = 2*(1-Real.cos (2*Real.pi/(k.sides:ℝ)))
 
 /-- Check the correspondence of the advertised rows with the rows audited by
 the integral linear-combination certificates. -/

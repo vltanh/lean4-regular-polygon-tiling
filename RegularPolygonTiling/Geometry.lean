@@ -41,6 +41,12 @@ def polygon (n : ℕ) : Set Point := convexHull ℝ (Set.range (fun i : Fin n =>
   let arg := 2 * Real.pi * (i.val : ℝ) / (n : ℝ)
   (Real.cos arg, Real.sin arg)))
 
+/-- A congruent dissection of the regular n-gon using exactly m labelled triangles. -/
+def TilesWithCount (n m : ℕ) (prototype : Triangle) : Prop :=
+  ∃ pieces : Fin m → Triangle, (∀ i, (pieces i).congruent prototype) ∧
+    (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) ∧
+    (⋃ i, (pieces i).region) = polygon n
+
 def Tiles (n : ℕ) (prototype : Triangle) : Prop :=
   ∃ (m : ℕ) (_ : 0 < m) (pieces : Fin m → Triangle),
     (∀ i, (pieces i).congruent prototype) ∧
@@ -77,5 +83,33 @@ theorem shapes_distinct (n : ℕ) (hn : AllowedOrder n) :
   have hm : (1/2 : ℝ) ∈ central n := he.mem_iff.mpr (by simp [halfCentral])
   simp only [central, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with hm|hm|hm <;> linarith
+
+/-- The sector cut out by the origin and the first two polygon vertices. -/
+def sectorPrototype (n : ℕ) : Triangle :=
+  let θ := 2 * Real.pi / (n : ℝ)
+  ⟨(0, 0), (1, 0), (Real.cos θ, Real.sin θ)⟩
+
+/-- One half of the first sector, with its third vertex at the side midpoint. -/
+def halfSectorPrototype (n : ℕ) : Triangle :=
+  let θ := 2 * Real.pi / (n : ℝ)
+  ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
+
+private theorem sector_sine_pos (n : ℕ) (hn : 3 ≤ n) :
+    0 < Real.sin (2 * Real.pi / (n : ℝ)) := by
+  have h₂ : (2 : ℝ) < (n : ℝ) := by exact_mod_cast (show 2 < n by omega)
+  have h₀ : (0 : ℝ) < (n : ℝ) := by linarith
+  apply Real.sin_pos_of_pos_of_lt_pi (by positivity)
+  apply (div_lt_iff₀ h₀).mpr
+  calc
+    2 * Real.pi = Real.pi * 2 := mul_comm _ _
+    _ < Real.pi * (n : ℝ) := mul_lt_mul_of_pos_left h₂ Real.pi_pos
+
+theorem sectorPrototype_nondegenerate (n : ℕ) (hn : 3 ≤ n) :
+    (sectorPrototype n).nondegenerate := by
+  simp [Triangle.nondegenerate, sectorPrototype, (sector_sine_pos n hn).ne']
+
+theorem halfSectorPrototype_nondegenerate (n : ℕ) (hn : 3 ≤ n) :
+    (halfSectorPrototype n).nondegenerate := by
+  simp [Triangle.nondegenerate, halfSectorPrototype, (sector_sine_pos n hn).ne']
 
 end RegularPolygonTiling

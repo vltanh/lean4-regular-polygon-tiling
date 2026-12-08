@@ -7,8 +7,10 @@ project:
     isosceles tip case, or a list of seventeen exceptions. The seventeen explicit
     boundary-area systems exclude positive-length integer edge counts. The sine
     and area equation implies all 65 coefficient rows by calculations with roots
-    of unity. The two sector shapes are distinct. The Euclidean classification
-    follows from three stated geometric premises.
+    of unity. For every n at least three, the two explicit sectors tile the polygon
+    with exactly n and 2n pieces and give both canonical angle triples. The
+    polygon area is n sin(2π/n)/2. The unrestricted classification assumes
+    the angle reduction and a whole-side boundary count.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -36,10 +38,10 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    The angle catalogue and integer obstructions have unconditional proof drafts for
-    their stated hypotheses. For the Euclidean classification the passage from actual
-    tilings to angle conditions, whole-edge counts and the two elementary metric formulas, and the construction
-    of the two sector tilings remain explicit premises. The Lean sources are uncompiled.
+    The finite classification, integer obstruction, polygon area, and constructive
+    realization of both canonical shapes have uncompiled proof terms. The
+    unrestricted uniqueness direction assumes the reduction of actual tilings to
+    the angle cases and whole-side boundary counts with the decagon incidence.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -58,9 +60,9 @@ automation:
   notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
 fidelity:
   divergences: >-
-    The unrestricted geometric theorem in the note requires three unformalized
-    geometric steps. The angle catalogue bounds the possible candidates; no claim
-    of geometric realizability is made for its seventeen listed exceptions.
+    The unrestricted geometric classification depends on the angle reduction and
+    the whole-side boundary counts. The existence construction holds for all
+    n at least three. Its converse excludes orders 3, 4, and 6.
 review:
   status: "self-assessed, uncompiled"
   reviewers: []
@@ -93,9 +95,24 @@ alignment:
       module: "Solution"
       status: "uncompiled proof draft"
       note: "The half sector has a right angle. All three full-sector angles are acute at every allowed order."
+    - source: "The centre fan and its bisected sectors"
+      lean: "RegularPolygonTiling.sectorTileCounts"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "Exact dissections use n full sectors or 2n half sectors for every n at least three."
+    - source: "Realization of the canonical triangles"
+      lean: "RegularPolygonTiling.canonicalRealizes"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "The two angle triples are identified with the concrete tiling prototypes."
+    - source: "Area of the unit-circumradius regular polygon"
+      lean: "RegularPolygonTiling.polygon_area"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "Lebesgue area of the finite fan follows from determinant area and finite additivity."
     - source: "Claim and published reductions"
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Solution"
       status: "conditional uncompiled proof draft"
-      note: "The remaining inputs are the reduction of actual tilings to angle counts, whole-edge counts and the two elementary metric formulas, and the angular and tiling facts for the two specified sector prototypes."
+      note: "The remaining inputs are the angle reduction for actual tilings and the boundary side counts, including the longer-edge incidence in the exceptional decagon."
 acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

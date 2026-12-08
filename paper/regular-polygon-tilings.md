@@ -4,6 +4,32 @@
 
 Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof below combines published reductions with an exact finite computation. The companion checker uses Python and SymPy. This is a computer-assisted proof candidate awaiting independent mathematical review.
 
+## Construction and area in the Lean draft
+
+Write \(v_i=(\cos(2\pi i/n),\sin(2\pi i/n))\) and let \(e_i\) be the unit vector
+pointing to the midpoint of the arc from \(v_i\) to \(v_{i+1}\). Every vertex
+satisfies \(e_i\cdot v_j\leq \cos(\pi/n)\), with equality at both endpoints of
+the chord. The centre belongs to the polygon because the sum of the unit-circle
+vertices vanishes. Given a point of the convex hull, choose \(i\) maximizing
+\(e_i\cdot x\). The two neighboring normals give
+\(\det(v_i,x)\geq0\) and \(\det(x,v_{i+1})\geq0\). Dividing by
+\(\det(v_i,v_{i+1})=\sin(2\pi/n)>0\) gives its two nonnegative coordinates in
+that sector. The supporting chord bounds their sum by one. Interiors belonging
+to different maximizers can meet only if two distinct linear functionals agree
+on an open set, which is impossible. The sectors therefore form a tiling with
+exactly \(n\) pieces. A sector splits along the median according to which of
+the two coordinates is larger. This gives the tiling with exactly \(2n\) pieces.
+The cosine law at the three Cartesian vertices identifies the two angle triples.
+
+A triangle has Lebesgue area equal to half the absolute determinant of its edge
+vectors. The boundaries of finitely many triangles have area zero. Applying
+additivity to the fan gives \(n\sin(2\pi/n)/2\) for the polygon of circumradius
+one. Applying additivity to a general tiling gives its tile count times the
+prototype area. The common sine-rule scale is the product of its three side
+lengths divided by twice its area. The uncompiled classification still assumes
+the published angle reduction and the existence of a polygon side partition
+with the required counts, including the exceptional decagon incidence.
+
 ## Published reductions
 
 Write all angles in units of \(\pi\), and put \(\delta=1-2/N\). The two constructions give angle triples \((\delta/2,\delta/2,2/N)\) and \((\delta/2,1/N,1/2)\). These shapes are distinct for the stated orders.

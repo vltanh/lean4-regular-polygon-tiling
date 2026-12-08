@@ -58,19 +58,25 @@ theorem sectorShapesDistinct (n : ℕ) (hn : AllowedOrder n) :
     ¬ (central n).Perm (halfCentral n) := by
   exact shapes_distinct n hn
 
-/-- The Euclidean classification, conditional on the geometric reduction
-for actual tilings, the edge and total-area formulas, and the two sector constructions. -/
+/-- The Euclidean classification for unrestricted congruent tilings, given the
+geometric angle reduction and the boundary side-count theorem. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (boundaryReduction : GeometricBoundaryData) (sectors : SectorConstructions)
+    (boundaryCounts : GeometricBoundaryCounts)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
-  refine classification angleReduction ?_ sectors n s hn
-  intro r hr s hperm htiles
+  refine classification angleReduction ?_ n s hn
+  intro r hr angles hperm htiles
   have hk : r.key ∈ exceptionalKeys := by
     rw [keys_from_records]
     exact List.mem_map.mpr ⟨r, hr, rfl⟩
-  obtain ⟨u, v, w, hu, hv, hw, hnz, hdec, hdata⟩ :=
-    boundaryReduction r.key hk s hperm htiles
-  exact ⟨u, v, w, hu, hv, hw, hnz, hdec,
+  obtain ⟨t,ht,hshape,hT⟩ := htiles
+  have hshape' := hshape.trans hperm.symm
+  obtain ⟨u,v,w,hu,hv,hw,hpos,hdec,hchord⟩ := boundaryCounts _ hk t ht hshape' hT
+  have horders : records.all (fun a => decide (3 ≤ a.key.sides)) = true := by decide
+  have horder : 3 ≤ r.key.sides := of_decide_eq_true (List.all_eq_true.mp horders r hr)
+  obtain ⟨m,hm,ha⟩ := tiles_sine_area r.key horder t ht hshape' hT
+  have hdata : Area.SideAndAreaData r.key u v w :=
+    ⟨m,t.sineScale,hm,(t.sineScale_spec ht).1,hchord,ha⟩
+  exact ⟨u,v,w,hu,hv,hw,hpos,hdec,
     Area.rows_of_identity r hr u v w (Area.cyclotomic_of_trigonometric r hr u v w
       (Area.trigonometric_of_side_area r.key u v w hdata))⟩
 

@@ -7,6 +7,9 @@
     "RegularPolygonTiling.noBoundaryCounts",
     "RegularPolygonTiling.noTrigonometricCounts",
     "RegularPolygonTiling.sectorShapesDistinct",
+    "RegularPolygonTiling.sectorTileCounts",
+    "RegularPolygonTiling.canonicalRealizes",
+    "RegularPolygonTiling.polygon_area",
     "RegularPolygonTiling.conditionalClassification"
   ],
   "definition_names": [],
