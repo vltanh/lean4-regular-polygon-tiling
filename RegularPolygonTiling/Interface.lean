@@ -1,6 +1,8 @@
 module
 
-public import RegularPolygonTiling.LocalVertexWeights
+public import RegularPolygonTiling.AreaSignSearch
+public import RegularPolygonTiling.CornerCap
+public import RegularPolygonTiling.IncidenceRank
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea
 public import RegularPolygonTiling.DecagonIncidence
@@ -16,6 +18,13 @@ def CornerConjugacyLaw : Prop :=
     0 < k.a → k.a+k.b+k.c = k.denominator →
     ∀ x ∈ polygonCorners k.sides, let v := vertexCounts d.pieces x
       v.p+v.q+v.r ≤ 2 ∧ GaloisCorner k v
+
+/-- Fractional-part equations at the corners, restricted to the 21 orders.
+The arithmetic descent in CornerCap derives the two-angle bound from them. -/
+def FiniteCornerFractions : Prop :=
+  ∀ (k : Key), k.sides ∈ finiteOrders → (d : LabelledDissection k) →
+    (0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator) →
+    ∀ x ∈ polygonCorners k.sides, GaloisCorner k (vertexCounts d.pieces x)
 
 /-- Each entry gives a normalized extra angle triple and the coefficient rows
 of its boundary-area calculation. The six columns multiply

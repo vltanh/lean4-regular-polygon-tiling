@@ -14,12 +14,12 @@ def TrigonometricIdentity (k : Key) (u v w : ℤ) : Prop :=
   ∃ m : ℕ, 2 * (m : ℝ) * Real.sin x * s k.a * s k.b * s k.c =
     (k.sides : ℝ) * (1 + Real.cos x) * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c)^2
 
-private noncomputable def phase (d j : ℕ) : ℝ := 2 * Real.pi * (j : ℝ) / (d : ℝ)
+noncomputable def phase (d j : ℕ) : ℝ := 2 * Real.pi * (j : ℝ) / (d : ℝ)
 
-private noncomputable def root (d : ℕ) : ℂ :=
+noncomputable def root (d : ℕ) : ℂ :=
   Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (d : ℂ))
 
-private theorem root_pow (d j : ℕ) :
+theorem root_pow (d j : ℕ) :
     (root d)^j = (Real.cos (phase d j) : ℂ) + (Real.sin (phase d j) : ℂ) * Complex.I := by
   rw [root, ← Complex.exp_nat_mul]
   have he : (j : ℂ) * (2 * (Real.pi : ℂ) * Complex.I / (d : ℂ)) =
@@ -29,7 +29,7 @@ private theorem root_pow (d j : ℕ) :
     ring
   rw [he, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
 
-private theorem phase_sub {d j : ℕ} (hd : 0 < d) (hj : j ≤ d) :
+theorem phase_sub {d j : ℕ} (hd : 0 < d) (hj : j ≤ d) :
     phase d (d-j) = 2 * Real.pi - phase d j := by
   have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   unfold phase
@@ -119,15 +119,18 @@ def SideAndAreaData (k : Key) (u v w : ℤ) : Prop :=
 
 /-- Eliminating the positive side scale from the chord and area formulas
 gives a single equation in the integer counts and the tile angles. -/
-theorem trigonometric_of_side_area (k : Key) (u v w : ℤ) (h : SideAndAreaData k u v w) :
-    TrigonometricIdentity k u v w := by
+theorem positive_trigonometric_of_side_area (k : Key) (u v w : ℤ) (h : SideAndAreaData k u v w) :
+    let x := 2 * Real.pi / (k.sides : ℝ)
+    let s := fun p : ℕ => Real.sin (Real.pi * (p : ℝ) / (k.denominator : ℝ))
+    ∃ m : ℕ, 0 < m ∧ 2 * (m : ℝ) * Real.sin x * s k.a * s k.b * s k.c =
+      (k.sides : ℝ) * (1 + Real.cos x) * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c)^2 := by
   let x := 2 * Real.pi / (k.sides : ℝ)
   let s := fun a : ℕ => Real.sin (Real.pi * (a : ℝ) / (k.denominator : ℝ))
   let L := (u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c
-  obtain ⟨m, scale, _, hpos, chord, area⟩ := h
+  obtain ⟨m, scale, hm, hpos, chord, area⟩ := h
   change (scale*L)^2 = 2*(1 - Real.cos x) at chord
   change (m : ℝ)*scale^2*s k.a*s k.b*s k.c = (k.sides : ℝ)*Real.sin x at area
-  refine ⟨m, ?_⟩
+  refine ⟨m, hm, ?_⟩
   change 2*(m : ℝ)*Real.sin x*s k.a*s k.b*s k.c = (k.sides : ℝ)*(1 + Real.cos x)*L^2
   have hzero : scale^2 * (2*(m : ℝ)*Real.sin x*s k.a*s k.b*s k.c -
       (k.sides : ℝ)*(1 + Real.cos x)*L^2) = 0 := calc
@@ -136,5 +139,10 @@ theorem trigonometric_of_side_area (k : Key) (u v w : ℤ) (h : SideAndAreaData 
     _ = 2*(k.sides : ℝ)*(Real.sin x^2 + Real.cos x^2 - 1) := by rw [area, chord]; ring
     _ = 0 := by rw [Real.sin_sq_add_cos_sq]; ring
   exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left (pow_ne_zero 2 hpos.ne'))
+
+theorem trigonometric_of_side_area (k : Key) (u v w : ℤ) (h : SideAndAreaData k u v w) :
+    TrigonometricIdentity k u v w := by
+  obtain ⟨m, _, he⟩ := positive_trigonometric_of_side_area k u v w h
+  exact ⟨m, he⟩
 
 end RegularPolygonTiling.Area

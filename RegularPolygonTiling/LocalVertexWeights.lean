@@ -1,6 +1,6 @@
 module
 
-public import RegularPolygonTiling.PublishedReduction
+public import RegularPolygonTiling.RealDissection
 public import RegularPolygonTiling.PolygonCornerAngle
 
 @[expose] public section
@@ -20,7 +20,7 @@ private theorem roll_region (s : Triangle) : (roll s).region = s.region := by
   unfold Triangle.region roll
   congr 1; ext x; simp only [Set.mem_insert_iff,Set.mem_singleton_iff]; tauto
 
-private theorem angle_pos (s : Triangle) (hs : s.nondegenerate) :
+theorem angle_pos (s : Triangle) (hs : s.nondegenerate) :
     0 < angleAt s.p s.q s.r := by
   have h : s.q≠s.r := by
     intro e
@@ -41,13 +41,16 @@ private theorem angle_pos (s : Triangle) (hs : s.nondegenerate) :
 
 /-- Actual weighted vertex counts. Nonvertex parts of tiles through x
 contribute integral multiples of π. -/
-private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point) :
-    ∃ m : ℕ, (angularMeasure (polygon k.sides) x).toReal =
-      Real.pi * ((((vertexCounts d.pieces x).weight k : ℚ) : ℝ) + m) := by
+theorem real_weight_remainder {N : ℕ} (d : RealDissection N) (x : Point) :
+    ∃ m : ℕ, (angularMeasure (polygon N) x).toReal =
+      Real.pi * ((vertexCounts d.pieces x).realWeight d.prototype + m) := by
   classical
-  let A : ℝ := (k.a : ℝ)/k.denominator
-  let B : ℝ := (k.b : ℝ)/k.denominator
-  let C : ℝ := (k.c : ℝ)/k.denominator
+  let A := d.prototype.A
+  let B := d.prototype.B
+  let C := d.prototype.C
+  have apos : 0<A := angle_pos _ d.nd
+  have bpos : 0<B := angle_pos _ (roll_nd _ d.nd)
+  have cpos : 0<C := angle_pos _ (roll_nd _ (roll_nd _ d.nd))
   let pieces := d.pieces
   let P (i : Fin d.count) := if (pieces i).p=x then A else 0
   let Q (i : Fin d.count) := if (pieces i).q=x then B else 0
@@ -62,8 +65,7 @@ private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point
   have eqs (i : Fin d.count) : angleAt (pieces i).p (pieces i).q (pieces i).r=A ∧
       angleAt (pieces i).q (pieces i).r (pieces i).p=B ∧
       angleAt (pieces i).r (pieces i).p (pieces i).q=C := by
-    have e := (angles_sss (d.congruent i)).trans d.angles
-    simpa [Triangle.angles,Key.angles,Key.rationals,A,B,C,pieces] using e
+    simpa [Triangle.angles,A,B,C,pieces,Triangle.A,Triangle.B,Triangle.C] using angles_sss (d.congruent i)
   have localMass (i : Fin d.count) : ∃ n : ℕ, angularMeasure (pieces i).region x =
       ENNReal.ofReal (Real.pi*(P i+Q i+R i+n)) := by
     let s := pieces i
@@ -116,7 +118,7 @@ private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point
   have realEq := congrArg ENNReal.toReal meas
   rw [ENNReal.toReal_sum (fun i _ => by rw [hn]; exact ENNReal.ofReal_ne_top)] at realEq
   have nn (i : Fin d.count) : 0 ≤ P i+Q i+R i+n i := by
-    dsimp [P,Q,R,A,B,C]
+    dsimp only [P,Q,R]
     split_ifs <;> positivity
   simp only [hn,fun i => ENNReal.toReal_ofReal (mul_nonneg Real.pi_pos.le (nn i)),← Finset.mul_sum,
     Finset.sum_add_distrib] at realEq
@@ -130,8 +132,19 @@ private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point
   push_cast
   dsimp only [P,Q,R]
   rw [fiber,fiber,fiber]
-  simp only [vertexCounts,Counts.weight,Nat.cast_sum,Nat.cast_add,Nat.cast_mul,Rat.cast_div,
-    Rat.cast_natCast,A,B,C,pieces]
+  simp only [vertexCounts,Counts.realWeight,pieces,A,B,C]
+
+private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point) :
+    ∃ m : ℕ, (angularMeasure (polygon k.sides) x).toReal =
+      Real.pi * ((((vertexCounts d.pieces x).weight k : ℚ) : ℝ) + m) := by
+  let D : RealDissection k.sides := ⟨d.prototype,d.nd,d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
+  obtain ⟨m,h⟩ := real_weight_remainder D x
+  have angles : D.prototype.A=(k.a:ℝ)/k.denominator ∧
+      D.prototype.B=(k.b:ℝ)/k.denominator ∧ D.prototype.C=(k.c:ℝ)/k.denominator := by
+    simpa [D,Triangle.A,Triangle.B,Triangle.C,Triangle.angles,Key.angles,Key.rationals] using d.angles
+  refine ⟨m,?_⟩
+  rw [h,Counts.realWeight,angles.1,angles.2.1,angles.2.2]
+  simp only [D,Counts.weight,Rat.cast_div,Rat.cast_natCast,Nat.cast_add,Nat.cast_mul]
   ring
 
 /-- The geometric vertex equations at original corners, straight-through

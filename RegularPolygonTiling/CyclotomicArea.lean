@@ -44,7 +44,8 @@ end Area
 
 namespace Area
 
-private theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
+/-- The scalar has rational coefficients, so its vanishing is independent of the primitive root. -/
+theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
     (hz : IsPrimitiveRoot z (order k)) (hy : IsPrimitiveRoot y (order k))
     (h : scalar k m u v w z = 0) : scalar k m u v w y = 0 := by
   let p := scalar k m u v w (Polynomial.X : Polynomial ℚ)

@@ -43,9 +43,39 @@ def profiles(n, f):
     return corners, others
 
 
+def area_sign_closure(n, angles):
+    """Check ordinary corner profiles against the independent conjugated-area sign."""
+    den = lcm(*(x.denominator for x in angles))
+    a, b, c = (int(x * den) for x in angles)
+    period = lcm(n, 2 * den)
+
+    def sine_sign(index, divisor):
+        quotient, remainder = divmod(index, divisor)
+        if remainder == 0:
+            return 0
+        return -1 if quotient % 2 else 1
+
+    for j in range(period):
+        if gcd(j, period) == 1:
+            sign = sine_sign(2 * j, n)
+            for angle in (a, b, c):
+                sign *= sine_sign(j * angle, den)
+            if sign < 0:
+                return False
+    ordinary = {
+        (p, q, r) for p, q, r in product(range(3), repeat=3)
+        if 1 <= p + q + r <= 2 and n*(a*p + b*q + c*r) == (n-2)*den
+    }
+    full, _ = profiles(n, angles)
+    if ordinary != set(full):
+        raise AssertionError((n, angles, ordinary, full))
+    return True
+
+
 def main():
     survivors = set()
     after_galois = 0
+    raw = signed = 0
     for n in SIDE_COUNTS:
         half = Fraction(n-2, 2*n)
         standard = {
@@ -53,7 +83,10 @@ def main():
                 (half, half, Fraction(2,n)), (half, Fraction(1,n), Fraction(1,2)),
                 unit_fractions((1, 1, n-2), n))
         }
-        for f in candidate_shapes(n) - standard:
+        candidates = candidate_shapes(n)
+        raw += len(candidates)
+        signed += sum(area_sign_closure(n, f) for f in candidates)
+        for f in candidates - standard:
             corners, others = profiles(n, f)
             if not corners:
                 continue
@@ -68,6 +101,9 @@ def main():
                 for s in re.findall(r'^  ⟨⟨([\d, ]+)⟩,', file.read_text(), re.MULTILINE)]
     if after_galois != 24 or len(exported) != 17 or set(exported) != survivors:
         raise AssertionError((after_galois, exported, sorted(survivors)))
+    if (raw, signed) != (3001, 87):
+        raise AssertionError((raw, signed))
+    print("All 3,001 raw keys checked. The 87 passing the area sign recover every two-angle corner equation.")
     print("24 shapes pass the corner and Galois tests; 7 fail the balance directions.")
     print("All 17 remaining normalized angle keys match the Lean area records.")
 

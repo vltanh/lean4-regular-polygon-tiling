@@ -39,7 +39,7 @@ theorem edge_mem_vertices {t : Triangle} {x y z : Point} (e : IsTileEdge t x y z
   apply subset_convexHull ℝ {t.p,t.q,t.r}
   simpa using h'
 
-private theorem angle_reverse (x y z : Point) : angleAt x z y = angleAt x y z := by
+theorem angle_reverse (x y z : Point) : angleAt x z y = angleAt x y z := by
   unfold angleAt
   apply congrArg (fun v : ℝ => Real.arccos v / Real.pi)
   rw [mul_comm (Real.sqrt _) (Real.sqrt _)]

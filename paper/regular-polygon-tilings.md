@@ -38,9 +38,13 @@ counts for whole tile sides. Combined with the area obstruction this directly
 rules out sixteen angle triples. For the exceptional decagon, marking the obtuse
 endpoint of each shortest boundary edge gives the remaining contradiction,
 as described below. The Lean draft also counts the three labelled vertices
-directly, obtaining one occurrence per label per tile. The global passage
-from arbitrary nonstandard tilings to the published angle restrictions
-remains a formal premise.
+directly, obtaining one occurrence per label per tile. For irregular tilings,
+the local vertex equations and these global counts force two incidence rows
+independent modulo the triangle-angle sum. The three equations determine
+rational tile angles, which are then normalized by clearing their common
+denominator. The Lean classification assumes the published regular-tiling
+classification, the large-order theorem and the original-corner multiplicity
+and conjugacy laws.
 
 ## Published reductions
 
@@ -101,6 +105,8 @@ M (u^2,\,2uv,\,2uw,\,v^2,\,2vw,\,w^2)^{\mathsf T}=0.
 \]
 
 For 13 of the shapes there is no nonzero nonnegative vector in the kernel at all. The checker appends the normalization that the coordinates sum to 1 and performs rational Gaussian elimination for each of the 63 nonempty possible supports. This suffices because a feasible vector of minimum support has linearly independent augmented columns. Dependence would permit moving along the kernel until a positive coordinate vanished.
+
+The finite search also admits an area-based derivation of its conjugacy tests. Conjugate the boundary-area equation by any primitive-root automorphism. Its right-hand side is a nonnegative factor times a real square, and the tile count is positive. The sign of the product of the polygon sine and the three transformed tile sines is therefore nonnegative. All four signs are determined by integer division. Of the 3,001 raw keys at the 21 orders, 87 pass this sign test. For each of these keys, every ordinary corner profile of at most two angles obeys the fractional-part equations. Thus the two-angle corner theorem suffices as the finite-order geometric input. [Area proof](../RegularPolygonTiling/ConjugateArea.lean) · [Finite check](../RegularPolygonTiling/AreaSignSearch.lean)
 
 ## Four remaining configurations
 

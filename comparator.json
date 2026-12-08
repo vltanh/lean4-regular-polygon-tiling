@@ -15,7 +15,14 @@
     "RegularPolygonTiling.exceptional_impossible",
     "RegularPolygonTiling.conditionalClassification",
     "RegularPolygonTiling.labelled_vertex_weights",
-    "RegularPolygonTiling.classification_of_published_angle_laws"
+    "RegularPolygonTiling.classification_of_published_angle_laws",
+    "RegularPolygonTiling.irregular_incidence_rank",
+    "RegularPolygonTiling.irregular_angles_rational",
+    "RegularPolygonTiling.classification_of_geometric_laws",
+    "RegularPolygonTiling.area_conjugate_sign",
+    "RegularPolygonTiling.corner_cap_of_galois",
+    "RegularPolygonTiling.classification_of_corner_cap",
+    "RegularPolygonTiling.classification_of_corner_fractions"
   ],
   "definition_names": [],
   "permitted_axioms": [

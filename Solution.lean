@@ -134,4 +134,31 @@ theorem classification_of_published_angle_laws (rational : IrregularRationalRedu
   obtain ⟨cap,galois⟩ := corners k hk d ha hsum x hx
   exact ⟨pos,cap,weight,galois⟩
 
+/-- The classification given the regular-tiling theorem, the large-order
+theorem, and the polygon-corner conjugacy and multiplicity conditions. -/
+theorem classification_of_geometric_laws (regular : RegularTilingAngleLaw)
+    (large : LargeOrderAngleLaw) (corners : CornerConjugacyLaw) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  exact classification_of_published_angle_laws
+    (irregular_rational_reduction regular irregular_incidence_rank) large corners n s hn
+
+/-- The finite-order step only needs the geometric bound of two tile angles
+per corner. The sign at each primitive conjugate follows from the area
+of the congruent tiles and yields the needed arithmetic tests. -/
+theorem classification_of_corner_cap (regular : RegularTilingAngleLaw)
+    (large : LargeOrderAngleLaw) (cap : FiniteCornerCap) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s :=
+  conditionalClassification (geometricAngleReduction_from_area
+    (irregular_rational_reduction regular irregular_incidence_rank) large cap) n s hn
+
+/-- Alternatively the published corner fractional-part equations suffice.
+A prime descent and the 21 finite order checks give the corner cap. -/
+theorem classification_of_corner_fractions (regular : RegularTilingAngleLaw)
+    (large : LargeOrderAngleLaw) (corners : FiniteCornerFractions) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  apply classification_of_corner_cap regular large _ n s hn
+  intro k finite d key x hx
+  exact corner_cap_of_galois k _ finite key.1 (key.1.trans_le key.2.1)
+    ((key.1.trans_le key.2.1).trans_le key.2.2.1) key.2.2.2 (corners k finite d key x hx)
+
 end RegularPolygonTiling

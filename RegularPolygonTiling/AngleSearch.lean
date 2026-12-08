@@ -69,6 +69,21 @@ def AngleConditions (k : Key) : Prop :=
      (all.map Counts.q).sum = (all.map Counts.r).sum) ∧
     (∃ v ∈ all, v.p ≠ v.q) ∧ (∃ v ∈ all, v.q ≠ v.r) ∧ (∃ v ∈ all, v.r ≠ v.p)
 
+/-- Incidence conditions with a chosen extra condition at each corner. -/
+def VertexConditionsWith (k : Key) (law : Counts → Prop) : Prop :=
+  0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧
+  k.a+k.b+k.c = k.denominator ∧
+  pack k.sides k.qa k.qb k.qc = k ∧
+  ∃ (corners others : List Counts),
+    corners.length = k.sides ∧
+    (∀ v ∈ corners, 1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧
+      v.weight k = cornerAngle k.sides ∧ law v) ∧
+    (∀ v ∈ others, v.weight k = 1 ∨ v.weight k = 2) ∧
+    let all := corners ++ others
+    ((all.map Counts.p).sum = (all.map Counts.q).sum ∧
+     (all.map Counts.q).sum = (all.map Counts.r).sum) ∧
+    (∃ v ∈ all, v.p ≠ v.q) ∧ (∃ v ∈ all, v.q ≠ v.r) ∧ (∃ v ∈ all, v.r ≠ v.p)
+
 def TipShape (k : Key) : Prop :=
   let n : ℚ := k.sides
   k.rationals.Perm [1/n, 1/n, 1-2/n]
@@ -182,7 +197,8 @@ private theorem pos_seed_mem {x δ : ℚ} {n : ℕ} (hδ : δ = cornerAngle n)
 /-- The original angle counts actually supply one of the bounded search
     witnesses. Reordering the three angle labels changes the associated
     multiplicities in the same way. -/
-theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
+theorem raw_complete_with (k : Key) (hn : 0 < k.sides) (law : Counts → Prop)
+    (hk : VertexConditionsWith k law) :
     k ∈ rawKeys k.sides := by
   obtain ⟨ha,hab,hbc,hsum,hcode,cs,os,hlen,hcorn,hother,hbal,hab',hbc',hca'⟩ := hk
   have hd : 0 < k.denominator := by omega
@@ -233,11 +249,15 @@ theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
       (by linarith [weight_expand k v])
     simpa only [pack_cycle k.sides k.qa k.qb k.qc,hcode] using e
 
-private def profiles (pMax qMax rMax : ℕ) : List Counts :=
+theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
+    k ∈ rawKeys k.sides :=
+  raw_complete_with k hn (GaloisCorner k) hk
+
+def profiles (pMax qMax rMax : ℕ) : List Counts :=
   (List.range (pMax+1)).flatMap fun p => (List.range (qMax+1)).flatMap fun q =>
     (List.range (rMax+1)).map fun r => ⟨p,q,r⟩
 
-private theorem in_profiles (v : Counts) (a b c : ℕ)
+theorem in_profiles (v : Counts) (a b c : ℕ)
     (hp : v.p ≤ a) (hq : v.q ≤ b) (hr : v.r ≤ c) : v ∈ profiles a b c := by
   simp only [profiles,List.mem_flatMap,List.mem_map,List.mem_range]
   exact ⟨v.p, by omega, v.q, by omega, v.r, by omega, by cases v; rfl⟩

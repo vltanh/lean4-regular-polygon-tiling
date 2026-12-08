@@ -78,19 +78,19 @@ theorem total_vertex_counts {m : ℕ} (n : ℕ) (t : Fin m → Triangle) :
 
 /-- Assemble the angle-search input from local statements on the actual
 vertices. The number of corners and the three balance equations are derived. -/
-theorem angleConditions_of_vertex_counts {m : ℕ} (k : Key) (t : Fin m → Triangle)
+theorem vertexConditionsWith_of_counts {m : ℕ} (k : Key) (law : Counts → Prop) (t : Fin m → Triangle)
     (hn : 3 ≤ k.sides)
     (hkey : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator ∧
       pack k.sides k.qa k.qb k.qc = k)
     (hc : ∀ x ∈ polygonCorners k.sides,
       let v := vertexCounts t x
-      1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧ v.weight k = cornerAngle k.sides ∧ GaloisCorner k v)
+      1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧ v.weight k = cornerAngle k.sides ∧ law v)
     (ho : ∀ x ∈ tilingVertices k.sides t, x ∉ polygonCorners k.sides →
       (vertexCounts t x).weight k = 1 ∨ (vertexCounts t x).weight k = 2)
     (hpq : ∃ x ∈ tilingVertices k.sides t, (vertexCounts t x).p ≠ (vertexCounts t x).q)
     (hqr : ∃ x ∈ tilingVertices k.sides t, (vertexCounts t x).q ≠ (vertexCounts t x).r)
     (hrp : ∃ x ∈ tilingVertices k.sides t, (vertexCounts t x).r ≠ (vertexCounts t x).p) :
-    AngleConditions k := by
+    VertexConditionsWith k law := by
   classical
   let S := tilingVertices k.sides t
   let C := polygonCorners k.sides
@@ -131,5 +131,20 @@ theorem angleConditions_of_vertex_counts {m : ℕ} (k : Key) (t : Fin m → Tria
     exact ho x (Finset.mem_sdiff.mp hx).1 (Finset.mem_sdiff.mp hx).2
   · exact ⟨(sum Counts.p).trans (ap.trans (aq.symm.trans (sum Counts.q).symm)),
       (sum Counts.q).trans (aq.trans (ar.symm.trans (sum Counts.r).symm))⟩
+
+theorem angleConditions_of_vertex_counts {m : ℕ} (k : Key) (t : Fin m → Triangle)
+    (hn : 3 ≤ k.sides)
+    (hkey : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator ∧
+      pack k.sides k.qa k.qb k.qc = k)
+    (hc : ∀ x ∈ polygonCorners k.sides,
+      let v := vertexCounts t x
+      1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧ v.weight k = cornerAngle k.sides ∧ GaloisCorner k v)
+    (ho : ∀ x ∈ tilingVertices k.sides t, x ∉ polygonCorners k.sides →
+      (vertexCounts t x).weight k = 1 ∨ (vertexCounts t x).weight k = 2)
+    (hpq : ∃ x ∈ tilingVertices k.sides t, (vertexCounts t x).p ≠ (vertexCounts t x).q)
+    (hqr : ∃ x ∈ tilingVertices k.sides t, (vertexCounts t x).q ≠ (vertexCounts t x).r)
+    (hrp : ∃ x ∈ tilingVertices k.sides t, (vertexCounts t x).r ≠ (vertexCounts t x).p) :
+    AngleConditions k :=
+  vertexConditionsWith_of_counts k (GaloisCorner k) t hn hkey hc ho hpq hqr hrp
 
 end RegularPolygonTiling

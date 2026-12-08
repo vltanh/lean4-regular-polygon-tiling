@@ -228,6 +228,46 @@ def LabelledDissection.irregular {k : Key} (d : LabelledDissection k) : Prop :=
   (∃ x ∈ vs, (f x).p ≠ (f x).q) ∧ (∃ x ∈ vs, (f x).q ≠ (f x).r) ∧
     (∃ x ∈ vs, (f x).r ≠ (f x).p)
 
+/-- A Euclidean dissection before any assertion about the rationality of its angles. -/
+structure RealDissection (n : ℕ) where
+  prototype : Triangle
+  nd : prototype.nondegenerate
+  count : ℕ
+  positive : 0 < count
+  pieces : Fin count → Triangle
+  congruent : ∀ i, (pieces i).congruent prototype
+  disjoint : ∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)
+  covers : (⋃ i, (pieces i).region) = polygon n
+
+def Triangle.A (t : Triangle) := angleAt t.p t.q t.r
+def Triangle.B (t : Triangle) := angleAt t.q t.r t.p
+def Triangle.C (t : Triangle) := angleAt t.r t.p t.q
+
+def Counts.realWeight (v : Counts) (s : Triangle) : ℝ := v.p*s.A+v.q*s.B+v.r*s.C
+
+def RealDissection.irregular {n : ℕ} (d : RealDissection n) : Prop :=
+  let vs := tilingVertices n d.pieces
+  let f := vertexCounts d.pieces
+  (∃ x ∈ vs, (f x).p ≠ (f x).q) ∧ (∃ x ∈ vs, (f x).q ≠ (f x).r) ∧
+    (∃ x ∈ vs, (f x).r ≠ (f x).p)
+
+def Counts.rankDet (u v : Counts) : ℚ :=
+  ((u.p:ℚ)-u.r)*((v.q:ℚ)-v.r) - ((u.q:ℚ)-u.r)*((v.p:ℚ)-v.r)
+
+def RealDissection.independentRows {n : ℕ} (d : RealDissection n) : Prop :=
+  ∃ x ∈ tilingVertices n d.pieces, ∃ y ∈ tilingVertices n d.pieces,
+    (vertexCounts d.pieces x).rankDet (vertexCounts d.pieces y) ≠ 0
+
+/-- Regular congruent tilings of the allowed polygons have canonical shape. -/
+def RegularTilingAngleLaw : Prop :=
+  ∀ n, AllowedOrder n → ∀ d : RealDissection n, ¬ d.irregular → Canonical n d.prototype.angles
+
+/-- For an irregular tiling two actual incidence rows are independent modulo
+the angle-sum row (1,1,1). This is the determinant input used in the proof
+of Laczkovich 2012, Lemma 3.2. -/
+def IrregularIncidenceRankLaw : Prop :=
+  ∀ n, AllowedOrder n → ∀ d : RealDissection n, d.irregular → d.independentRows
+
 /-- The regular-tiling classification and rationality for irregular congruent
 tilings (Laczkovich 2012, Theorem 3.4(ii) and Lemma 3.2), with labels sorted. -/
 def IrregularRationalReduction : Prop :=
@@ -370,6 +410,78 @@ theorem conditionalClassification (angleReduction : GeometricAngleReduction)
 classification and polygon-corner conjugacy and multiplicity conditions. -/
 theorem classification_of_published_angle_laws (rational : IrregularRationalReduction)
     (large : LargeOrderAngleLaw) (corners : CornerConjugacyLaw) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+/-- Two actual tiling vertices have independent multiplicity rows, modulo the
+sum of the three angles. -/
+theorem irregular_incidence_rank : IrregularIncidenceRankLaw := by
+  sorry
+
+/-- The three normalized angles of any irregular congruent tiling are rational.
+The independent rows are obtained from the corner equations and global counts. -/
+theorem irregular_angles_rational {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (irregular : d.irregular) :
+    ∃ a b c : ℚ, (a:ℝ)=d.prototype.A ∧ (b:ℝ)=d.prototype.B ∧ (c:ℝ)=d.prototype.C := by
+  sorry
+
+/-- The classification given the regular-tiling theorem, the large-order
+theorem, and the polygon-corner conjugacy and multiplicity conditions. -/
+theorem classification_of_geometric_laws (regular : RegularTilingAngleLaw)
+    (large : LargeOrderAngleLaw) (corners : CornerConjugacyLaw) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+namespace Area
+
+def order (k : Key) : ℕ := Nat.lcm k.sides (2 * k.denominator)
+
+end Area
+
+/-- The corner multiplicity input for congruent triangles. The finite-order
+argument recovers all needed conjugacy equations from the area itself. -/
+def FiniteCornerCap : Prop :=
+  ∀ (k : Key), k.sides ∈ finiteOrders → (d : LabelledDissection k) →
+    (0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator) →
+    ∀ x ∈ polygonCorners k.sides, let v := vertexCounts d.pieces x
+      v.p+v.q+v.r ≤ 2
+
+/-- Fractional-part equations at the corners, restricted to the 21 orders.
+The arithmetic descent in CornerCap derives the two-angle bound from them. -/
+def FiniteCornerFractions : Prop :=
+  ∀ (k : Key), k.sides ∈ finiteOrders → (d : LabelledDissection k) →
+    (0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator) →
+    ∀ x ∈ polygonCorners k.sides, GaloisCorner k (vertexCounts d.pieces x)
+
+/-- For a congruent dissection with rational angles, every primitive conjugate
+of the polygon sine times the three tile sines is nonnegative. -/
+theorem area_conjugate_sign (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sides)
+    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a + k.b + k.c = k.denominator)
+    (j : ℕ) (hj : Nat.Coprime j (Area.order k)) :
+    0 ≤ Real.sin (2*Real.pi*(j : ℝ)/k.sides) *
+      Real.sin (Real.pi*(j : ℝ)*k.a/k.denominator) *
+      Real.sin (Real.pi*(j : ℝ)*k.b/k.denominator) *
+      Real.sin (Real.pi*(j : ℝ)*k.c/k.denominator) := by
+  sorry
+
+/-- The fractional-part equations imply the two-angle cap at the finite orders. -/
+theorem corner_cap_of_galois (k : Key) (v : Counts) (order : k.sides ∈ finiteOrders)
+    (ha : 0<k.a) (hb : 0<k.b) (hc : 0<k.c)
+    (total : k.a+k.b+k.c=k.denominator) (gal : GaloisCorner k v) : v.p+v.q+v.r≤2 := by
+  sorry
+
+/-- The finite-order step only needs the geometric bound of two tile angles
+per corner. The sign at each primitive conjugate follows from the area
+of the congruent tiles and yields the needed arithmetic tests. -/
+theorem classification_of_corner_cap (regular : RegularTilingAngleLaw)
+    (large : LargeOrderAngleLaw) (cap : FiniteCornerCap) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+/-- Alternatively the published corner fractional-part equations suffice.
+A prime descent and the 21 finite order checks give the corner cap. -/
+theorem classification_of_corner_fractions (regular : RegularTilingAngleLaw)
+    (large : LargeOrderAngleLaw) (corners : FiniteCornerFractions) (n : ℕ) (s : List ℝ)
     (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 
