@@ -26,9 +26,19 @@ vectors. The boundaries of finitely many triangles have area zero. Applying
 additivity to the fan gives \(n\sin(2\pi/n)/2\) for the polygon of circumradius
 one. Applying additivity to a general tiling gives its tile count times the
 prototype area. The common sine-rule scale is the product of its three side
-lengths divided by twice its area. The uncompiled classification still assumes
-the published angle reduction and the existence of a polygon side partition
-with the required counts, including the exceptional decagon incidence.
+lengths divided by twice its area. A polygon edge is an exposed face of its convex hull. Intersecting each tile
+with its supporting line gives a whole tile edge, a vertex, or the empty set.
+If two exposed tile edges overlapped in positive length, a separating linear
+functional for the two open triangle interiors would be constant along their
+common line. Its normal would be proportional to the supporting normal, even
+though both triangles lie on the same side, a contradiction. Pulling back
+along the affine parametrization of the polygon side therefore partitions
+the unit interval up to finitely many endpoints. Adding lengths gives integer
+counts for whole tile sides. Combined with the area obstruction this directly
+rules out sixteen angle triples. For the remaining decagon triple the
+uncompiled classification assumes a boundary decomposition containing a longer
+side. The passage from a general noncanonical tiling to the published angle
+and counting conditions also remains a formal hypothesis.
 
 ## Published reductions
 

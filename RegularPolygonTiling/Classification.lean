@@ -48,26 +48,33 @@ theorem canonicalRealizes (n : ℕ) (hn : 3 ≤ n) (s : List ℝ)
   · exact ⟨_, sectorPrototype_nondegenerate n hn, sh.trans hs.symm, tiles⟩
   · exact ⟨_, halfSectorPrototype_nondegenerate n hn, hsh.trans hs.symm, htiles⟩
 
+/-- The angle reduction and exhaustive arithmetic search attach one of the
+seventeen concrete records to every noncanonical tiling. -/
+theorem record_of_noncanonical (geom : GeometricAngleReduction) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) (ht : Realizes n s) (hc : ¬ Canonical n s) :
+    ∃ r ∈ records, r.key.sides = n ∧ r.key.angles.Perm s := by
+  obtain ⟨k, hkn, hf, hp, hcond, htip⟩ := geom n s hn ht hc
+  have hkc : ¬ Canonical k.sides k.angles := by
+    rw [hkn]
+    intro h
+    rcases h with h | h
+    · exact hc (Or.inl (hp.symm.trans h))
+    · exact hc (Or.inr (hp.symm.trans h))
+  have hnpos : 0 < k.sides := by
+    have := hn.1
+    omega
+  obtain ⟨r, hr, hkey⟩ := enumeration_complete k hnpos
+    (by simpa only [hkn] using hf) hcond (fun h => hkc (of_rational_canonical k h)) htip
+  exact ⟨r,hr,by simpa [hkey] using hkn,by simpa [hkey] using hp⟩
+
 theorem classification (geom : GeometricAngleReduction)
     (area : BoundaryAreaReduction) (n : ℕ) (s : List ℝ)
     (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   constructor
   · intro ht
     by_contra hc
-    obtain ⟨k, hkn, hf, hp, hcond, htip⟩ := geom n s hn ht hc
-    have hkc : ¬ Canonical k.sides k.angles := by
-      rw [hkn]
-      intro h
-      rcases h with h | h
-      · exact hc (Or.inl (hp.symm.trans h))
-      · exact hc (Or.inr (hp.symm.trans h))
-    have hnpos : 0 < k.sides := by
-      have := hn.1
-      omega
-    obtain ⟨r, hr, hkey⟩ := enumeration_complete k hnpos
-      (by simpa only [hkn] using hf) hcond (fun h => hkc (of_rational_canonical k h)) htip
-    have hp' : r.key.angles.Perm s := by simpa only [hkey] using hp
-    have ht' : Realizes r.key.sides s := by simpa [hkey,hkn] using ht
+    obtain ⟨r,hr,hn',hp'⟩ := record_of_noncanonical geom n s hn ht hc
+    have ht' : Realizes r.key.sides s := hn'.symm ▸ ht
     obtain ⟨u,v,w,hu,hv,hw,hne,hlong,hrows⟩ := area r hr s hp' ht'
     exact all_obstructed r hr u v w hu hv hw hne hlong hrows
   · exact canonicalRealizes n hn.1 s

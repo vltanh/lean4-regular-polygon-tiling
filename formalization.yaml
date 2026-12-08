@@ -10,7 +10,8 @@ project:
     of unity. For every n at least three, the two explicit sectors tile the polygon
     with exactly n and 2n pieces and give both canonical angle triples. The
     polygon area is n sin(2π/n)/2. The unrestricted classification assumes
-    the angle reduction and a whole-side boundary count.
+    the angle reduction and a special decagon boundary incidence. Sixteen of the
+    seventeen listed angle triples have direct non-realizability proofs.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -41,7 +42,8 @@ status:
     The finite classification, integer obstruction, polygon area, and constructive
     realization of both canonical shapes have uncompiled proof terms. The
     unrestricted uniqueness direction assumes the reduction of actual tilings to
-    the angle cases and whole-side boundary counts with the decagon incidence.
+    the angle cases and the longer-side incidence at a special decagon corner.
+    The general boundary partition and area identities are proved from Tiles.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -61,7 +63,7 @@ automation:
 fidelity:
   divergences: >-
     The unrestricted geometric classification depends on the angle reduction and
-    the whole-side boundary counts. The existence construction holds for all
+    the special decagon longer-edge incidence. The existence construction holds for all
     n at least three. Its converse excludes orders 3, 4, and 6.
 review:
   status: "self-assessed, uncompiled"
@@ -110,9 +112,19 @@ alignment:
       module: "Solution"
       status: "uncompiled proof draft"
       note: "Lebesgue area of the finite fan follows from determinant area and finite additivity."
+    - source: "Sixteen exceptional triples cannot tile"
+      lean: "RegularPolygonTiling.exceptional_impossible_except_decagon"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "This is a geometric non-realizability result for any finite tiling, including those with T-junctions."
+    - source: "Reduction of the remaining global classification"
+      lean: "RegularPolygonTiling.classification_up_to_decagon"
+      module: "Solution"
+      status: "conditional uncompiled proof draft"
+      note: "Under the angle reduction, every remaining noncanonical possibility is the (1,2,7)/10 decagon."
     - source: "Claim and published reductions"
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Solution"
       status: "conditional uncompiled proof draft"
-      note: "The remaining inputs are the angle reduction for actual tilings and the boundary side counts, including the longer-edge incidence in the exceptional decagon."
+      note: "The remaining inputs are the angle reduction for actual tilings and the longer-edge incidence in the exceptional decagon."
 acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

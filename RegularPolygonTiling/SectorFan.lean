@@ -17,7 +17,7 @@ namespace Fan
 private theorem full_turn (n : ℕ) (hn : 3 ≤ n) : start n n = 2 * Real.pi :=
   (step_bounds n hn).2.2
 
-private theorem polygon_eq (n : ℕ) :
+theorem polygon_eq (n : ℕ) :
     polygon n = convexHull ℝ (Set.range (fun i : Fin n => vertex n i.val)) := by
   unfold polygon vertex start halfStep
   congr 1
@@ -61,7 +61,7 @@ private theorem centre_mem (n : ℕ) (hn : 3 ≤ n) : (0 : Point) ∈ polygon n 
     (fun i hi => vertex_mem hn (Finset.mem_range.mp hi).le)
   simpa [← Finset.smul_sum, sumv] using hmem
 
-private theorem support_poly {n : ℕ} (hn : 3 ≤ n) (i : Fin n) {x : Point} (hx : x ∈ polygon n) :
+theorem support_poly {n : ℕ} (hn : 3 ≤ n) (i : Fin n) {x : Point} (hx : x ∈ polygon n) :
     dot (normal n i.val) x ≤ Real.cos (halfStep n) := by
   rw [polygon_eq] at hx
   exact convexHull_min (by rintro _ ⟨j,rfl⟩; exact chord_support hn i j)

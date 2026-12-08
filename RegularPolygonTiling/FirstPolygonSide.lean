@@ -1,0 +1,127 @@
+module
+
+public import RegularPolygonTiling.SectorFan
+public import RegularPolygonTiling.SupportingEdges
+
+@[expose] public section
+
+noncomputable section
+
+namespace RegularPolygonTiling
+open Fan
+
+private theorem first_side_strict {n : ℕ} (hn : 3 ≤ n) (j : Fin n) (hj : 2 ≤ j.val) :
+    dot (normal n 0) (vertex n j.val) < Real.cos (halfStep n) := by
+  obtain ⟨hh,hu,ht⟩ := step_bounds n hn
+  let h := halfStep n
+  let t := (j.val:ℝ)*(2*h)-h
+  have hj' : (2:ℝ) ≤ j.val := by exact_mod_cast hj
+  have hjn : (j.val:ℝ) < n := by exact_mod_cast j.isLt
+  have lo : h < t := by
+    dsimp only [t]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hj') (show 0 ≤ h from hh.le)]
+  have hi : t < 2*Real.pi-h := by
+    dsimp only [t]
+    nlinarith [mul_pos (sub_pos.mpr hjn) (show 0 < h from hh),show (n:ℝ)*(2*h) = 2*Real.pi from ht]
+  have expr : dot (normal n 0) (vertex n j.val) = Real.cos t := by
+    simp only [normal,vertex,dot_ray,start,Nat.cast_zero,zero_mul,zero_add]
+    rw [← Real.cos_neg t]
+    congr 1 <;> dsimp [t,h] <;> ring
+  rw [expr]
+  by_cases hu' : t ≤ Real.pi
+  · exact Real.cos_lt_cos_of_nonneg_of_le_pi hh.le hu' lo
+  · rw [← Real.cos_two_pi_sub t]
+    apply Real.cos_lt_cos_of_nonneg_of_le_pi hh.le <;> linarith
+
+/-- The first two vertices are distinct, and their squared distance is the squared
+chord length of the unit circle at the exterior angle 2π/n. -/
+theorem firstSide_chord (n : ℕ) (hn : 3 ≤ n) :
+    vertex n 0 ≠ vertex n 1 ∧
+    squaredDistance (vertex n 0) (vertex n 1) = 2*(1-Real.cos (2*Real.pi/(n:ℝ))) := by
+  obtain ⟨hh,hu,_⟩ := step_bounds n hn
+  have angle : start n 1 = 2*Real.pi/(n:ℝ) := by unfold start halfStep; push_cast; ring
+  have hz : start n 0 = 0 := by simp [start]
+  have hsin : 0 < Real.sin (start n 1) := by
+    have h1 : start n 1 = 2*halfStep n := by simp [start]
+    rw [h1]; exact Real.sin_pos_of_pos_of_lt_pi (by linarith) hu
+  constructor
+  · intro e
+    have eqn := congrArg Prod.snd e
+    change Real.sin (start n 0) = Real.sin (start n 1) at eqn
+    rw [hz,Real.sin_zero] at eqn
+    linarith
+  · simp [squaredDistance,vertex,ray,hz,angle]
+    nlinarith [Real.sin_sq_add_cos_sq (2*Real.pi/(n:ℝ))]
+
+/-- Maximizing the first midpoint normal exposes exactly the first closed side
+of the convex hull, including its two endpoints. -/
+theorem firstSide_exposed (n : ℕ) (hn : 3 ≤ n) :
+    dot (normal n 0) ≠ 0 ∧
+    (∀ p ∈ polygon n, dot (normal n 0) p ≤ Real.cos (halfStep n)) ∧
+    polygon n ∩ {p | dot (normal n 0) p = Real.cos (halfStep n)} =
+      segment ℝ (vertex n 0) (vertex n 1) := by
+  let f := dot (normal n 0)
+  let c := Real.cos (halfStep n)
+  let i₀ : Fin n := ⟨0,by omega⟩
+  let i₁ : Fin n := ⟨1,by omega⟩
+  have h0 : f (vertex n 0) = c := (edge_projections n 0).1
+  have h1 : f (vertex n 1) = c := (edge_projections n 0).2
+  have hpos : 0 < c :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [(step_bounds n hn).1,Real.pi_pos],by linarith [(step_bounds n hn).2.1]⟩
+  refine ⟨?_,fun _ hp => support_poly hn i₀ hp,?_⟩
+  · change f ≠ 0
+    intro e
+    rw [e] at h0
+    change 0 = c at h0
+    linarith
+  · rw [polygon_eq, hull_support_line _ f c (by rintro p ⟨j,rfl⟩; exact chord_support hn i₀ j)]
+    have ends : Set.range (fun i : Fin n => vertex n i.val) ∩ {p | f p = c} =
+        {vertex n 0,vertex n 1} := by
+      ext p
+      constructor
+      · rintro ⟨⟨j,rfl⟩,he⟩
+        by_cases hj : j.val=0
+        · simp [hj]
+        by_cases hk : j.val=1
+        · simp [hk]
+        exact False.elim ((first_side_strict hn j (by omega)).ne he)
+      · intro hp
+        rcases (Set.mem_insert_iff.mp hp) with h|h
+        · subst p; exact ⟨⟨i₀,rfl⟩,h0⟩
+        · have hp' : p = vertex n 1 := Set.mem_singleton_iff.mp h
+          subst p; exact ⟨⟨i₁,rfl⟩,h1⟩
+    change convexHull ℝ (Set.range (fun i : Fin n => vertex n i.val) ∩ {p | f p = c}) = _
+    rw [ends,convexHull_pair]
+
+/-- For an actual Euclidean tiling, summing the exposed tile sides on the
+first polygon edge gives an integral chord equation in the three side types. -/
+theorem firstSide_counts (k : Key) (hn : 3 ≤ k.sides) (t : Triangle) (ht : t.nondegenerate)
+    (perm : t.angles.Perm k.angles) (tiling : Tiles k.sides t) :
+    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
+      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ)) +
+        (v:ℝ)*Real.sin (Real.pi*(k.b:ℝ)/(k.denominator:ℝ)) +
+        (w:ℝ)*Real.sin (Real.pi*(k.c:ℝ)/(k.denominator:ℝ))))^2 =
+        2*(1-Real.cos (2*Real.pi/(k.sides:ℝ))) := by
+  let a := vertex k.sides 0
+  let b := vertex k.sides 1
+  obtain ⟨hab,hch⟩ := firstSide_chord k.sides hn
+  obtain ⟨hf,hs,hface⟩ := firstSide_exposed k.sides hn
+  obtain ⟨u,v,w,he⟩ := whole_side_counts k.sides t ht tiling a b hab _ hf _ hs hface
+  have side_sq : (sideLength a b)^2 = squaredDistance a b := Real.sq_sqrt (by
+    unfold squaredDistance; positivity)
+  have hD : 0 < sideLength a b := by
+    apply Real.sqrt_pos.mpr
+    have hcoord : a.1 ≠ b.1 ∨ a.2 ≠ b.2 := by
+      by_contra! eq
+      exact hab (Prod.ext eq.1 eq.2)
+    unfold squaredDistance
+    rcases hcoord with neq|neq
+    · nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr neq),sq_nonneg (a.2-b.2)]
+    · nlinarith [sq_nonneg (a.1-b.1),sq_pos_of_ne_zero (sub_ne_zero.mpr neq)]
+  obtain ⟨i,j,k',hpos,edge⟩ := relabel_side_counts t k ht perm _ hD u v w he
+  refine ⟨i,j,k',by positivity,by positivity,by positivity,by exact_mod_cast hpos,?_⟩
+  push_cast
+  rw [← edge,side_sq]
+  exact hch
+
+end RegularPolygonTiling

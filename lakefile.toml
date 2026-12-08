@@ -1,6 +1,6 @@
 name = "regularPolygonTiling"
 version = "0.1.0"
-defaultTargets = ["RegularPolygonTiling", "Challenge", "Solution"]
+defaultTargets = ["RegularPolygonTiling", "Challenge", "BoundaryChallenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -17,3 +17,7 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "BoundaryChallenge"
+roots = ["BoundaryChallenge"]

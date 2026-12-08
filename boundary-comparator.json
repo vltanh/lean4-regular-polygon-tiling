@@ -1,0 +1,14 @@
+{
+  "challenge_module": "BoundaryChallenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RegularPolygonTiling.noBoundaryCounts"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

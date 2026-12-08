@@ -3,6 +3,7 @@ module
 public import RegularPolygonTiling.Classification
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea
+public import RegularPolygonTiling.FirstPolygonSide
 
 @[expose] public section
 
@@ -48,18 +49,27 @@ def boundarySystems : List (Key × List Row) := [
    [⟨10, -14, -11, -14, 21, -4⟩, ⟨-13, 7, -6, 7, -21, -6⟩, ⟨-8, 7, -1, 7, -28, -1⟩, ⟨4, 0, 4, 0, 7, 4⟩])
 ]
 
-/-- The seventeen exceptional angle keys, in the order of the boundary systems. -/
-def exceptionalKeys : List Key := boundarySystems.map Prod.fst
+/-- Normalized angle keys retained by the vertex-count and conjugacy tests. -/
+def exceptionalKeys : List Key := [
+  ⟨5, 1, 9, 20, 30⟩, ⟨5, 1, 6, 13, 20⟩, ⟨5, 1, 3, 6, 10⟩,
+  ⟨9, 5, 6, 7, 18⟩, ⟨10, 1, 2, 7, 10⟩, ⟨10, 2, 6, 7, 15⟩,
+  ⟨12, 3, 4, 5, 12⟩, ⟨14, 3, 5, 6, 14⟩, ⟨18, 2, 3, 4, 9⟩,
+  ⟨20, 3, 8, 9, 20⟩, ⟨20, 4, 7, 9, 20⟩, ⟨24, 5, 8, 11, 24⟩,
+  ⟨24, 6, 7, 11, 24⟩, ⟨30, 5, 11, 14, 30⟩, ⟨30, 3, 5, 7, 15⟩,
+  ⟨42, 2, 9, 10, 21⟩, ⟨42, 5, 6, 10, 21⟩
+]
 
-/-- Whole tile sides partition a polygon edge. Their lengths are written in
-units of the actual prototype's common sine scale. At the exceptional decagon,
-an edge can be selected containing at least one of the two longer side types. -/
-def GeometricBoundaryCounts : Prop :=
-  ∀ k ∈ exceptionalKeys, ∀ t : Triangle, t.nondegenerate → t.angles.Perm k.angles → Tiles k.sides t →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧ (k = decagonKey → 0 < v+w) ∧
-      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ)) +
-        (v:ℝ)*Real.sin (Real.pi*(k.b:ℝ)/(k.denominator:ℝ)) +
-        (w:ℝ)*Real.sin (Real.pi*(k.c:ℝ)/(k.denominator:ℝ))))^2 = 2*(1-Real.cos (2*Real.pi/(k.sides:ℝ)))
+/-- At a corner of any putative decagon tiling by the (1,2,7)/10 prototype,
+one incident polygon side has a whole-edge decomposition that uses a side
+of one of the two longer types. The normalized edge length is the unit-circle
+chord, and the common sine scale is computed from the prototype. -/
+def DecagonBoundaryIncidence : Prop :=
+  ∀ t : Triangle, t.nondegenerate → t.angles.Perm decagonKey.angles → Tiles 10 t →
+    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < v+w ∧
+      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(decagonKey.a:ℝ)/(decagonKey.denominator:ℝ)) +
+        (v:ℝ)*Real.sin (Real.pi*(decagonKey.b:ℝ)/(decagonKey.denominator:ℝ)) +
+        (w:ℝ)*Real.sin (Real.pi*(decagonKey.c:ℝ)/(decagonKey.denominator:ℝ))))^2 =
+        2*(1-Real.cos (2*Real.pi/(decagonKey.sides:ℝ)))
 
 /-- Check the correspondence of the advertised rows with the rows audited by
 the integral linear-combination certificates. -/
@@ -67,6 +77,6 @@ theorem systems_from_records :
     boundarySystems = records.map (fun r => (r.key, r.rows)) := by decide
 
 theorem keys_from_records : exceptionalKeys = records.map Record.key := by
-  rw [exceptionalKeys, systems_from_records, List.map_map] <;> rfl
+  decide
 
 end RegularPolygonTiling
