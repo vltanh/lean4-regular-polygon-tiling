@@ -43,6 +43,7 @@ def Canonical (n : ℕ) (s : List ℝ) : Prop :=
 | --- | --- |
 | `regular_polygon_classification` | At every allowed order, `Realizes n s ↔ Canonical n s`. |
 | `classification_to_420` | The classification holds through the cutoff of Laczkovich's 2012 theorem. |
+| `finite_irregular_classification` | At each order in the published reduction, every irregular congruent tiling has canonical angles. |
 | `regular_center_shape` | When a pair of angle labels has equal multiplicities at every vertex, the tile has the center-fan shape. |
 | `sectorTileCounts` | The center fan and half-fan give congruent tilings with $n$ and $2n$ tiles at every order $n\ge3$. |
 | `canonicalRealizes` | Both canonical shapes tile the polygon for every $n\ge3$. |
@@ -64,7 +65,11 @@ A cyclotomic automorphism sends the polygon vertices to a star polygon. Summing 
 
 ## Prior work
 
-Laczkovich proved the classification for $n>420$ in 2012 and stated the conjecture for the remaining orders. His work on similar-triangle tilings gives the incidence and conjugacy reductions used in the argument. [Congruent tilings](https://doi.org/10.1007/s00454-012-9404-x) · [Incidence rank](https://doi.org/10.1007/PL00009359) · [Irregular tilings](https://doi.org/10.1007/s00454-021-00297-1)
+Laczkovich's 2012 Theorem 3.4 classifies regular congruent tilings and settles the full conjecture for $n>420$. Lemma 3.2 gives rational angles for irregular congruent tilings of regular polygons, and Lemma 3.5 excludes the isosceles tip with angles $(1/n,1/n,1-2/n)$ at every allowed order. [Congruent tilings, §3](https://doi.org/10.1007/s00454-012-9404-x)
+
+His 2021 Theorem 1.1 applies to tilings by similar triangles with rational angles. For $n\ge25$ with $n\ne30,42$, the possible shapes are the center fan, the half-fan, and the isosceles tip. Combined with the 2012 results for congruent tilings, this leaves the orders $5,7,8,\ldots,24,30,42$. [Irregular tilings, Theorem 1.1](https://doi.org/10.1007/s00454-021-00297-1)
+
+Lean proves the cases in that reduced list. The all-orders proof establishes the finite range through 420 and handles larger orders by conjugacy at one corner. [Finite order list](RegularPolygonTiling/Defs.lean) · [Lean classification](Palomar/Solution.lean)
 
 ## Verification
 
