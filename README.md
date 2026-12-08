@@ -6,7 +6,7 @@ The proposed classification gives two triangular tile shapes for every regular p
 
 The main Lean declaration is `regular_polygon_classification`. For each admissible number of sides it states that a finite dissection into congruent triangles exists exactly for the two angle triples above. The theorem takes the polygon order, an angle list and the admissibility conditions. The source includes its own proof of the large-order case and of the regular-tiling case. Lean, Comparator and NanoDa verification are pending. [Theorem](Solution.lean) · [Independent challenge](Challenge.lean) · [Research note](paper/regular-polygon-tilings.md)
 
-Laczkovich proved the conclusion for orders above 420 and for regular tilings in 2012. His 2021 work on similar triangles gave additional restrictions at smaller orders. The proposed extension here is the complete congruent-triangle spectrum across the remaining orders. The draft also formalizes the arguments needed for the infinite range. [2012 paper, Theorem 3.4](https://doi.org/10.1007/s00454-012-9404-x) · [2021 paper](https://doi.org/10.1007/s00454-021-00297-1)
+Laczkovich’s 2012 Theorem 3.4 classified regular congruent tilings and settled all orders above 420. Combining its tip exclusion (Lemma 3.5) with his 2021 Theorem 1.1 gives the two-shape result for every order at least 25 except 30 and 42. These results leave 21 admissible orders: 5, every order from 7 through 24, 30 and 42. The proposed extension covers those 21. The independent finite replay through 420 also checks orders already covered in the literature. [2012 paper](https://doi.org/10.1007/s00454-012-9404-x) · [2021 paper](https://doi.org/10.1007/s00454-021-00297-1)
 
 | Finite search through 420 | Count |
 |---|---:|
