@@ -1,6 +1,8 @@
 module
 
-public import RegularPolygonTiling.AreaSignSearch
+public import RegularPolygonTiling.CapFreeSearch
+public import RegularPolygonTiling.ExtraAreaObstructions
+public import RegularPolygonTiling.RadialFans
 public import RegularPolygonTiling.CornerCap
 public import RegularPolygonTiling.RegularMetric
 public import RegularPolygonTiling.TrigonometricArea

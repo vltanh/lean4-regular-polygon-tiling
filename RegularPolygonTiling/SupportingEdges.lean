@@ -102,7 +102,7 @@ theorem lin_zero (f : Point →ₗ[ℝ] ℝ) (h : f (1,0) = 0) (k : f (0,1) = 0)
   rw [lin_expand f x,h,k]
   simp
 
-private theorem same_normal (f g : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (v : Point) (hv : v ≠ 0)
+theorem same_normal (f g : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (v : Point) (hv : v ≠ 0)
     (hfv : f v = 0) (hgv : g v = 0) : ∃ r : ℝ, ∀ x, g x = r*f x := by
   rw [lin_expand f v] at hfv
   rw [lin_expand g v] at hgv

@@ -8,7 +8,7 @@ public import RegularPolygonTiling.LocalVertexWeights
 namespace RegularPolygonTiling
 
 /-- The sign of sin(πp/d), using quotient and remainder of the angle index. -/
-private def halfTurnSign (p d : ℕ) : ℤ :=
+def halfTurnSign (p d : ℕ) : ℤ :=
   if p % d = 0 then 0 else (-1 : ℤ)^(p/d)
 
 private theorem halfTurnScale (p d : ℕ) (hd : 0 < d) :
@@ -30,21 +30,17 @@ private theorem halfTurnScale (p d : ℕ) (hd : 0 < d) :
       ((div_lt_iff₀ dn).mpr (mul_lt_mul_of_pos_left bound Real.pi_pos)),?_⟩
     simp [halfTurnSign,show p%d≠0 from z,q]
 
-private def signProduct (k : Key) (j : ℕ) : ℤ :=
+def signProduct (k : Key) (j : ℕ) : ℤ :=
   halfTurnSign (2*j) k.sides * halfTurnSign (j*k.a) k.denominator *
     halfTurnSign (j*k.b) k.denominator * halfTurnSign (j*k.c) k.denominator
 
-private def areaSignTest (k : Key) : Bool :=
+def areaSignTest (k : Key) : Bool :=
   (List.range (Area.order k)).all fun j =>
     decide (Nat.Coprime j (Area.order k) → 0 ≤ signProduct k j)
 
-private theorem actual_area_sign (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sides)
-    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator) :
-    areaSignTest k = true := by
-  apply List.all_eq_true.mpr
-  intro j _
-  apply decide_eq_true
-  intro cop
+theorem actual_sign_product (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sides)
+    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator)
+    (j : ℕ) (cop : Nat.Coprime j (Area.order k)) : 0 ≤ signProduct k j := by
   have dpos : 0 < k.denominator := by obtain ⟨_,_,_,_⟩ := key; omega
   obtain ⟨x,hx,ex⟩ := halfTurnScale (2*j) k.sides (by omega)
   obtain ⟨a,ha,ea⟩ := halfTurnScale (j*k.a) k.denominator dpos
@@ -61,6 +57,13 @@ private theorem actual_area_sign (k : Key) (d : LabelledDissection k) (hn : 3 �
     push_cast
     convert h using 1 <;> ring
   exact_mod_cast (nonneg_of_mul_nonneg_left signed (by positivity : 0 < x*a*b*c))
+
+theorem actual_area_sign (k : Key) (d : LabelledDissection k) (hn : 3 ≤ k.sides)
+    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator) :
+    areaSignTest k = true := by
+  apply List.all_eq_true.mpr
+  intro j _
+  exact decide_eq_true (actual_sign_product k d hn key j)
 
 private instance (k : Key) (v : Counts) : Decidable (GaloisCorner k v) := by
   unfold GaloisCorner

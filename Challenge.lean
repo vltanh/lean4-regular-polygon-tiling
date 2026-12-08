@@ -526,4 +526,182 @@ theorem classification_of_metric_and_corner_cap (metric : RegularMetricLaw)
     (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 
+
+/-- The additional keys when the finite search allows every corner multiplicity. -/
+def extraAreaKeys : List Key := [
+  ⟨9, 1, 3, 5, 9⟩,
+  ⟨10, 2, 7, 11, 20⟩,
+  ⟨10, 3, 7, 20, 30⟩,
+  ⟨12, 1, 3, 8, 12⟩,
+  ⟨18, 3, 4, 11, 18⟩,
+  ⟨21, 1, 9, 11, 21⟩,
+  ⟨24, 1, 7, 16, 24⟩
+]
+
+
+/-- For a regular tiling there are at most two exceptional vertices, counting
+both abnormal polygon corners and noncorners with unequal multiplicities. -/
+theorem regular_exceptional_vertices {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (paired : ∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) :
+    ∃ D : Finset Point, D⊆tilingVertices n d.pieces ∧ D.card≤2 ∧
+      (∀ x∈polygonCorners n, x∉D →
+        (d.prototype.C=2/(n:ℝ) ∧ (vertexCounts d.pieces x).p=1 ∧ (vertexCounts d.pieces x).r=0) ∨
+        (d.prototype.C=1-2/(n:ℝ) ∧ (vertexCounts d.pieces x).p=0 ∧ (vertexCounts d.pieces x).r=1)) ∧
+      (∀ x∈tilingVertices n d.pieces, x∉polygonCorners n → x∉D →
+        (vertexCounts d.pieces x).p=(vertexCounts d.pieces x).r)  := by
+  sorry
+
+/-- All seven additional triangles in the corner-unrestricted enumeration
+are impossible in a Euclidean dissection by congruent triangles. -/
+theorem extra_area_impossible (k : Key) (hk : k ∈ extraAreaKeys) :
+    ¬ Realizes k.sides k.angles  := by
+  sorry
+
+/-- At the 21 finite orders, an irregular normalized dissection has canonical
+angles. The hypotheses concern only this dissection and its key. -/
+theorem finite_labelled_irregular_canonical (k : Key) (d : LabelledDissection k)
+    (hn : AllowedOrder k.sides) (finite : k.sides∈finiteOrders)
+    (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator ∧
+      pack k.sides k.qa k.qb k.qc=k) (irr : d.irregular) : Canonical k.sides k.angles  := by
+  sorry
+
+/-- At every finite order in the reduction, an actual irregular dissection,
+with its labels in increasing angle order, has one of the two canonical shapes. -/
+theorem finite_irregular_classification {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (finite : n∈finiteOrders) (ab : d.prototype.A≤d.prototype.B)
+    (bc : d.prototype.B≤d.prototype.C) (irr : d.irregular) : Canonical n d.prototype.angles  := by
+  sorry
+
+/-- For the finite orders the regular tiling law is the sole remaining
+geometric input for the unrestricted realization equivalence. -/
+theorem classification_of_finite_order (regular : RegularTilingAngleLaw)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (finite : n∈finiteOrders) :
+    Realizes n s ↔ Canonical n s  := by
+  sorry
+
+/-- For arbitrary allowed orders the remaining inputs are the regular metric
+alternative and the rational large-order theorem. At the finite orders all
+corner multiplicities are allowed in the incidence calculation. -/
+theorem classification_of_metric_and_large_order (metric : RegularMetricLaw)
+    (large : LargeOrderAngleLaw) (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
+    Realizes n s ↔ Canonical n s  := by
+  sorry
+
+open Set Fan
+
+def IsTileEdge (t : Triangle) (x y z : Point) : Prop :=
+  [x,y,z].Perm [t.p,t.q,t.r]
+
+structure ChordPartition {m : ℕ} (p : Fin m → Triangle) (a b : Point) where
+  lo : Fin m → ℝ
+  hi : Fin m → ℝ
+  cover : (⋃ i, Icc (lo i) (hi i)) = Icc (0:ℝ) 1
+  disjoint : ∀ i j, i ≠ j → (Icc (lo i) (hi i) ∩ Icc (lo j) (hi j)).Subsingleton
+  tileEdge : ∀ i, lo i < hi i → ∃ z,
+    IsTileEdge (p i) (AffineMap.lineMap a b (lo i)) (AffineMap.lineMap a b (hi i)) z ∧
+    (p i).region ∩ segment ℝ a b =
+      segment ℝ (AffineMap.lineMap a b (lo i)) (AffineMap.lineMap a b (hi i))
+
+def incidentPolygonSides (n : ℕ) (x : Point) : Finset (Fin n) := by
+  classical
+  exact Finset.univ.filter fun i : Fin n => x∈segment ℝ (vertex n i.val) (vertex n (i.val+1))
+
+def InSideCone (a b c : ℝ) : Prop :=
+  ∃ u v : ℚ, 0 ≤ u ∧ 0 ≤ v ∧ a = (u:ℝ)*b+(v:ℝ)*c
+
+namespace MismatchRouting
+
+inductive Label | A | B | C deriving DecidableEq, Fintype
+
+open Label
+
+inductive Supported | ABC | ACB | BAC | BCA | CAB | CBA deriving DecidableEq, Fintype
+
+def Supported.left : Supported → Label
+  | .ABC | .ACB => A
+  | .BAC | .BCA => B
+  | .CAB | .CBA => C
+
+def Supported.right : Supported → Label
+  | .BAC | .CAB => A
+  | .ABC | .CBA => B
+  | .ACB | .BCA => C
+
+def Supported.apex : Supported → Label
+  | .BCA | .CBA => A
+  | .ACB | .CAB => B
+  | .ABC | .BAC => C
+
+def Supported.forward : Supported → Bool
+  | .ABC | .ACB | .BCA => true
+  | .BAC | .CAB | .CBA => false
+
+def marked (x y : Label) : Bool := decide (x≠A ∧ y≠A)
+
+def Fits (s t mid : Supported) : Prop :=
+  s.right≠t.left ∧ s.right≠mid.apex ∧ t.left≠mid.apex ∧
+  marked s.right s.apex = marked mid.apex mid.left ∧
+  marked t.left t.apex = marked mid.apex mid.right
+
+def Start (acute : Bool) (t : Supported) : Prop :=
+  if acute then t.left=A ∨ (t.left=B ∧ t.right=C) else t.left=C
+
+def Finish (acute : Bool) (t : Supported) : Prop :=
+  if acute then t.right=A ∨ (t.right=B ∧ t.left=C) else t.right=C
+
+structure SideFans {m : ℕ} (pieces : Fin m → Triangle) (a b : Point) (charge : Point → Prop) where
+  part : ChordPartition pieces a b
+  acute : Bool
+  label : Fin m → Supported
+  start : ∀ i, part.lo i < part.hi i → part.lo i=0 → charge a ∨ Start acute (label i)
+  finish : ∀ i, part.lo i < part.hi i → part.hi i=1 → charge b ∨ Finish acute (label i)
+  inner : ∀ i j, part.lo i < part.hi i → part.lo j < part.hi j → i≠j → part.hi i=part.lo j →
+    charge (AffineMap.lineMap a b (part.hi i)) ∨ ∃ m, Fits (label i) (label j) m
+
+end MismatchRouting
+
+open MismatchRouting
+
+structure ExtremalRoutes {n : ℕ} (d : RealDissection n) (D : Finset Point) where
+  incoming : Point → ℕ
+  outgoing : Point → ℕ
+  balance : (∑ x∈tilingVertices n d.pieces, incoming x) = ∑ x∈tilingVertices n d.pieces, outgoing x
+  atMostOne : ∀ x∈tilingVertices n d.pieces, incoming x≤1
+  boundary : ∀ x∈tilingVertices n d.pieces, (incidentPolygonSides n x).Nonempty → incoming x=0
+  continues : ∀ x∈tilingVertices n d.pieces, x∉D → incoming x≤outgoing x
+  fans : ∀ i : Fin n, SideFans d.pieces (vertex n i.val) (vertex n (i.val+1))
+    (fun x => x∈tilingVertices n d.pieces ∧ (x∈D ∨ outgoing x≠0))
+
+def ExtremalRoutingLaw : Prop :=
+  ∀ n, AllowedOrder n → ∀ d : RealDissection n,
+    (∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q) →
+    let a := sideLength d.prototype.q d.prototype.r
+    let b := sideLength d.prototype.r d.prototype.p
+    let c := sideLength d.prototype.p d.prototype.q
+    (¬ InSideCone a b c ∨ ¬ InSideCone b a c) →
+    ∀ D : Finset Point, D⊆tilingVertices n d.pieces → D.card≤2 →
+    (∀ x∈polygonCorners n, x∉D →
+      (d.prototype.C=2/(n:ℝ) ∧ (vertexCounts d.pieces x).p=1 ∧ (vertexCounts d.pieces x).r=0) ∨
+      (d.prototype.C=1-2/(n:ℝ) ∧ (vertexCounts d.pieces x).p=0 ∧ (vertexCounts d.pieces x).r=1)) →
+    (∀ x∈tilingVertices n d.pieces, x∉polygonCorners n → x∉D →
+      (vertexCounts d.pieces x).p=(vertexCounts d.pieces x).r) → Nonempty (ExtremalRoutes d D)
+
+theorem paired_sides_equal_of_ratio {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (paired : ∀ j∈tilingVertices n d.pieces, (vertexCounts d.pieces j).p=(vertexCounts d.pieces j).q)
+    (ratio : ∃ q : ℚ, sideLength d.prototype.q d.prototype.r =
+      (q:ℝ)*sideLength d.prototype.r d.prototype.p) :
+    sideLength d.prototype.q d.prototype.r = sideLength d.prototype.r d.prototype.p := by
+  sorry
+
+theorem regular_metric_of_extremal_routing (routes : ExtremalRoutingLaw) : RegularMetricLaw := by
+  sorry
+
+/-- The regular tiling proof only needs the marked-side routes and ordered
+local fans when one of the paired sides is extremal. The other input is the
+rational large-order angle theorem. -/
+theorem classification_of_routing_and_large_order (routes : ExtremalRoutingLaw)
+    (large : LargeOrderAngleLaw) (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
+    Realizes n s ↔ Canonical n s := by
+  sorry
+
 end RegularPolygonTiling

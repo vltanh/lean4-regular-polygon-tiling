@@ -25,7 +25,7 @@ private theorem orderTest {n : ℕ} (h : n ∈ finiteOrders) : OrderTest n := by
   simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at h
   rcases h with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;> subst n <;> decide
 
-private theorem lift_unit {m d j : ℕ} (hd : 0<d) (hm : m∣d) (hj : j.Coprime m) :
+theorem lift_unit {m d j : ℕ} (hd : 0<d) (hm : m∣d) (hj : j.Coprime m) :
     ∃ k, k.Coprime d ∧ k ≡ j [MOD m] := by
   letI : NeZero d := ⟨hd.ne'⟩
   obtain ⟨u, hu⟩ := ZMod.unitsMap_surjective hm (ZMod.unitOfCoprime j hj)
@@ -49,7 +49,7 @@ private theorem reduce_small {N d a p : ℕ} (hp : 0<p) (hd : 0<d) (hn : N∣d)
 
 /-- The upper digit of (u+s*t)*a modulo s*p runs through all residues
 modulo p provided p does not divide a. The lower digit is fixed. -/
-private theorem digit_lift {s p u a : ℕ} (hs : 0<s) (hp : p.Prime) (ha : ¬p∣a)
+theorem digit_lift {s p u a : ℕ} (hs : 0<s) (hp : p.Prime) (ha : ¬p∣a)
     (l : ℕ) (hl : l<p) :
     ∃ t, ((u+s*t)*a)%(s*p) = (u*a)%s+s*l := by
   letI : Fact p.Prime := ⟨hp⟩

@@ -96,6 +96,17 @@ private theorem scalar_at_power (k : Key) (hn : 0 < k.sides)
       push_cast
       ring
 
+/-- The cleared equation holds at a primitive root for every normalized
+rational triangle satisfying the actual boundary and area identities. -/
+theorem cyclotomic_of_side_area (k : Key) (hn : 0 < k.sides)
+    (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator)
+    (u v w : ℤ) (h : SideAndAreaData k u v w) : CyclotomicIdentity k u v w := by
+  obtain ⟨m, _, he⟩ := positive_trigonometric_of_side_area k u v w h
+  have h1 : residual k m u v w 1 = 0 := by simpa [residual] using sub_eq_zero.mpr he
+  have hd : 0 < k.denominator := by obtain ⟨_,_,_,_⟩ := key; omega
+  refine ⟨m,root (order k),Complex.isPrimitiveRoot_exp _ (Nat.lcm_pos hn (by omega : 0 < 2*k.denominator)).ne',?_⟩
+  simpa [h1] using scalar_at_power k hn key m u v w 1
+
 /-- The tile count survives conjugation as a strictly positive integer. -/
 theorem conjugate_sign_of_side_area (k : Key) (hn : 0 < k.sides)
     (key : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a + k.b + k.c = k.denominator)

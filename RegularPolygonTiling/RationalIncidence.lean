@@ -167,18 +167,15 @@ private theorem sorted_packing (N : ℕ) (a b c : ℚ) (pa : 0<a) (ab : a≤b) (
     simp only [pack,min_eq_left bc,min_eq_left ab,max_eq_right bc,max_eq_right (ab.trans bc),
       show a+b+c-a-c=b by ring] <;> rfl
 
-/-- The only input for extracting the normalized angle key of a sorted
-irregular dissection is the independent pair of actual vertex rows. -/
-theorem irregular_rational_reduction (regular : RegularTilingAngleLaw)
-    (rank : IrregularIncidenceRankLaw) : IrregularRationalReduction := by
-  intro n s hn h nc
-  obtain ⟨d,perm,ab,bc⟩ := sorted_dissection h
-  have irr : d.irregular := by
-    by_contra hi
-    rcases regular n hn d hi with hc|hc
-    · exact nc (Or.inl (perm.symm.trans hc))
-    · exact nc (Or.inr (perm.symm.trans hc))
-  obtain ⟨a,b,c,ha,hb,hc⟩ := rational_angles_of_independent_rows d hn.1 (rank n hn d irr)
+/-- A sorted, irregular Euclidean dissection with independent rows has a
+normalized key with the same triangle angles and the same irregular counts. -/
+theorem key_of_sorted_irregular {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (ab : d.prototype.A≤d.prototype.B) (bc : d.prototype.B≤d.prototype.C)
+    (irr : d.irregular) (rank : d.independentRows) :
+    ∃ (k : Key) (D : LabelledDissection k), k.sides=n ∧ k.angles=d.prototype.angles ∧
+      (0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator ∧
+        pack k.sides k.qa k.qb k.qc=k) ∧ D.irregular := by
+  obtain ⟨a,b,c,ha,hb,hc⟩ := rational_angles_of_independent_rows d hn.1 rank
   have pa : 0<a := by exact_mod_cast (show (0:ℝ)<(a:ℝ) by rw [ha]; exact angle_pos _ d.nd)
   have qab : a≤b := by exact_mod_cast (show (a:ℝ)≤(b:ℝ) by rwa [ha,hb])
   have qbc : b≤c := by exact_mod_cast (show (b:ℝ)≤(c:ℝ) by rwa [hb,hc])
@@ -190,6 +187,20 @@ theorem irregular_rational_reduction (regular : RegularTilingAngleLaw)
     change [d.prototype.A,d.prototype.B,d.prototype.C]=[(k.qa:ℝ),(k.qb:ℝ),(k.qc:ℝ)]
     rw [ka,kb,kc,ha,hb,hc]
   let D : LabelledDissection k := ⟨d.prototype,d.nd,angles,d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
-  exact ⟨k,D,rfl,by rw [← angles]; exact perm,normal,irr⟩
+  exact ⟨k,D,rfl,angles.symm,normal,irr⟩
+
+/-- The only input for extracting the normalized angle key of a sorted
+irregular dissection is the independent pair of actual vertex rows. -/
+theorem irregular_rational_reduction (regular : RegularTilingAngleLaw)
+    (rank : IrregularIncidenceRankLaw) : IrregularRationalReduction := by
+  intro n s hn h nc
+  obtain ⟨d,perm,ab,bc⟩ := sorted_dissection h
+  have irr : d.irregular := by
+    by_contra hi
+    rcases regular n hn d hi with hc|hc
+    · exact nc (Or.inl (perm.symm.trans hc))
+    · exact nc (Or.inr (perm.symm.trans hc))
+  obtain ⟨k,D,kn,angles,normal,irregular⟩ := key_of_sorted_irregular d hn ab bc irr (rank n hn d irr)
+  exact ⟨k,D,kn,by rw [angles]; exact perm,normal,irregular⟩
 
 end RegularPolygonTiling

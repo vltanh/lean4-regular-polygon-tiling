@@ -19,7 +19,7 @@ private theorem tipKey_angles (n : ℕ) (hn : 3 ≤ n) : (tipKey n).angles = tip
   simp [tipKey, Key.angles, Key.rationals, tipAngles, Nat.cast_sub hn2, sub_div, hn0]
 
 /-- Each allowed order has a unit of ℤ/(2n) strictly between 1 and n-1. -/
-private theorem interior_unit (n : ℕ) (hn : AllowedOrder n) :
+theorem interior_unit (n : ℕ) (hn : AllowedOrder n) :
     ∃ j : ℕ, 1 < j ∧ j+1 < n ∧ j.Coprime (2*n) := by
   obtain ⟨h₀,h₃,h₄,h₆⟩ := hn
   have reduce (j b k : ℕ) (hj : Odd j) (hb : 0 < b)
@@ -49,9 +49,9 @@ private def tipPolynomial (n m : ℕ) (x y : ℤ) : Polynomial ℚ :=
   C (n : ℚ) * (C (x : ℚ)*Z + C (y : ℚ)*(Z^2+1))^2 +
     C (m : ℚ) * ((Z^2+1)^2-4*Z^2)
 
-private def unitAt (θ : ℝ) : ℂ := Complex.exp ((θ : ℂ)*Complex.I)
+def unitAt (θ : ℝ) : ℂ := Complex.exp ((θ : ℂ)*Complex.I)
 
-private theorem doubled_cos (θ : ℝ) :
+theorem doubled_cos (θ : ℝ) :
     2*(Real.cos θ : ℂ)*unitAt θ = (unitAt θ)^2+1 := by
   rw [Complex.ofReal_cos, Complex.two_cos]
   have inv : Complex.exp (-(θ : ℂ)*Complex.I) = (unitAt θ)⁻¹ := by
@@ -89,7 +89,7 @@ private theorem primitive_unitAt (n j : ℕ) (hn : 0 < n) (hj : j.Coprime (2*n))
   rw [arg]
   exact Complex.isPrimitiveRoot_exp_of_coprime j (2*n) (by omega) hj
 
-private theorem conjugate_zero {n : ℕ} {z w : ℂ} (hn : 0 < n)
+theorem conjugate_zero {n : ℕ} {z w : ℂ} (hn : 0 < n)
     (hz : IsPrimitiveRoot z n) (hw : IsPrimitiveRoot w n) (P : Polynomial ℚ)
     (h : Polynomial.aeval z P = 0) : Polynomial.aeval w P = 0 := by
   have d := minpoly.dvd ℚ z h

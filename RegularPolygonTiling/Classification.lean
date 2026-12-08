@@ -22,7 +22,7 @@ def GeometricAngleReduction : Prop :=
     s.Perm (tipAngles n) ∨
       ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧ AngleConditions k
 
-private theorem of_rational_canonical (k : Key) (h : CanonicalQ k) :
+theorem of_rational_canonical (k : Key) (h : CanonicalQ k) :
     Canonical k.sides k.angles := by
   rcases h with h|h
   · left

@@ -17,7 +17,7 @@ private theorem permPair {α : Type*} {x y a b : α} (h : [x,y].Perm [a,b]) :
     have eq := (List.perm_cons _).mp (h.trans (List.Perm.swap _ _ _))
     exact ⟨rfl,by simpa using eq⟩
 
-private theorem perm3 {α : Type*} {x y z a b c : α} (h : [x,y,z].Perm [a,b,c]) :
+theorem perm3 {α : Type*} {x y z a b c : α} (h : [x,y,z].Perm [a,b,c]) :
     (x=a ∧ y=b ∧ z=c) ∨ (x=a ∧ y=c ∧ z=b) ∨
     (x=b ∧ y=a ∧ z=c) ∨ (x=b ∧ y=c ∧ z=a) ∨
     (x=c ∧ y=a ∧ z=b) ∨ (x=c ∧ y=b ∧ z=a) := by

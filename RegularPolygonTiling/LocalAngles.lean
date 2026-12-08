@@ -122,6 +122,40 @@ private theorem directions_inter_null (s t : Triangle) (hs : s.nondegenerate) (h
   exact le_antisymm (nonpos_of_mul_nonpos_right (by linarith : a*f (unitVector v) ≤ 0) ap)
     (nonneg_of_mul_nonneg_right (by linarith : 0 ≤ c*f (unitVector v)) cp)
 
+/-- Every direction entering the polygon at a point enters an incident
+tile there. Finiteness and closedness retain the tile at the base point. -/
+theorem directions_cover {m n : ℕ} (p : Fin m → Triangle)
+    (cover : (⋃ i, (p i).region) = polygon n) (x : Point) :
+    directions (polygon n) x = ⋃ i, directions (p i).region x := by
+  ext v
+  constructor
+  · rintro ⟨hx,r,hr,he⟩
+    let path := fun s : ℝ => x+s • unitVector v
+    let I := fun i : Fin m => path ⁻¹' (p i).region ∩ Ioc (0:ℝ) r
+    have sub : Ioc (0:ℝ) r ⊆ ⋃ i, I i := by
+      intro s hs
+      have h := shrink _ (show Convex ℝ (polygon n) from convex_convexHull _ _)
+        _ _ hx hr hs.1.le hs.2 he
+      rw [← cover] at h
+      obtain ⟨i,hi⟩ := mem_iUnion.mp h
+      exact mem_iUnion.mpr ⟨i,hi,hs⟩
+    have zero : (0:ℝ) ∈ closure (Ioc (0:ℝ) r) := by rw [closure_Ioc hr.ne']; exact ⟨le_rfl,hr.le⟩
+    have hz := closure_mono sub zero
+    rw [closure_iUnion_of_finite] at hz
+    obtain ⟨i,hi⟩ := mem_iUnion.mp hz
+    have cl : IsClosed (path ⁻¹' (p i).region) := (triangle_closed _).preimage (by dsimp [path]; fun_prop)
+    have hx' := (closure_minimal (inter_subset_left : I i ⊆ path ⁻¹' (p i).region) cl) hi
+    have non : (I i).Nonempty := by
+      by_contra hh
+      have empty := Set.not_nonempty_iff_eq_empty.mp hh
+      simpa [empty] using hi
+    obtain ⟨s,hs,hs'⟩ := non
+    exact mem_iUnion.mpr ⟨i,by simpa [path] using hx',s,hs'.1,hs⟩
+  · intro h
+    obtain ⟨i,hx,r,hr,he⟩ := mem_iUnion.mp h
+    have inside : (p i).region ⊆ polygon n := by rw [← cover]; exact subset_iUnion _ i
+    exact ⟨inside hx,r,hr,inside he⟩
+
 /-- Finite additivity of the local angle measure at every point of an actual
 tiling. The statement includes points lying on a tile edge or polygon side. -/
 theorem tiling_angular_measure {m n : ℕ} (p : Fin m → Triangle)
@@ -129,35 +163,7 @@ theorem tiling_angular_measure {m n : ℕ} (p : Fin m → Triangle)
     (pack : ∀ i j, i ≠ j → Disjoint (interior (p i).region) (interior (p j).region))
     (cover : (⋃ i, (p i).region) = polygon n) (x : Point) :
     angularMeasure (polygon n) x = ∑ i, angularMeasure (p i).region x := by
-  have cov : directions (polygon n) x = ⋃ i, directions (p i).region x := by
-    ext v
-    constructor
-    · rintro ⟨hx,r,hr,he⟩
-      let path := fun s : ℝ => x+s • unitVector v
-      let I := fun i : Fin m => path ⁻¹' (p i).region ∩ Ioc (0:ℝ) r
-      have sub : Ioc (0:ℝ) r ⊆ ⋃ i, I i := by
-        intro s hs
-        have h := shrink _ (show Convex ℝ (polygon n) from convex_convexHull _ _)
-          _ _ hx hr hs.1.le hs.2 he
-        rw [← cover] at h
-        obtain ⟨i,hi⟩ := mem_iUnion.mp h
-        exact mem_iUnion.mpr ⟨i,hi,hs⟩
-      have zero : (0:ℝ) ∈ closure (Ioc (0:ℝ) r) := by rw [closure_Ioc hr.ne']; exact ⟨le_rfl,hr.le⟩
-      have hz := closure_mono sub zero
-      rw [closure_iUnion_of_finite] at hz
-      obtain ⟨i,hi⟩ := mem_iUnion.mp hz
-      have cl : IsClosed (path ⁻¹' (p i).region) := (triangle_closed _).preimage (by dsimp [path]; fun_prop)
-      have hx' := (closure_minimal (inter_subset_left : I i ⊆ path ⁻¹' (p i).region) cl) hi
-      have non : (I i).Nonempty := by
-        by_contra hh
-        have empty := Set.not_nonempty_iff_eq_empty.mp hh
-        simpa [empty] using hi
-      obtain ⟨s,hs,hs'⟩ := non
-      exact mem_iUnion.mpr ⟨i,by simpa [path] using hx',s,hs'.1,hs⟩
-    · intro h
-      obtain ⟨i,hx,r,hr,he⟩ := mem_iUnion.mp h
-      have inside : (p i).region ⊆ polygon n := by rw [← cover]; exact subset_iUnion _ i
-      exact ⟨inside hx,r,hr,inside he⟩
+  have cov := directions_cover p cover x
   unfold angularMeasure
   rw [cov,measure_iUnion₀ (fun i j h => directions_inter_null (p i) (p j) (nd i) (nd j) (pack i j h) x)
     (fun i => (measurable_directions _ (triangle_closed _) (convex_convexHull _ _) x).nullMeasurableSet),
@@ -318,7 +324,7 @@ theorem angularMeasure_sector {t : Triangle} {o : Point} {l h : ℝ}
       add_nonneg (mul_nonneg hc hx.2) (mul_nonneg hd hy.2)⟩
 
 
-private theorem polar (w : Point) (hw : w ≠ 0) :
+theorem polar (w : Point) (hw : w ≠ 0) :
     ∃ l a : ℝ, 0 < a ∧ w = a • ray l := by
   let z : ℂ := ⟨w.1,w.2⟩
   have ne : z≠0 := fun h => hw (Prod.ext (congrArg Complex.re h) (congrArg Complex.im h))

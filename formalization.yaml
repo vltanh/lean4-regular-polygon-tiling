@@ -12,8 +12,8 @@ project:
     polygon area is n sin(2π/n)/2. The tip family and all seventeen exceptional
     shapes are excluded from arbitrary Euclidean dissections. The normalized
     angles of every irregular tiling are rational. The classification follows from
-    the regular-tiling metric alternative, the large-order theorem,
-    and the bound of two tile angles at each original corner for finite orders.
+    the construction of the marked-side routes in regular tilings and the
+    large-order angle theorem. The finite search permits all corner multiplicities.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -92,6 +92,18 @@ alignment:
     - {source: "Two-angle cap from corner fractions", lean: "RegularPolygonTiling.corner_cap_of_galois", module: "Solution", status: "uncompiled draft"}
     - {source: "Classification assuming the finite corner cap", lean: "RegularPolygonTiling.classification_of_corner_cap", module: "Solution", status: "conditional draft"}
     - {source: "Classification assuming finite corner fractional-part equations", lean: "RegularPolygonTiling.classification_of_corner_fractions", module: "Solution", status: "conditional draft"}
+    - source: "Commensurable paired sides are equal in every actual regular dissection."
+      lean: "RegularPolygonTiling.paired_sides_equal_of_ratio"
+      module: "Solution"
+      status: "uncompiled proof draft"
+    - source: "The regular metric law from marked-side routes and ordered local fans."
+      lean: "RegularPolygonTiling.regular_metric_of_extremal_routing"
+      module: "Solution"
+      status: "conditional uncompiled proof draft"
+    - source: "Classification from extremal-side routing and the large-order angle theorem."
+      lean: "RegularPolygonTiling.classification_of_routing_and_large_order"
+      module: "Solution"
+      status: "conditional uncompiled proof draft"
     - source: "Laczkovich 1998, Lemma 10, convex regular-polygon case"
       lean: "RegularPolygonTiling.irregular_incidence_rank"
       module: "Solution"

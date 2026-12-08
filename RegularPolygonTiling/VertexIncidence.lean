@@ -13,7 +13,7 @@ def polygonCorners (n : ℕ) : Finset Point := by
   classical
   exact Finset.univ.image (fun i : Fin n => Fan.vertex n i.val)
 
-private theorem card_polygonCorners (n : ℕ) (hn : 3 ≤ n) : (polygonCorners n).card = n := by
+theorem card_polygonCorners (n : ℕ) (hn : 3 ≤ n) : (polygonCorners n).card = n := by
   classical
   unfold polygonCorners
   rw [Finset.card_image_of_injective, Finset.card_univ, Fintype.card_fin]

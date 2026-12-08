@@ -38,7 +38,7 @@ private theorem no_rational_turn_cos (n : ℕ) (hn : AllowedOrder n) :
   rcases vals with e|e|e|e|e <;> dsimp only [r] at e <;>
     field_simp [pos.ne'] at e <;> grind
 
-private theorem angle_data (t : Triangle) (h : t.nondegenerate) :
+theorem angle_data (t : Triangle) (h : t.nondegenerate) :
     0<Real.pi*t.A ∧ 0<Real.pi*t.B ∧ 0<Real.pi*t.C ∧
       Real.pi*t.A + Real.pi*t.B + Real.pi*t.C=Real.pi := by
   have rot (s : Triangle) (hs : s.nondegenerate) : (Triangle.mk s.q s.r s.p).nondegenerate := by

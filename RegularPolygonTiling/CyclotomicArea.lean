@@ -59,7 +59,7 @@ theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
 
 /-- Sparse integer polynomials. Repeated powers are allowed, so multiplication
 only needs a Cartesian product. -/
-private abbrev Sparse := List (ℕ × ℤ)
+abbrev Sparse := List (ℕ × ℤ)
 
 private def value (z : ℂ) : Sparse → ℂ
   | [] => 0
@@ -159,11 +159,11 @@ private theorem mask_zero {d i : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z d)
     · subst a; simp [value, hp]
     · rw [ih h, mul_zero]
 
-private structure RowWitness where
+structure RowWitness where
   weight : Sparse
   multiplier : ℤ
 
-private structure Table where
+structure Table where
   excluded : List ℕ
   witnesses : List RowWitness
 
@@ -191,7 +191,7 @@ private def rowOK (k : Key) (es : List ℕ) (r : Row) (c : RowWitness) : Bool :=
   decide (c.multiplier ≠ 0 ∧ ∀ j : Fin 7,
     cyclic (order k) (product (weighed es c) (columns k j)) = c.multiplier * entries r j)
 
-private def tableOK (r : Record) (t : Table) : Bool :=
+def tableOK (r : Record) (t : Table) : Bool :=
   (decide (0 < order r.key) &&
     ((List.range (order r.key)).all fun i =>
       decide (i.Coprime (order r.key)) || t.excluded.any fun e => decide (order r.key ∣ i*e))) &&
@@ -238,11 +238,10 @@ set_option maxRecDepth 65536 in
 set_option maxHeartbeats 0 in
 private theorem all_tables : paired tableOK records tables = true := by decide
 
-/-- All rows, including the three pentagons and the exceptional decagon, follow
-from the single area equation at any one primitive root. -/
-theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
-    (hi : CyclotomicIdentity r.key u v w) : ∀ row ∈ r.rows, row.eval u v w = 0 := by
-  obtain ⟨t,ht⟩ := paired_get all_tables hr
+/-- A checked Fourier certificate sends each row to zero for every integer
+solution of the cyclotomic boundary-area equation. -/
+theorem rows_of_checked_table (r : Record) (t : Table) (ht : tableOK r t = true)
+    (u v w : ℤ) (hi : CyclotomicIdentity r.key u v w) : ∀ row ∈ r.rows, row.eval u v w = 0 := by
   obtain ⟨hbase,hrows⟩ := Bool.and_eq_true_iff.mp ht
   obtain ⟨hpos,hcover⟩ := Bool.and_eq_true_iff.mp hbase
   have hd : 0 < order r.key := of_decide_eq_true hpos
@@ -286,6 +285,13 @@ theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
   have hdn : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   have hcn : (c.multiplier : ℂ) ≠ 0 := by exact_mod_cast hcm
   exact_mod_cast (mul_eq_zero.mp hsum).resolve_left (mul_ne_zero hdn hcn)
+
+/-- All rows, including the three pentagons and the exceptional decagon, follow
+from the single area equation at any one primitive root. -/
+theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
+    (hi : CyclotomicIdentity r.key u v w) : ∀ row ∈ r.rows, row.eval u v w = 0 := by
+  obtain ⟨t,ht⟩ := paired_get all_tables hr
+  exact rows_of_checked_table r t ht u v w hi
 
 end Area
 end RegularPolygonTiling

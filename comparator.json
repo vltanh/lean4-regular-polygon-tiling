@@ -26,7 +26,16 @@
     "RegularPolygonTiling.unpaired_vertex_angle",
     "RegularPolygonTiling.regular_sides_incommensurable",
     "RegularPolygonTiling.regular_classification_of_metric",
-    "RegularPolygonTiling.classification_of_metric_and_corner_cap"
+    "RegularPolygonTiling.classification_of_metric_and_corner_cap",
+    "RegularPolygonTiling.regular_exceptional_vertices",
+    "RegularPolygonTiling.extra_area_impossible",
+    "RegularPolygonTiling.finite_labelled_irregular_canonical",
+    "RegularPolygonTiling.finite_irregular_classification",
+    "RegularPolygonTiling.classification_of_finite_order",
+    "RegularPolygonTiling.classification_of_metric_and_large_order",
+    "RegularPolygonTiling.paired_sides_equal_of_ratio",
+    "RegularPolygonTiling.regular_metric_of_extremal_routing",
+    "RegularPolygonTiling.classification_of_routing_and_large_order"
   ],
   "definition_names": [],
   "permitted_axioms": [

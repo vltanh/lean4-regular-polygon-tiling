@@ -1,4 +1,4 @@
-"""Replay the integer Fourier weights in CyclotomicArea.lean, without dependencies."""
+"""Replay the integer Fourier weights in the finite polygon area certificates, without dependencies."""
 
 from itertools import combinations_with_replacement, product
 from math import gcd, lcm
@@ -75,4 +75,14 @@ if __name__ == "__main__":
     count = sum(verify(key, rows, excluded, witnesses)
                 for (key, rows), (excluded, witnesses) in zip(records, tables, strict=True))
     assert count == 65
-    print(f"{len(records)} masks and all {count} integer row identities verified")
+    extra = (folder / "ExtraAreaObstructions.lean").read_text()
+    pattern = r"⟨⟨([\d, ]+)⟩, ⟨([\d, -]+)⟩, ⟨\[([\d, ]+)\], \[⟨\[(.*?)\], (\d+)⟩\]⟩⟩"
+    extra_keys = []
+    for key, row, excluded, weights, multiplier in re.findall(pattern, extra):
+        weights = [(int(i), int(c)) for i, c in re.findall(r"\((\d+), (-?\d+)\)", weights)]
+        assert all(x > 0 for x in integers(row))
+        count += verify(integers(key), [integers(row)], integers(excluded), [(weights, int(multiplier))])
+        extra_keys.append(integers(key))
+    listed = re.findall(r"⟨([\d, ]+)⟩", (folder / "ExtraAreaData.lean").read_text())
+    assert extra_keys == [integers(k) for k in listed] and len(extra_keys) == 9
+    print(f"{len(records) + len(extra_keys)} masks and all {count} integer row identities verified")

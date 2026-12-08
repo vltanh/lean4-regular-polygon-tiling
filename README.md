@@ -7,6 +7,7 @@ The proposed classification gives two triangular tile shapes for every regular p
 | Compared declaration | Mathematical content |
 |---|---|
 | `angleAlternatives` | For the 21 remaining polygon orders, every normalized rational angle triple with the stated integral vertex counts and Galois conditions is standard, is the previously excluded isosceles tip, or belongs to the displayed catalogue. |
+| `finite_irregular_classification` | At every order in the 21-order list, a sorted irregular Euclidean dissection has canonical angles, for any number of congruent tiles and arbitrary T-junctions. |
 | `catalogueSize` | The catalogue contains 17 distinct keys. |
 | `noBoundaryCounts` | In all 17 displayed systems, the quadratic coefficient equations exclude nonnegative integer edge counts of positive total length, with the longer-edge requirement at the special decagon corner. |
 | `noTrigonometricCounts` | The actual sine and polygon-area equation has no integer tile count for any of the 17 triples and admissible boundary counts. |
@@ -19,6 +20,9 @@ The proposed classification gives two triangular tile shapes for every regular p
 | `classification_up_to_decagon` | Under the geometric angle reduction alone, every noncanonical possibility has n = 10 and normalized angles (1, 2, 7)/10. |
 | `exceptional_impossible` | All seventeen catalogue shapes are excluded from arbitrary congruent dissections. |
 | `unpaired_vertex_angle` | If two labels have the same multiplicity at every vertex, the third angle equals the polygon corner or its supplement. |
+| `paired_sides_equal_of_ratio` | When two labels have equal multiplicities everywhere and their opposite side lengths have a rational ratio, those lengths are equal. |
+| `regular_metric_of_extremal_routing` | A marked-side graph for an extremal paired side contradicts the bound of two exceptional vertices. The unresolved geometric step is constructing its degrees and ordered local fans from the actual tiling. |
+| `classification_of_routing_and_large_order` | Classification follows from this local graph construction and the rational large-order theorem. |
 | `regular_sides_incommensurable` | A regular tiling at an allowed order must have two incommensurable tile sides. |
 | `regular_classification_of_metric` | The regular-tiling classification follows from the published side-length alternative. |
 | `classification_of_metric_and_corner_cap` | The unrestricted classification follows from the regular metric alternative, the large-order theorem and the two-angle cap at corners of the finite orders. |
@@ -42,7 +46,7 @@ For an irregular tiling, the three angle labels have different multiplicities so
 
 In a regular tiling, two angle labels have the same counts at every vertex. The local vertex equations and the global counts force the third angle to be 2π/n or π−2π/n. Its cosine is irrational at every allowed order by Niven’s theorem. Pairwise commensurable sides would make that cosine rational by the cosine law. Consequently, the published metric alternative reduces regular tilings to the case in which the paired sides agree. The two possibilities are the centre fan and the excluded tip. [Regular vertex equations](RegularPolygonTiling/RegularVertexAngles.lean) · [Side-length proof](RegularPolygonTiling/RegularMetric.lean)
 
-The unrestricted classification still uses the regular-tiling metric alternative (the paired sides agree or all three sides are commensurable), the large-order angle theorem, and the bound of two incident angles at a corner for the finite orders. Irregular rationality is derived from the actual incidence rows. In the finite search, conjugating the boundary-area equation gives a nonnegative product of four sines. Its sign, together with the ordinary corner angle, recovers the fractional-part identities for every one of the 3,001 candidate keys to which the implication applies. There is also a second route from the fractional-part identities to the two-angle bound by arithmetic descent on the denominator. [Finite classification](Solution.lean) · [Conjugated areas](RegularPolygonTiling/ConjugateArea.lean) · [Sign test](RegularPolygonTiling/AreaSignSearch.lean) · [Denominator descent](RegularPolygonTiling/CornerCap.lean)
+For irregular congruent tilings the 21 exceptional orders are now classified without a corner multiplicity bound. A pair of vertex equations generates 4,289 normalized candidates. Conjugating the area identity leaves 92. A corner test and vertex-count balance remove five. The remaining 87 consist of the two canonical shapes and the isosceles tip at each order, the 17 original exceptional triples and seven additional triples. A strictly positive quadratic row excludes each of the seven. The strongest all-order statement still requires a regular-tiling boundary argument and a large-order irregular argument. [Finite classification](Solution.lean) · [Vertex enumeration](RegularPolygonTiling/CapFreeIncidence.lean) · [Seven obstructions and the two order-60 certificates](RegularPolygonTiling/ExtraAreaObstructions.lean) · [Regular boundary routing](RegularPolygonTiling/MismatchRouting.lean)
 
 The main statement file specifies the Euclidean polygon, congruence, disjoint interiors, angle counts and the 17 angle triples. A separate statement file displays the integer coefficient matrices. [Boundary matrices](BoundaryChallenge.lean) · [Boundary comparator](boundary-comparator.json) The Solution includes the finite search and the integral row-combination proofs. Checking is split into 21 separate closed Lean decisions, one per polygon order. The area argument eliminates the side scale, evaluates the resulting sine equation at a primitive root, and takes weighted sums over its powers to derive all 65 integer rows. The statement and solution modules declare the same theorem names and types along separate import paths. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Comparator configuration](comparator.json) · [Scope and provenance](formalization.yaml)
 
@@ -58,6 +62,7 @@ python scripts/regular_polygon_checker.py
 python scripts/verify_angle_search.py
 python scripts/export_certificates.py --check
 python scripts/verify_area_weights.py
+python scripts/verify_cap_free.py
 ```
 
-The corner and Galois conditions leave 24 extra candidates and six integer separation directions exclude seven. Positive row combinations exclude 13 of the remaining cases. Three pentagon cases and one decagon case use separate contradictions. The fourth replay reads the Lean tables and checks all 17 masks and all 65 coefficient identities with integer arithmetic.
+The corner and Galois conditions leave 24 extra candidates and six integer separation directions exclude seven. Positive row combinations exclude 13 of the remaining cases. Three pentagon cases and one decagon case use separate contradictions. The Fourier replay checks 74 integer coefficient identities across 26 masks. The cap-free replay independently regenerates the 87 surviving keys.

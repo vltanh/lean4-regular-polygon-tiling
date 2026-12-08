@@ -168,4 +168,103 @@ theorem classification_of_metric_and_corner_cap (metric : RegularMetricLaw)
     (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   exact classification_of_corner_cap (regular_classification_of_metric metric) large cap n s hn
 
+
+private theorem canonical_of_cap_free_alternatives (k : Key) (d : LabelledDissection k)
+    (hn : AllowedOrder k.sides) (alts : CanonicalQ k ∨ TipShape k ∨
+      k∈records.map Record.key ∨ k∈extraAreaKeys) : Canonical k.sides k.angles := by
+  have realized : Realizes k.sides k.angles := ⟨d.prototype,d.nd,by simpa only [d.angles] using List.Perm.refl k.angles,
+    d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
+  rcases alts with canon|tip|old|extra
+  · exact of_rational_canonical k canon
+  · have hp : k.angles.Perm (tipAngles k.sides) := by
+      simpa [Key.angles,tipAngles] using tip.map (fun x : ℚ => (x : ℝ))
+    obtain ⟨t,ht,perm,tiles⟩ := realized
+    exact (tipShapeImpossible k.sides hn ⟨t,ht,perm.trans hp,tiles⟩).elim
+  · exact (exceptional_impossible k (by rwa [keys_from_records]) realized).elim
+  · exact (extra_area_impossible k extra realized).elim
+
+/-- At the 21 finite orders, an irregular normalized dissection has canonical
+angles. The hypotheses concern only this dissection and its key. -/
+theorem finite_labelled_irregular_canonical (k : Key) (d : LabelledDissection k)
+    (hn : AllowedOrder k.sides) (finite : k.sides∈finiteOrders)
+    (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator ∧
+      pack k.sides k.qa k.qb k.qc=k) (irr : d.irregular) : Canonical k.sides k.angles := by
+  exact canonical_of_cap_free_alternatives k d hn (CapFree.alternatives k d hn finite key irr)
+
+/-- At every finite order in the reduction, an actual irregular dissection,
+with its labels in increasing angle order, has one of the two canonical shapes. -/
+theorem finite_irregular_classification {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (finite : n∈finiteOrders) (ab : d.prototype.A≤d.prototype.B)
+    (bc : d.prototype.B≤d.prototype.C) (irr : d.irregular) : Canonical n d.prototype.angles := by
+  obtain ⟨k,D,kn,angles,key,hi⟩ := key_of_sorted_irregular d hn ab bc irr
+    (irregular_incidence_rank n hn d irr)
+  subst n
+  rw [← angles]
+  exact finite_labelled_irregular_canonical k D hn finite key hi
+
+/-- For the finite orders the regular tiling law is the sole remaining
+geometric input for the unrestricted realization equivalence. -/
+theorem classification_of_finite_order (regular : RegularTilingAngleLaw)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (finite : n∈finiteOrders) :
+    Realizes n s ↔ Canonical n s := by
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  obtain ⟨d,perm,ab,bc⟩ := sorted_dissection ht
+  have canon : Canonical n d.prototype.angles := by
+    by_cases irr : d.irregular
+    · exact finite_irregular_classification d hn finite ab bc irr
+    · exact regular n hn d irr
+  rcases canon with h|h
+  · exact Or.inl (perm.symm.trans h)
+  · exact Or.inr (perm.symm.trans h)
+
+/-- For arbitrary allowed orders the remaining inputs are the regular metric
+alternative and the rational large-order theorem. At the finite orders all
+corner multiplicities are allowed in the incidence calculation. -/
+theorem classification_of_metric_and_large_order (metric : RegularMetricLaw)
+    (large : LargeOrderAngleLaw) (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
+    Realizes n s ↔ Canonical n s := by
+  have regular := regular_classification_of_metric metric
+  by_cases finite : n∈finiteOrders
+  · exact classification_of_finite_order regular n s hn finite
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  by_contra nc
+  obtain ⟨k,d,kn,perm,_,_⟩ :=
+    irregular_rational_reduction regular irregular_incidence_rank n s hn ht nc
+  subst n
+  have bound : 25≤k.sides ∧ k.sides≠30 ∧ k.sides≠42 := by
+    obtain ⟨_,_,_,_⟩ := hn
+    simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at finite
+    omega
+  rcases large k bound.1 bound.2.1 bound.2.2 d with (h|h)|tip
+  · exact nc (Or.inl (perm.symm.trans h))
+  · exact nc (Or.inr (perm.symm.trans h))
+  · obtain ⟨t,nd,shape,tiles⟩ := ht
+    exact tipShapeImpossible k.sides hn ⟨t,nd,(shape.trans perm.symm).trans tip,tiles⟩
+
+/-- The regular tiling proof only needs the marked-side routes and ordered
+local fans when one of the paired sides is extremal. The other input is the
+rational large-order angle theorem. -/
+theorem classification_of_routing_and_large_order (routes : ExtremalRoutingLaw)
+    (large : LargeOrderAngleLaw) (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
+    Realizes n s ↔ Canonical n s := by
+  exact classification_of_metric_and_large_order (regular_metric_of_extremal_routing routes) large n s hn
+
+/-- At any given order a true result of the finite test suffices for the full
+classification under the regular metric alternative. -/
+theorem classification_of_order_test (metric : RegularMetricLaw) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) (checked : CapFree.orderTest n=true) : Realizes n s ↔ Canonical n s := by
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  by_contra nc
+  obtain ⟨k,d,kn,perm,key,irr⟩ :=
+    irregular_rational_reduction (regular_classification_of_metric metric)
+      irregular_incidence_rank n s hn ht nc
+  subst n
+  rcases canonical_of_cap_free_alternatives k d hn
+      (CapFree.alternatives_of_order_test k d hn checked key irr) with h|h
+  · exact nc (Or.inl (perm.symm.trans h))
+  · exact nc (Or.inr (perm.symm.trans h))
+
 end RegularPolygonTiling
