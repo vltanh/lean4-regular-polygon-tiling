@@ -1,0 +1,101 @@
+version: "v0.4"
+project:
+  name: "Congruent triangular tilings of regular polygons"
+  description: >-
+    Over the 21 remaining polygon orders, the vertex-count and conjugacy conditions
+    restrict the normalized rational angles to the two standard shapes, a published
+    isosceles tip case, or a list of seventeen exceptions. The seventeen explicit
+    boundary-area systems exclude positive-length integer edge counts. The sine
+    and area equation implies all 65 coefficient rows by calculations with roots
+    of unity. The two sector shapes are distinct. The Euclidean classification
+    follows from three stated geometric premises.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.MG", "math.CO"]
+  msc2020: ["52C20", "68V15"]
+sources:
+  - title: "Congruent triangular tilings of regular polygons"
+    type: other
+    location: "https://github.com/vltanh/lean4-regular-polygon-tiling/blob/8944933935cb17f349fe93fbac9d3b1fc1c00bec/paper/regular-polygon-tilings.md"
+    relationship: formalizes
+    note: "An unpublished manuscript from the same project. This draft formalizes its finite angle search and area obstruction, and states its geometric conclusion conditionally."
+  - title: "Tilings of Convex Polygons with Congruent Triangles"
+    authors: ["Miklós Laczkovich"]
+    id: "doi:10.1007/s00454-012-9404-x"
+    type: paper
+    relationship: background
+    note: "Regular versus irregular tilings, rationality, the tip exclusion and the conjecture following Theorem 3.4."
+  - title: "Irregular Tilings of Regular Polygons with Similar Triangles"
+    authors: ["Miklós Laczkovich"]
+    id: "doi:10.1007/s00454-021-00297-1"
+    type: paper
+    relationship: background
+    note: "Corner counts, conjugacy and the large-order reduction."
+related_formalizations: []
+status:
+  scope: >-
+    The angle catalogue and integer obstructions have unconditional proof drafts for
+    their stated hypotheses. For the Euclidean classification the passage from actual
+    tilings to angle conditions, whole-edge counts and the two elementary metric formulas, and the construction
+    of the two sector tilings remain explicit premises. The Lean sources are uncompiled.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT (GPT-6)"]
+      framework: "ChatGPT"
+      tool_setup: "AI-assisted proof drafting and static source inspection. Exact Python and SymPy replays check the finite search, row combinations and integer Fourier weights."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "hosted compute"
+      prompting_notes: "Prepare an uncompiled, self-contained Lean draft for the proposed polygon classification."
+  spend_usd: "not tracked"
+  notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
+fidelity:
+  divergences: >-
+    The unrestricted geometric theorem in the note requires three unformalized
+    geometric steps. The angle catalogue bounds the possible candidates; no claim
+    of geometric realizability is made for its seventeen listed exceptions.
+review:
+  status: "self-assessed, uncompiled"
+  reviewers: []
+  notes: "Static comparison of the independently stated declarations and replay of the arithmetic data. Lean elaboration, resource limits, Comparator, NanoDa and independent human review remain outstanding."
+alignment:
+  namespace: "RegularPolygonTiling"
+  statements:
+    - source: "Bounding the list of shapes"
+      lean: "RegularPolygonTiling.angleAlternatives"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "Any normalized rational triple meeting the stated conditions is standard, the tip, or among the seventeen exceptions."
+    - source: "The seventeen remaining angle triples"
+      lean: "RegularPolygonTiling.catalogueSize"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "The explicit list has seventeen distinct keys."
+    - source: "The boundary and area test; four remaining configurations"
+      lean: "RegularPolygonTiling.noBoundaryCounts"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "All seventeen displayed systems exclude the required integer counts."
+    - source: "The boundary and area test"
+      lean: "RegularPolygonTiling.noTrigonometricCounts"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "A single real sine equation implies all 65 rows, using conjugacy of primitive roots and weighted sums. The integral obstruction eliminates all seventeen triples."
+    - source: "The two sector shapes are distinct"
+      lean: "RegularPolygonTiling.sectorShapesDistinct"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "The half sector has a right angle. All three full-sector angles are acute at every allowed order."
+    - source: "Claim and published reductions"
+      lean: "RegularPolygonTiling.conditionalClassification"
+      module: "Solution"
+      status: "conditional uncompiled proof draft"
+      note: "The remaining inputs are the reduction of actual tilings to angle counts, whole-edge counts and the two elementary metric formulas, and the angular and tiling facts for the two specified sector prototypes."
+acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."
