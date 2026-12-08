@@ -180,6 +180,88 @@ def GeometricAngleReduction : Prop :=
     s.Perm (tipAngles n) ∨
       ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧ AngleConditions k
 
+namespace Fan
+
+def ray (a : ℝ) : Point := (Real.cos a, Real.sin a)
+def halfStep (n : ℕ) := Real.pi / (n : ℝ)
+def start (n i : ℕ) := (i : ℝ) * (2 * halfStep n)
+def vertex (n i : ℕ) := ray (start n i)
+
+end Fan
+
+/-- Actual positions of the polygon corners in the Cartesian model. -/
+def polygonCorners (n : ℕ) : Finset Point := by
+  classical
+  exact Finset.univ.image (fun i : Fin n => Fan.vertex n i.val)
+
+
+/-- Counts of tile vertices with each of the three labels at a given point.
+Each triangle is labelled as in the SSS congruence in the tiling definition. -/
+def vertexCounts {m : ℕ} (t : Fin m → Triangle) (x : Point) : Counts := by
+  classical
+  exact ⟨(Finset.univ.filter (fun i => (t i).p = x)).card,
+    (Finset.univ.filter (fun i => (t i).q = x)).card,
+    (Finset.univ.filter (fun i => (t i).r = x)).card⟩
+
+/-- Polygon corners together with all tile vertices, including T-junctions. -/
+def tilingVertices {m : ℕ} (n : ℕ) (t : Fin m → Triangle) : Finset Point := by
+  classical
+  exact polygonCorners n ∪ (Finset.univ.image (fun i => (t i).p) ∪
+    Finset.univ.image (fun i => (t i).q) ∪ Finset.univ.image (fun i => (t i).r))
+
+/-- A Euclidean dissection with triangle vertices labelled in the increasing
+order of their angle key. -/
+structure LabelledDissection (k : Key) where
+  prototype : Triangle
+  nd : prototype.nondegenerate
+  angles : prototype.angles = k.angles
+  count : ℕ
+  positive : 0 < count
+  pieces : Fin count → Triangle
+  congruent : ∀ i, (pieces i).congruent prototype
+  disjoint : ∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)
+  covers : (⋃ i, (pieces i).region) = polygon k.sides
+
+def LabelledDissection.irregular {k : Key} (d : LabelledDissection k) : Prop :=
+  let vs := tilingVertices k.sides d.pieces
+  let f := vertexCounts d.pieces
+  (∃ x ∈ vs, (f x).p ≠ (f x).q) ∧ (∃ x ∈ vs, (f x).q ≠ (f x).r) ∧
+    (∃ x ∈ vs, (f x).r ≠ (f x).p)
+
+/-- The regular-tiling classification and rationality for irregular congruent
+tilings (Laczkovich 2012, Theorem 3.4(ii) and Lemma 3.2), with labels sorted. -/
+def IrregularRationalReduction : Prop :=
+  ∀ n s, AllowedOrder n → Realizes n s → ¬ Canonical n s →
+    ∃ (k : Key) (d : LabelledDissection k), k.sides = n ∧ k.angles.Perm s ∧
+      (0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c = k.denominator ∧
+        pack k.sides k.qa k.qb k.qc = k) ∧ d.irregular
+
+/-- Large orders in the rational classification, including the isosceles tip
+as an allowed output (Laczkovich 2021, Theorem 1.1). -/
+def LargeOrderAngleLaw : Prop :=
+  ∀ (k : Key), 25 ≤ k.sides → k.sides ≠ 30 → k.sides ≠ 42 →
+    LabelledDissection k → Canonical k.sides k.angles ∨ k.angles.Perm (tipAngles k.sides)
+
+/-- The corner-count bound and fractional-part equations at the original
+vertices, in Laczkovich 2021, Theorem 1.2 and Lemma 1.10. -/
+def CornerConjugacyLaw : Prop :=
+  ∀ (k : Key), k.sides ∈ finiteOrders → (d : LabelledDissection k) →
+    0 < k.a → k.a+k.b+k.c = k.denominator →
+    ∀ x ∈ polygonCorners k.sides, let v := vertexCounts d.pieces x
+      v.p+v.q+v.r ≤ 2 ∧ GaloisCorner k v
+
+/-- The geometric vertex equations at original corners, straight-through
+T-junctions, and ordinary interior vertices. Multiplicities are the actual
+counts in the given labelled dissection. -/
+theorem labelled_vertex_weights (k : Key) (d : LabelledDissection k) (hn : 3≤k.sides) :
+    (∀ x ∈ polygonCorners k.sides, 1 ≤ (vertexCounts d.pieces x).p+
+        (vertexCounts d.pieces x).q+(vertexCounts d.pieces x).r ∧
+        (vertexCounts d.pieces x).weight k=cornerAngle k.sides) ∧
+    ∀ x ∈ tilingVertices k.sides d.pieces, x ∉ polygonCorners k.sides →
+      (vertexCounts d.pieces x).weight k=1 ∨ (vertexCounts d.pieces x).weight k=2 := by
+
+  sorry
+
 /-- The sector cut out by the origin and the first two polygon vertices. -/
 def sectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)
@@ -282,6 +364,13 @@ theorem exceptional_impossible (k : Key) (hk : k ∈ exceptionalKeys) :
 /-- The classification assuming the global geometric angle reduction. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
+/-- Classification under the published regular/irregular reduction, large-order
+classification and polygon-corner conjugacy and multiplicity conditions. -/
+theorem classification_of_published_angle_laws (rational : IrregularRationalReduction)
+    (large : LargeOrderAngleLaw) (corners : CornerConjugacyLaw) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 
 end RegularPolygonTiling

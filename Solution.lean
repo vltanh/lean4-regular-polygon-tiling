@@ -117,4 +117,21 @@ theorem conditionalClassification (angleReduction : GeometricAngleReduction)
   obtain ⟨t,hti,hshape,hT⟩ := ht
   exact (exceptional_impossible decagonKey (by decide) ⟨t,hti,hshape.trans hp.symm,hT⟩).elim
 
+/-- Classification under the published regular/irregular reduction, large-order
+classification and polygon-corner conjugacy and multiplicity conditions. -/
+theorem classification_of_published_angle_laws (rational : IrregularRationalReduction)
+    (large : LargeOrderAngleLaw) (corners : CornerConjugacyLaw) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  apply conditionalClassification _ n s hn
+  apply geometricAngleReduction_of_local_laws rational large
+  intro k hk d ha hsum
+  have orders : finiteOrders.all (fun i => decide (3 ≤ i)) = true := by decide
+  have hk3 := of_decide_eq_true (List.all_eq_true.mp orders _ hk)
+  obtain ⟨hc,ho⟩ := labelled_vertex_weights k d hk3
+  refine ⟨?_,ho⟩
+  intro x hx
+  obtain ⟨pos,weight⟩ := hc x hx
+  obtain ⟨cap,galois⟩ := corners k hk d ha hsum x hx
+  exact ⟨pos,cap,weight,galois⟩
+
 end RegularPolygonTiling

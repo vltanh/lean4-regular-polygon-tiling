@@ -13,7 +13,9 @@
     "RegularPolygonTiling.exceptional_impossible_except_decagon",
     "RegularPolygonTiling.classification_up_to_decagon",
     "RegularPolygonTiling.exceptional_impossible",
-    "RegularPolygonTiling.conditionalClassification"
+    "RegularPolygonTiling.conditionalClassification",
+    "RegularPolygonTiling.labelled_vertex_weights",
+    "RegularPolygonTiling.classification_of_published_angle_laws"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -11,7 +11,7 @@ private theorem permPair {α : Type*} {x y a b : α} (h : [x,y].Perm [a,b]) :
     (x=a ∧ y=b) ∨ (x=b ∧ y=a) := by
   have hm := h.mem_iff.mp (show x ∈ [x,y] by simp)
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
-  rcases hm with rfl|rfl
+  rcases hm with hx|hx <;> subst x
   · left; exact ⟨rfl,by simpa using ((List.perm_cons _).mp h)⟩
   · right
     have eq := (List.perm_cons _).mp (h.trans (List.Perm.swap _ _ _))
@@ -23,7 +23,7 @@ private theorem perm3 {α : Type*} {x y z a b c : α} (h : [x,y,z].Perm [a,b,c])
     (x=c ∧ y=a ∧ z=b) ∨ (x=c ∧ y=b ∧ z=a) := by
   have hm := h.mem_iff.mp (show x ∈ [x,y,z] by simp)
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
-  rcases hm with rfl|rfl|rfl
+  rcases hm with hx|hx|hx <;> subst x
   · have := permPair ((List.perm_cons _).mp h); tauto
   · have h' : [_,_,_].Perm [b,a,c] := h.trans (List.Perm.swap _ _ _)
     have := permPair ((List.perm_cons _).mp h'); tauto
@@ -35,7 +35,7 @@ theorem edge_mem_vertices {t : Triangle} {x y z : Point} (e : IsTileEdge t x y z
     ∀ u ∈ ({x,y,z} : Set Point), u ∈ t.region := by
   intro u hu
   have h : u ∈ [x,y,z] := by simpa using hu
-  have h' := e.mem_iff.mp h
+  have h' := (List.Perm.mem_iff e).mp h
   apply subset_convexHull ℝ {t.p,t.q,t.r}
   simpa using h'
 
@@ -57,7 +57,7 @@ private theorem cosine_form (x y z : Point) : angleAt x y z =
       2*((y.1-x.1)*(z.1-x.1)+(y.2-x.2)*(z.2-x.2)) := by unfold squaredDistance; ring
   rw [e,mul_div_mul_left _ _ (by norm_num : (2:ℝ) ≠ 0)]
 
-private theorem angles_sss {s t : Triangle} (h : s.congruent t) : s.angles = t.angles := by
+theorem angles_sss {s t : Triangle} (h : s.congruent t) : s.angles = t.angles := by
   obtain ⟨e,f,g⟩ := h
   have e' : squaredDistance s.r s.q = squaredDistance t.r t.q := by simpa only [dist_reverse s.r s.q,dist_reverse t.r t.q] using e
   have f' : squaredDistance s.p s.r = squaredDistance t.p t.r := by simpa only [dist_reverse s.p s.r,dist_reverse t.p t.r] using f
@@ -213,7 +213,7 @@ theorem apex_direction (o x z : Point) (α l s : ℝ) (hl : 0 < l) (hs : s=1 ∨
       rw [Real.cos_add]
       simp only [Real.cos_neg,Real.sin_neg]
       dsimp [ray] at yc ⊢
-      first | linear_combination -Real.sin α * yc | linear_combination Real.sin α * yc 
+      first | linear_combination -Real.sin α * yc | linear_combination Real.sin α * yc
     · change W.2 = _
       rw [ry,xc]
       dsimp [ray]
@@ -345,7 +345,7 @@ theorem joint_angle_bound {m : ℕ} (p : Fin m → Triangle)
   have diff : i≠j := by
     rintro rfl
     have H : o+bb • ray h₁ ∈ [o,o+cc • ray l₂,o+dd • ray h₂] :=
-      rc.mem_iff.mpr (lc.mem_iff.mp (by simp [h₁]))
+      (List.Perm.mem_iff rc).mpr ((List.Perm.mem_iff lc).mp (by simp [h₁]))
     simp only [List.mem_cons,List.not_mem_nil,or_false] at H
     have strict : 0 < det (ray h₂) ((o+bb • ray h₁)-o) := by
       rw [det_add_scale,det_ray]; exact mul_pos pb hpos

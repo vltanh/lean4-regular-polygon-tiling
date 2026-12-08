@@ -11,7 +11,8 @@ project:
     with exactly n and 2n pieces and give both canonical angle triples. The
     polygon area is n sin(2π/n)/2. The tip family and all seventeen exceptional
     shapes are excluded from arbitrary Euclidean dissections. The unrestricted
-    classification assumes the global geometric angle reduction.
+    classification follows conditionally from regularity and rationality, the large-order theorem,
+    and the corner multiplicity and conjugacy laws.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -42,7 +43,9 @@ status:
     The finite classification, integer obstruction, polygon area, and constructive
     realization of both canonical shapes have uncompiled proof terms. The
     unrestricted uniqueness direction assumes the reduction of actual tilings to
-    the normalized rational angle cases and their local vertex conditions.
+    the normalized rational angle cases, the large-order classification and the
+    original-corner multiplicity and conjugacy laws. Local angle sums at all
+    actual dissection vertices have uncompiled proofs.
     The general boundary partition and area identities are proved from Tiles.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -62,7 +65,7 @@ automation:
   notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
 fidelity:
   divergences: >-
-    The unrestricted geometric classification depends on the global angle reduction.
+    The unrestricted geometric classification depends on three published angle laws.
     The constructions apply to every n at least three. The uniqueness statement
     excludes the triangle, square and regular hexagon.
 review:
@@ -72,6 +75,16 @@ review:
 alignment:
   namespace: "RegularPolygonTiling"
   statements:
+    - source: "Bounding the list of shapes, local angle counts"
+      lean: "RegularPolygonTiling.labelled_vertex_weights"
+      module: "Solution"
+      status: "uncompiled proof draft"
+      note: "Finite additivity of incident direction measures gives the vertex weights for arbitrary labelled Euclidean dissections, including T-junctions."
+    - source: "Claim and published reductions"
+      lean: "RegularPolygonTiling.classification_of_published_angle_laws"
+      module: "Solution"
+      status: "conditional uncompiled proof draft"
+      note: "The remaining explicit inputs are irregular rational reduction, the large-order angle law, and the corner conjugacy equations and two-angle bound."
     - source: "The boundary and area test and the exceptional decagon"
       lean: "RegularPolygonTiling.exceptional_impossible"
       module: "Solution"

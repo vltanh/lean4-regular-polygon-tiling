@@ -1,6 +1,6 @@
 module
 
-public import RegularPolygonTiling.PublishedReduction
+public import RegularPolygonTiling.LocalVertexWeights
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea
 public import RegularPolygonTiling.DecagonIncidence
@@ -8,6 +8,14 @@ public import RegularPolygonTiling.DecagonIncidence
 @[expose] public section
 
 namespace RegularPolygonTiling
+
+/-- The corner-count bound and fractional-part equations at the original
+vertices, in Laczkovich 2021, Theorem 1.2 and Lemma 1.10. -/
+def CornerConjugacyLaw : Prop :=
+  ∀ (k : Key), k.sides ∈ finiteOrders → (d : LabelledDissection k) →
+    0 < k.a → k.a+k.b+k.c = k.denominator →
+    ∀ x ∈ polygonCorners k.sides, let v := vertexCounts d.pieces x
+      v.p+v.q+v.r ≤ 2 ∧ GaloisCorner k v
 
 /-- Each entry gives a normalized extra angle triple and the coefficient rows
 of its boundary-area calculation. The six columns multiply
