@@ -102,7 +102,7 @@ theorem line_potential (o a b : Point) (ne : a≠b) :
       · refine ⟨-w,neg_ne_zero.mpr nz,fun u hu => ?_⟩
         have eq := same u hu
         dsimp [det] at *; nlinarith
-      · exact ⟨w,nz,fun u hu => (same u hu).symm ▸ gt⟩
+      · exact ⟨w,nz,fun u hu => by rw [same u hu]; exact gt⟩
     obtain ⟨θ,r,rp,eq⟩ := LocalAngles.polar z zn
     have sign (u : Point) (hu : det w (u-a)=0) : 0<det (ray θ) (u-o) := by
       have sg := good u hu
@@ -128,7 +128,7 @@ private theorem triangle_positive (o a b c : Point) (positive : 0<det (b-a) (c-a
     have C := (mul_pos_iff_of_pos_left rp).mp cc
     rw [halfplane_increment θ o a b A B,halfplane_increment θ o b c B C,halfplane_increment θ o c a C A]; ring
   by_cases one : det (a-o) (b-o)<0
-  · rw [outside a b c positive one]
+  · exact (outside a b c positive one).ge
   by_cases two : det (b-o) (c-o)<0
   · have eq := outside b c a (by dsimp [det] at *; nlinarith) two
     linarith
@@ -161,7 +161,10 @@ theorem current_at_first (t : Triangle) (nd : t.nondegenerate) :
   rw [current,vanishes _ _ _ zero1,vanishes _ _ _ zero2,zero_add,add_zero]
   change (if 0<t.cross then 1 else -1)*
       (if 0<t.cross then _ else if t.cross<0 then _ else _)=_
-  split_ifs <;> grind
+  by_cases pos : 0<t.cross
+  · simp [pos]
+  · have neg : t.cross<0 := lt_of_le_of_ne (le_of_not_gt pos) nz
+    simp [pos,neg]
 
 theorem current_at_second (t : Triangle) (nd : t.nondegenerate) :
     current (increment t.q) t=angleAt t.q t.r t.p := by

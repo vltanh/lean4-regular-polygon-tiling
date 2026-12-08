@@ -209,7 +209,7 @@ theorem normal_switch_shared {n : ℕ} (d : RealDissection n) (sw : Bool) (x : P
     have mul : det (ray base) ((-r) • (y-x))=(-r)*det (ray base) (y-x) := by dsimp [det]; ring
     rw [mul] at zd
     by_contra! ne
-    exact (not_lt_of_ge zd) (mul_neg_of_neg_of_pos (neg_neg_of_pos rp) (lt_of_le_of_ne yd ne.symm))
+    exact (not_lt_of_ge zd) (mul_neg_of_neg_of_pos (by linarith : -r<0) (lt_of_le_of_ne yd ne.symm))
   have yn : y-x≠0 := by
     intro non
     have h := RadialFans.edge_det sread.edge (EdgeIndex.nd d i)

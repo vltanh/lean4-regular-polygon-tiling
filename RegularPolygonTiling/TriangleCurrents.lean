@@ -49,7 +49,7 @@ private theorem pull_potential (φ : Point→Point) (inj : Function.Injective φ
       dsimp only [ψ]; rw [dif_pos h,F.inj_on_line h.choose_spec.1 fw h.choose_spec.2]
     refine ⟨ψ,fun a b ne fa fb => ?_⟩
     have eq := carrier_chart a b ne θ c fa fb
-    have ok' : usable φ (carrier a b) := eq ▸ (show usable φ L from ⟨x,y,xy,cl,line⟩)
+    have ok' : usable φ (carrier a b) := by rw [eq]; exact ⟨x,y,xy,cl,line⟩
     rw [pull,if_pos ok']
     change _=ψ (F.axis b)-ψ (F.axis a)
     rw [lift b fb,lift a fa]
@@ -110,7 +110,6 @@ theorem transformed_current_eq (k : Key) (d : LabelledDissection k) (hn : 3≤k.
       obtain ⟨hp,lt,_⟩ := step_bounds n hn
       exact Real.sin_pos_of_pos_of_lt_pi (by linarith) lt
     simp only [orientation,if_pos pos,one_mul]
-    rfl
   calc
     _ = ∑ i,current (pull φ o) (D.pieces i) := Finset.sum_congr rfl (fun i _ => original i)
     _ = ∑ i,current (pull φ o) (S.pieces i) := dissection_current_eq D S _ (pull_potential φ spec.injective o)

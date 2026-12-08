@@ -31,9 +31,9 @@ private theorem incident_lower (k : Key) (d : LabelledDissection k) (j : ℕ) (�
     have pq : u.p≠u.q := fun eq => un (by unfold Triangle.cross; rw [eq]; ring)
     have qr : u.q≠u.r := fun eq => un (by unfold Triangle.cross; rw [eq]; ring)
     have pr : u.p≠u.r := fun eq => un (by unfold Triangle.cross; rw [eq]; ring)
-    have angles := h.tileAngles i
-    change t.angles=_ at angles
-    simp only [Triangle.angles,List.cons.injEq,and_true] at angles
+    have angles : angleAt t.p t.q t.r=residueAngle k j k.a ∧
+        angleAt t.q t.r t.p=residueAngle k j k.b ∧ angleAt t.r t.p t.q=residueAngle k j k.c := by
+      simpa [Triangle.angles] using h.tileAngles i
     change (if u.p=x then _ else 0)+(if u.q=x then _ else 0)+(if u.r=x then _ else 0) ≤ current (increment (φ x)) t
     by_cases p : u.p=x
     · rw [← p]

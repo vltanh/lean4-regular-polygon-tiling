@@ -185,7 +185,7 @@ theorem dissection_current_eq {n : ℕ} (d e : RealDissection n) (E : Point→Po
     unfold charge; rw [Finset.sum_comm]
     have mem (s : Fin d.count×Label) : sideCarrier (d.pieces s.1) s.2∈Λ :=
       sub (Finset.mem_image_of_mem _ (Finset.mem_univ s))
-    simp only [Finset.sum_ite_eq,mem,if_true,Fintype.sum_prod_type,sum_edges]
+    simp only [Finset.sum_ite_eq,Finset.sum_ite_eq',mem,if_true,Fintype.sum_prod_type,sum_edges]
   rw [← collect d Finset.subset_union_left,← collect e Finset.subset_union_right]
   apply Finset.sum_congr rfl
   intro L hl

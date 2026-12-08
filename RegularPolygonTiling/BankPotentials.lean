@@ -129,7 +129,7 @@ def bankPotential {n : ℕ} (d : RealDissection n) {f : Point →ₗ[ℝ] ℝ} {
     (nf : f≠0) (F : CutChart f c) (φ : ℝ→ℝ) : ℝ := by
   classical
   letI : Fintype (EdgeIndex d f c) := Fintype.ofFinite _
-  exact ∑ e : EdgeIndex d f c, φ (e.hi F)-φ (e.lo F)
+  exact ∑ e : EdgeIndex d f c, φ (EdgeIndex.hi F e)-φ (EdgeIndex.lo F e)
 
 private theorem potentials_same {n : ℕ} (d e : RealDissection n)
     {f g : Point →ₗ[ℝ] ℝ} {c b : ℝ} (nf : f≠0) (ng : g≠0)

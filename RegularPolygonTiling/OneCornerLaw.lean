@@ -70,7 +70,7 @@ theorem large_canonical_of_one_corner (k : Key) (d : LabelledDissection k) (hn :
     have a : k.qa=1/(n:ℚ) := by rw [← eq',e,cornerAngle] at sum; linarith
     have tip : k.rationals.Perm [1/(n:ℚ),1/(n:ℚ),1-2/(n:ℚ)] := by
       change [k.qa,k.qb,k.qc].Perm _
-      rw [← eq',a,e,cornerAngle]
+      rw [← eq',a,e,cornerAngle] <;> exact List.Perm.refl _
     have pt : k.angles.Perm (tipAngles n) := by
       simpa [Key.angles,tipAngles] using tip.map (fun z : ℚ => (z:ℝ))
     exact tipShapeImpossible n allowed ⟨d.prototype,d.nd,by simpa only [d.angles] using pt,
