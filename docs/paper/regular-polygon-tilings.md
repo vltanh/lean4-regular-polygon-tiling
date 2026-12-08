@@ -2,7 +2,7 @@
 
 **Claim.** For every integer \(N\ge 3\) other than \(3,4,6\), exactly two similarity classes of triangles can tile the regular \(N\)-gon by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each resulting isosceles triangle from the center gives the second. Arbitrary numbers of tiles and vertices on the sides of adjoining tiles are allowed.
 
-Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof below combines published reductions with an exact finite computation. The companion checker uses Python and SymPy. This is a computer-assisted proof candidate awaiting independent mathematical review.
+Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof below combines published reductions with an exact finite computation. The companion checker uses Python and SymPy. The corresponding Lean theorem takes the geometric reductions and the sector constructions as hypotheses.
 
 ## Published reductions
 
@@ -10,7 +10,7 @@ Write all angles in units of \(\pi\), and put \(\delta=1-2/N\). The two construc
 
 A triangular tiling is called regular if some pair of angle labels has equal multiplicities at every vertex. Laczkovich proved that the only possible shape for a regular congruent tiling at these polygon orders is the first of the two shapes. His Lemma 3.2 gives rational angles for any irregular congruent tiling of a regular polygon. His Lemma 3.5 excludes the shape \((\delta,1/N,1/N)\) for all the orders under consideration. The conjecture appears immediately after the proof of Theorem 3.4. [Laczkovich, 2012, §3](https://doi.org/10.1007/s00454-012-9404-x)
 
-For \(N\ge25\), apart from 30 and 42, Laczkovich's later Theorem 1.1 restricts the possible rational triangle shapes even in a similar-triangle tiling to these three listed shapes. Thus the finite verification needs the 21 orders \(5,7,8,\ldots,24,30,42\). The same paper proves that at most two tile angles meet at each original polygon corner and supplies the Galois condition used below. [Laczkovich, 2021, Theorems 1.1–1.2 and Lemma 1.10](https://doi.org/10.1007/s00454-021-00297-1)
+For \(N\ge25\), apart from 30 and 42, Laczkovich's later Theorem 1.1 restricts the possible rational triangle shapes even in a similar-triangle tiling to these three listed shapes. The finite verification concerns the orders \(5,7,8,\ldots,24,30,42\). The same paper proves that at most two tile angles meet at each original polygon corner and supplies the Galois condition used below. [Laczkovich, 2021, Theorems 1.1–1.2 and Lemma 1.10](https://doi.org/10.1007/s00454-021-00297-1)
 
 ## Bounding the list of shapes
 
@@ -26,15 +26,12 @@ B=\frac{pA+r(1-A)-\sigma}{r-q}.
 
 The checker enumerates these triples, keeping \(0<B\le C=1-A-B\). It removes the three shapes already accounted for in the published reductions.
 
-For each shape let \(d\) be a common denominator of \(A,B,C,1/N\). For every \(k\) coprime to \(d\) with \(\{k/N\}<1/2\), the sum \(\{kA\}+\{kB\}+\{kC\}\) must be 1. For any possible corner counts the weighted sum of the three fractional parts must be \(1-2\{k/N\}\). These are precisely the necessary conditions in Lemma 1.10. For angle-count balance, take the sums of the vectors \((r-p,r-q)\) over every possible assignment to the \(N\) corners. At least one such sum must lie in the nonnegative real cone of vectors \((p-r,q-r)\) from vertices of angle sum 1 or 2. Membership in this planar cone is tested by considering at most two generators. This retains a superset of the realizable shapes.
+For each shape let \(d\) be the least common denominator of \(A,B,C,1/N\). For every \(k\) coprime to \(d\) with \(\{k/N\}<1/2\), the sum \(\{kA\}+\{kB\}+\{kC\}\) must be 1. For any possible corner counts the weighted sum of the three fractional parts must be \(1-2\{k/N\}\). These are the necessary conditions in Lemma 1.10. For angle-count balance, take the sums of the vectors \((r-p,r-q)\) over every possible assignment to the \(N\) corners. At least one such sum must lie in the nonnegative real cone of vectors \((p-r,q-r)\) from vertices of angle sum 1 or 2. Membership in this planar cone is tested by considering at most two generators. This retains a superset of the realizable shapes.
 
-The Lean draft uses an alternative finite test for the same angle-count constraint. For an integer direction \((x,y)\), assign each vertex the score \(x(p-r)+y(q-r)\). The total score must be zero. A direction giving every possible original corner a positive score and every possible other vertex a nonnegative score excludes the shape. After the corner and conjugacy tests there are 24 extra shapes across the 21 orders. The six directions \((1,2),(1,0),(3,1),(-4,3),(-1,0),(1,-3)\) exclude seven and leave the same 17 as the cone test. The finite search verifies their sufficiency for this list. Its soundness for every input follows from the score sum.
+The Lean proof tests the angle-count constraint using integer separation directions. For an integer direction \((x,y)\), assign each vertex the score \(x(p-r)+y(q-r)\). The total score must be zero. A direction giving every possible original corner a positive score and every possible other vertex a nonnegative score excludes the shape. After the corner and conjugacy tests, the directions \((1,2),(1,0),(3,1),(-4,3),(-1,0),(1,-3)\) exclude precisely the candidates excluded by the cone test. Its soundness for every input follows from the score sum.
 
-The 17 extra shapes surviving these tests occur at the following orders.
-
-| \(N\) | 5 | 9 | 10 | 12 | 14 | 18 | 20 | 24 | 30 | 42 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Shapes | 3 | 1 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+The [catalogue](../../RegularPolygonTiling/Defs.lean) lists the surviving triples for the
+pentagon and for orders 9, 10, 12, 14, 18, 20, 24, 30 and 42.
 
 ## The boundary and area test
 
@@ -54,9 +51,17 @@ All factors in this expression belong to \(\mathbb Q(x)\). Compute the six eleme
 M (u^2,\,2uv,\,2uw,\,v^2,\,2vw,\,w^2)^{\mathsf T}=0.
 \]
 
-For 13 of the shapes there is no nonzero nonnegative vector in the kernel at all. The checker appends the normalization that the coordinates sum to 1 and performs rational Gaussian elimination for each of the 63 nonempty possible supports. This suffices because a feasible vector of minimum support has linearly independent augmented columns. Dependence would permit moving along the kernel until a positive coordinate vanished.
+For the shapes outside the pentagon and decagon cases below, the kernel contains no nonzero nonnegative vector. The checker appends the normalization that the coordinates sum to 1 and performs rational Gaussian elimination for each of the 63 nonempty possible supports. This suffices because a feasible vector of minimum support has linearly independent augmented columns. Dependence would permit moving along the kernel until a positive coordinate vanished.
 
-## Four remaining configurations
+The Lean proof certifies the rows by evaluating an integer polynomial at the powers of a
+primitive (D)-th root (z). The area identity makes the polynomial vanish at (z), hence at
+every primitive (D)-th root. A mask polynomial vanishes at the other roots. Multiplication by
+the mask and a row-specific integer polynomial, followed by summation over all powers of (z),
+selects the coefficients with exponents divisible by (D). The resulting equation is the
+corresponding row of (M) multiplied by a nonzero integer.
+[Cyclotomic coefficients](../../RegularPolygonTiling/CyclotomicArea.lean)
+
+## The pentagon and decagon configurations
 
 For each case, the checker verifies exact row-span identities for \(M\). The table records their consequences for nonnegative \(u,v,w\).
 
@@ -71,4 +76,4 @@ The first two rows contradict \(L>0\). In the third, \(w>0\) would force \(u=v=0
 
 For the decagon, the relation holds for each polygon side. Thus every boundary tile edge has the shortest length, opposite the \(18^\circ\) angle. Each \(144^\circ\) polygon corner contains at most two tile angles, and the only possible sum is \(18^\circ+126^\circ\). Both tiles at this corner contribute a boundary edge. The tile meeting it at \(18^\circ\) has only the two longer sides incident to that vertex, giving a contradiction.
 
-This exhausts the finite orders and establishes the claimed classification subject to the cited theorems and the checker. Running `python regular_polygon_checker.py` reproduces the counts and checks the four final systems of equations.
+The finite obstruction combines with the geometric reductions to give the classification. The exact arithmetic can be replayed with `python3 scripts/regular_polygon_checker.py` from the repository root.

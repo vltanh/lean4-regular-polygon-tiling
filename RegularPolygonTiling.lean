@@ -1,3 +1,5 @@
 module
 
-public import RegularPolygonTiling.Interface
+public import RegularPolygonTiling.Catalogue
+public import RegularPolygonTiling.Classification
+public import RegularPolygonTiling.TrigonometricArea

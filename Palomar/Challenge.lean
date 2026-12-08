@@ -7,14 +7,14 @@ public import Mathlib
 /-!
 # Rational angle candidates for triangular tilings of regular polygons
 
-The main statements give a finite upper bound for normalized triples under
-explicit angle-count hypotheses and exclude the real sine-area identity for
-every one of the seventeen exceptional triples.
-The final geometric theorem names the three additional geometric obligations.
-All angles are measured in units of π. No project code enters this statement.
+At the orders in `finiteOrders`, the angle and vertex-count conditions restrict
+normalized triples to the standard shapes, the isosceles tip and the explicit
+catalogue. The real sine and area identity excludes every catalogue entry.
+The Euclidean classification assumes the reduction to angle counts, the
+boundary and area formulas, and the sector constructions. Angles are in units of π.
 -/
 
-noncomputable section
+-- BEGIN SHARED DEFINITIONS
 namespace RegularPolygonTiling
 
 /-- Angles are sorted, given in units of π. -/
@@ -118,7 +118,7 @@ def CanonicalQ (k : Key) : Prop :=
 abbrev Point := ℝ × ℝ
 
 /-- Squared Euclidean distance in Cartesian coordinates. -/
-def squaredDistance (p q : Point) : ℝ := (p.1-q.1)^2 + (p.2-q.2)^2
+noncomputable def squaredDistance (p q : Point) : ℝ := (p.1-q.1)^2 + (p.2-q.2)^2
 
 /-- Three labelled vertices in the plane. -/
 structure Triangle where
@@ -141,13 +141,13 @@ def Triangle.congruent (s t : Triangle) : Prop :=
   squaredDistance s.p s.q = squaredDistance t.p t.q
 
 /-- The interior angle divided by π, via the Euclidean cosine formula. -/
-def angleAt (origin a b : Point) : ℝ :=
+noncomputable def angleAt (origin a b : Point) : ℝ :=
   Real.arccos (((a.1-origin.1)*(b.1-origin.1) + (a.2-origin.2)*(b.2-origin.2)) /
     (Real.sqrt (squaredDistance origin a) * Real.sqrt (squaredDistance origin b))) /
     Real.pi
 
 /-- Angles at the three labelled vertices, as fractions of π. -/
-def Triangle.angles (t : Triangle) : List ℝ :=
+noncomputable def Triangle.angles (t : Triangle) : List ℝ :=
   [angleAt t.p t.q t.r, angleAt t.q t.r t.p, angleAt t.r t.p t.q]
 
 /-- The convex hull of the n equally spaced points on the unit circle. -/
@@ -170,19 +170,19 @@ def Realizes (n : ℕ) (angles : List ℝ) : Prop :=
 def AllowedOrder (n : ℕ) : Prop := 3 ≤ n ∧ n ≠ 3 ∧ n ≠ 4 ∧ n ≠ 6
 
 /-- Angles of a sector cut out by the center and the endpoints of a side. -/
-def central (n : ℕ) : List ℝ :=
+noncomputable def central (n : ℕ) : List ℝ :=
   let h := 1/2 - 1/(n : ℝ)
   [h, h, 2/(n : ℝ)]
 
 /-- Angles of one half of the central sector. -/
-def halfCentral (n : ℕ) : List ℝ :=
+noncomputable def halfCentral (n : ℕ) : List ℝ :=
   [1/2 - 1/(n : ℝ), 1/(n : ℝ), 1/2]
 
 /-- An unordered angle triple from one of the two sector constructions. -/
 def Canonical (n : ℕ) (s : List ℝ) : Prop := s.Perm (central n) ∨ s.Perm (halfCentral n)
 
 /-- The rational angle triple regarded as real angles in units of π. -/
-def Key.angles (k : Key) : List ℝ := k.rationals.map (fun q : ℚ => (q : ℝ))
+noncomputable def Key.angles (k : Key) : List ℝ := k.rationals.map (fun q : ℚ => (q : ℝ))
 
 /-- Published regular/irregular and large-order reductions, corner theorem,
     conjugacy condition and elementary angle counting. -/
@@ -192,12 +192,12 @@ def GeometricAngleReduction : Prop :=
       AngleConditions k ∧ ¬ TipShape k
 
 /-- The sector cut out by the origin and the first two polygon vertices. -/
-def sectorPrototype (n : ℕ) : Triangle :=
+noncomputable def sectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)
   ⟨(0, 0), (1, 0), (Real.cos θ, Real.sin θ)⟩
 
 /-- One half of the first sector, with its third vertex at the side midpoint. -/
-def halfSectorPrototype (n : ℕ) : Triangle :=
+noncomputable def halfSectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)
   ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
 
@@ -252,7 +252,7 @@ def boundarySystems : List (Key × List Row) := [
    [⟨10, -14, -11, -14, 21, -4⟩, ⟨-13, 7, -6, 7, -21, -6⟩, ⟨-8, 7, -1, 7, -28, -1⟩, ⟨4, 0, 4, 0, 7, 4⟩])
 ]
 
-/-- The seventeen exceptional angle keys, in the order of the boundary systems. -/
+/-- The exceptional angle keys in the order of the boundary systems. -/
 def exceptionalKeys : List Key := boundarySystems.map Prod.fst
 
 namespace Area
@@ -286,18 +286,22 @@ def GeometricBoundaryData : Prop :=
   ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
     ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
       (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
+end RegularPolygonTiling
+-- END SHARED DEFINITIONS
 
-/-- Over all 21 exceptional polygon orders, the angle and vertex-count
-conditions force a standard shape, the isosceles tip, or a listed triple. -/
+namespace RegularPolygonTiling
+
+/-- At the orders in `finiteOrders`, the angle and vertex-count conditions
+force a standard shape, the isosceles tip, or a catalogue entry. -/
 theorem angleAlternatives (k : Key) (hn : k.sides ∈ finiteOrders) (h : AngleConditions k) :
     CanonicalQ k ∨ TipShape k ∨ k ∈ exceptionalKeys := by
   sorry
 
-/-- The displayed catalogue has seventeen distinct normalized keys. -/
+/-- The cardinality and distinctness of the normalized catalogue keys. -/
 theorem catalogueSize : exceptionalKeys.Nodup ∧ exceptionalKeys.length = 17 := by
   sorry
 
-/-- All seventeen displayed quadratic systems exclude a positive-length
+/-- The listed quadratic systems exclude a positive-length
 boundary with nonnegative integer counts, including the decagon side condition. -/
 theorem noBoundaryCounts (k : Key) (rows : List Row) (hk : (k, rows) ∈ boundarySystems)
     (u v w : ℤ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hnz : 0 < u+v+w)
@@ -305,9 +309,8 @@ theorem noBoundaryCounts (k : Key) (rows : List Row) (hk : (k, rows) ∈ boundar
     ¬ (∀ r ∈ rows, r.eval u v w = 0) := by
   sorry
 
-/-- None of the seventeen exceptional angle triples can satisfy the real
-boundary-length and tile-area equation with nonnegative integer counts of
-positive total, subject to the stated longer-side condition at the decagon. -/
+/-- The real boundary-length and area equation excludes nonnegative integer counts
+of positive total for every catalogue entry, subject to the decagon condition. -/
 theorem noTrigonometricCounts (k : Key) (hk : k ∈ exceptionalKeys)
     (u v w : ℤ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hnz : 0 < u+v+w)
     (hdec : k = decagonKey → 0 < v+w) : ¬ Area.TrigonometricIdentity k u v w := by

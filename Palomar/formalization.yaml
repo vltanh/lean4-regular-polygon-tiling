@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Congruent triangular tilings of regular polygons"
+  description: >-
+    A finite classification of rational angle candidates for congruent triangular
+    tilings of regular polygons, with an algebraic obstruction for every
+    exceptional candidate. The search uses vertex counts, a conjugacy condition
+    and integer separation inequalities. Weighted sums at roots of unity
+    turn the real sine and area identity into integer quadratic equations
+    that exclude the boundary counts.
+
+    The Euclidean classification into sectors and half sectors is conditional
+    on the reduction from tilings to rational angle data, the boundary and
+    area formulas for actual tilings, and the angle and tiling properties of
+    the sector constructions.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.MG", "math.CO"]
+  msc2020: ["52C20"]
+
+sources:
+  - title: "Congruent triangular tilings of regular polygons"
+    type: original-proof
+    relationship: other
+    note: "The manuscript in docs/paper/regular-polygon-tilings.md gives the finite angle search, algebraic obstruction and geometric argument."
+  - title: "Tilings of Convex Polygons with Congruent Triangles"
+    authors: ["Miklós Laczkovich"]
+    id: "doi:10.1007/s00454-012-9404-x"
+    type: paper
+    relationship: background
+    note: "Theorem 3.4 and the conjecture that follows it, rationality in irregular congruent tilings, and the tip exclusion."
+  - title: "Irregular Tilings of Regular Polygons with Similar Triangles"
+    authors: ["Miklós Laczkovich"]
+    id: "doi:10.1007/s00454-021-00297-1"
+    type: paper
+    relationship: background
+    note: "Theorems 1.1 and 1.2 and Lemma 1.10 supply the large-order reduction, corner bound and conjugacy conditions for the geometric argument."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The finite angle search, integer obstructions, derivation of the
+    obstructions from the real sine and area equation, and distinctness of the
+    sector shapes are formalized. The Euclidean classification assumes
+    GeometricAngleReduction, GeometricBoundaryData and SectorConstructions.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "ChatGPT"
+      tool_setup: "Lean proof drafting and exact arithmetic replays in Python and SymPy."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "hosted compute"
+      prompting_notes: "Develop a Lean proof of the finite reductions and state the geometric hypotheses explicitly."
+    - method: agent
+      models: ["GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean and Mathlib, arithmetic replay scripts, Comparator, and the formalize-math-paper workflow."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Compile and verify the formal development and prepare the Palomar package."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md for the proof development and verification workflow."
+
+fidelity:
+  divergences: >-
+    The manuscript states the unrestricted geometric classification. The Lean
+    statement assumes the reduction of a nonstandard tiling to rational angle
+    and vertex-count data, whole-side counts with the chord and total-area formulas, and the angles
+    and tiling properties of the two sector prototypes. The finite search uses
+    integer separating directions for the balance condition that the Python
+    checker tests by planar cone membership. The manuscript derives the
+    quadratic equations in a real cyclotomic power basis, and Lean certifies those
+    rows by weighted sums at complex roots of unity.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "Statement comparison with the manuscript and exact arithmetic replays of the finite data."
+
+alignment:
+  namespace: "RegularPolygonTiling"
+  statements:
+    - source: "Bounding the list of shapes"
+      lean: "RegularPolygonTiling.angleAlternatives"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "The stated angle and vertex-count conditions restrict the triples to the standard shapes, the tip, and the explicit catalogue."
+    - source: "Bounding the list of shapes"
+      lean: "RegularPolygonTiling.catalogueSize"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "The finite catalogue has the specified cardinality and distinct keys."
+    - source: "The boundary and area test"
+      lean: "RegularPolygonTiling.noBoundaryCounts"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "The listed systems exclude the boundary counts with the stated decagon condition."
+    - source: "The boundary and area test"
+      lean: "RegularPolygonTiling.noTrigonometricCounts"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "Weighted sums of primitive-root evaluations yield the integral obstructions from the real sine and area equation."
+    - source: "Published reductions"
+      lean: "RegularPolygonTiling.sectorShapesDistinct"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "The full sector is acute and the half sector has a right angle."
+    - source: "Claim"
+      lean: "RegularPolygonTiling.conditionalClassification"
+      module: "Palomar.Solution"
+      status: "conditional"
+      note: "The classification takes the angle reduction, boundary data and sector constructions as explicit hypotheses."
+
+acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

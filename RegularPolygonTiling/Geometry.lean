@@ -1,67 +1,11 @@
 module
 
-public import Mathlib
-public import RegularPolygonTiling.Certificate
+public import RegularPolygonTiling.Defs
 
 @[expose] public section
 
 noncomputable section
 namespace RegularPolygonTiling
-
-abbrev Point := ℝ × ℝ
-
-def squaredDistance (p q : Point) : ℝ := (p.1-q.1)^2 + (p.2-q.2)^2
-
-structure Triangle where
-  p : Point
-  q : Point
-  r : Point
-
-def Triangle.nondegenerate (t : Triangle) : Prop :=
-  (t.q.1-t.p.1)*(t.r.2-t.p.2) ≠ (t.q.2-t.p.2)*(t.r.1-t.p.1)
-
-def Triangle.region (t : Triangle) : Set Point := convexHull ℝ {t.p, t.q, t.r}
-
-/-- Labelled SSS congruence allows both orientations. Vertices may be
-    relabelled when choosing each triangle in a tiling. -/
-def Triangle.congruent (s t : Triangle) : Prop :=
-  squaredDistance s.q s.r = squaredDistance t.q t.r ∧
-  squaredDistance s.r s.p = squaredDistance t.r t.p ∧
-  squaredDistance s.p s.q = squaredDistance t.p t.q
-
-def angleAt (origin a b : Point) : ℝ :=
-  Real.arccos (((a.1-origin.1)*(b.1-origin.1) + (a.2-origin.2)*(b.2-origin.2)) /
-    (Real.sqrt (squaredDistance origin a) * Real.sqrt (squaredDistance origin b))) /
-    Real.pi
-
-def Triangle.angles (t : Triangle) : List ℝ :=
-  [angleAt t.p t.q t.r, angleAt t.q t.r t.p, angleAt t.r t.p t.q]
-
-def polygon (n : ℕ) : Set Point := convexHull ℝ (Set.range (fun i : Fin n =>
-  let arg := 2 * Real.pi * (i.val : ℝ) / (n : ℝ)
-  (Real.cos arg, Real.sin arg)))
-
-def Tiles (n : ℕ) (prototype : Triangle) : Prop :=
-  ∃ (m : ℕ) (_ : 0 < m) (pieces : Fin m → Triangle),
-    (∀ i, (pieces i).congruent prototype) ∧
-    (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) ∧
-    (⋃ i, (pieces i).region) = polygon n
-
-def Realizes (n : ℕ) (angles : List ℝ) : Prop :=
-  ∃ t : Triangle, t.nondegenerate ∧ t.angles.Perm angles ∧ Tiles n t
-
-def AllowedOrder (n : ℕ) : Prop := 3 ≤ n ∧ n ≠ 3 ∧ n ≠ 4 ∧ n ≠ 6
-
-def central (n : ℕ) : List ℝ :=
-  let h := 1/2 - 1/(n : ℝ)
-  [h, h, 2/(n : ℝ)]
-
-def halfCentral (n : ℕ) : List ℝ :=
-  [1/2 - 1/(n : ℝ), 1/(n : ℝ), 1/2]
-
-def Canonical (n : ℕ) (s : List ℝ) : Prop := s.Perm (central n) ∨ s.Perm (halfCentral n)
-
-def Key.angles (k : Key) : List ℝ := k.rationals.map (fun q : ℚ => (q : ℝ))
 
 /-- The two shapes in the classification are distinct. The half-sector
     has a right angle, whereas every central angle is strictly smaller. -/

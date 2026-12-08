@@ -1,13 +1,13 @@
 module
 
-public import RegularPolygonTiling.Interface
+public import RegularPolygonTiling
 
 @[expose] public section
 
 namespace RegularPolygonTiling
 
-/-- Over all 21 exceptional polygon orders, the angle and vertex-count
-conditions force a standard shape, the isosceles tip, or a listed triple. -/
+/-- At the orders in `finiteOrders`, the angle and vertex-count conditions
+force a standard shape, the isosceles tip, or a catalogue entry. -/
 theorem angleAlternatives (k : Key) (hn : k.sides ∈ finiteOrders) (h : AngleConditions k) :
     CanonicalQ k ∨ TipShape k ∨ k ∈ exceptionalKeys := by
   classical
@@ -22,11 +22,11 @@ theorem angleAlternatives (k : Key) (hn : k.sides ∈ finiteOrders) (h : AngleCo
   rw [keys_from_records]
   exact List.mem_map.mpr ⟨r, hr, hkey⟩
 
-/-- The displayed catalogue has seventeen distinct normalized keys. -/
+/-- The cardinality and distinctness of the normalized catalogue keys. -/
 theorem catalogueSize : exceptionalKeys.Nodup ∧ exceptionalKeys.length = 17 := by
   decide
 
-/-- All seventeen displayed quadratic systems exclude a positive-length
+/-- The listed quadratic systems exclude a positive-length
 boundary with nonnegative integer counts, including the decagon side condition. -/
 theorem noBoundaryCounts (k : Key) (rows : List Row) (hk : (k, rows) ∈ boundarySystems)
     (u v w : ℤ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hnz : 0 < u+v+w)
@@ -40,9 +40,8 @@ theorem noBoundaryCounts (k : Key) (rows : List Row) (hk : (k, rows) ∈ boundar
   subst rows
   exact all_obstructed r hr u v w hu hv hw hnz hdec
 
-/-- None of the seventeen exceptional angle triples can satisfy the real
-boundary-length and tile-area equation with nonnegative integer counts of
-positive total, subject to the stated longer-side condition at the decagon. -/
+/-- The real boundary-length and area equation excludes nonnegative integer counts
+of positive total for every catalogue entry, subject to the decagon condition. -/
 theorem noTrigonometricCounts (k : Key) (hk : k ∈ exceptionalKeys)
     (u v w : ℤ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hnz : 0 < u+v+w)
     (hdec : k = decagonKey → 0 < v+w) : ¬ Area.TrigonometricIdentity k u v w := by

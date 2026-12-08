@@ -1,0 +1,25 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+      - name: Check audit coverage
+        run: |
+          diff <(git ls-files 'RegularPolygonTiling.lean' 'RegularPolygonTiling/*.lean' 'Palomar/Solution.lean' |
+            sed 's/\.lean$//; s#/#.#g; s/^/import all /' | sort) \
+            <(sed -n '/^import all /p' scripts/Audit.lean | sort)
+      - name: Audit axioms
+        run: lake env lean scripts/Audit.lean
+      - name: Check shared definitions
+        run: python3 scripts/sync_challenge_defs.py --check

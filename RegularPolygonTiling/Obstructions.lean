@@ -100,7 +100,7 @@ private theorem caseDecagon : Blocks (records[4]!) := by
     simpa using this
   omega
 
-private macro "positive_case" i:num : tactic =>
+local macro "positive_case" i:num : tactic =>
   `(tactic| exact blockPositive (records[$i]!) ((records[$i]!).relations[0]!)
     (by decide) (by decide) (by
       unfold positive

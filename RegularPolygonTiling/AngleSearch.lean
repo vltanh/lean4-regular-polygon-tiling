@@ -6,18 +6,6 @@ public import RegularPolygonTiling.Data
 
 namespace RegularPolygonTiling
 
-def pack (n : ℕ) (a b c : ℚ) : Key :=
-  let lo := min a (min b c)
-  let hi := max a (max b c)
-  let mid := a+b+c-lo-hi
-  let d := Nat.lcm lo.den (Nat.lcm mid.den hi.den)
-  let num := fun (z : ℚ) => z.num.natAbs * (d / z.den)
-  ⟨n, num lo, num mid, num hi, d⟩
-
-def Key.qa (k : Key) : ℚ := (k.a : ℚ)/k.denominator
-def Key.qb (k : Key) : ℚ := (k.b : ℚ)/k.denominator
-def Key.qc (k : Key) : ℚ := (k.c : ℚ)/k.denominator
-
 theorem pack_swap (n : ℕ) (a b c : ℚ) : pack n b a c = pack n a b c := by
   simp only [pack, min_left_comm b a c, max_left_comm b a c, add_comm b a]
 
@@ -27,51 +15,8 @@ theorem pack_cycle (n : ℕ) (a b c : ℚ) : pack n c a b = pack n a b c := by
   have hs : c+a+b = a+b+c := by ring
   simp only [pack, hl, hh, hs]
 
-def finiteOrders : List ℕ := [5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,30,42]
-
-structure Counts where
-  p : ℕ
-  q : ℕ
-  r : ℕ
-
-def Counts.weight (v : Counts) (k : Key) : ℚ :=
-  ((v.p*k.a + v.q*k.b + v.r*k.c : ℕ) : ℚ) / k.denominator
-
 def Counts.differences (v : Counts) : ℤ × ℤ :=
   ((v.p : ℤ)-v.r, (v.q : ℤ)-v.r)
-
-def cornerAngle (n : ℕ) : ℚ := 1 - 2/(n : ℚ)
-
-/-- The integer form of the fractional-part conditions (K). The modulus
-    d is a common multiple of the angular denominator and the polygon order. -/
-def GaloisCorner (k : Key) (v : Counts) : Prop :=
-  let n := k.sides
-  let d := Nat.lcm n k.denominator
-  ∀ j : Fin d, Nat.Coprime j.val d → 2*(j.val % n) < n →
-    let a := (j.val*k.a*(d/k.denominator)) % d
-    let b := (j.val*k.b*(d/k.denominator)) % d
-    let c := (j.val*k.c*(d/k.denominator)) % d
-    a+b+c = d ∧ n*(v.p*a + v.q*b + v.r*c) = d*(n-2*(j.val % n))
-
-/-- Necessary conditions represented using actual counts. The Python
-    checker relaxes the noncorner integer sums to a nonnegative real cone. -/
-def AngleConditions (k : Key) : Prop :=
-  0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧
-  k.a+k.b+k.c = k.denominator ∧
-  pack k.sides k.qa k.qb k.qc = k ∧
-  ∃ (corners others : List Counts),
-    corners.length = k.sides ∧
-    (∀ v ∈ corners, 1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧
-      v.weight k = cornerAngle k.sides ∧ GaloisCorner k v) ∧
-    (∀ v ∈ others, v.weight k = 1 ∨ v.weight k = 2) ∧
-    let all := corners ++ others
-    ((all.map Counts.p).sum = (all.map Counts.q).sum ∧
-     (all.map Counts.q).sum = (all.map Counts.r).sum) ∧
-    (∃ v ∈ all, v.p ≠ v.q) ∧ (∃ v ∈ all, v.q ≠ v.r) ∧ (∃ v ∈ all, v.r ≠ v.p)
-
-def TipShape (k : Key) : Prop :=
-  let n : ℚ := k.sides
-  k.rationals.Perm [1/n, 1/n, 1-2/n]
 
 /-- One or two tile angles occupy a polygon corner. Whichever labels occur,
     at least one of the tile angles belongs to the three-element seed set. -/
@@ -83,7 +28,7 @@ theorem corner_seed (A B C δ : ℚ) (p q r : ℕ) (hlo : 1 ≤ p+q+r) (hhi : p+
   have hq : q ≤ 2 := by omega
   have hr : r ≤ 2 := by omega
   interval_cases p <;> interval_cases q <;> interval_cases r <;>
-    norm_num at hlo hhi hc <;>
+    norm_num at hlo <;> norm_num at hhi <;> norm_num at hc <;>
     first
     | left; left; linarith
     | left; right; left; linarith
@@ -134,24 +79,24 @@ private def atWitness (n : ℕ) (A : ℚ) (p q r : ℕ) (t : ℚ) : List Key :=
   let B := ((p : ℚ)*A+(r : ℚ)*(1-A)-t)/((r : ℚ)-q)
   if 0 < B ∧ 2*B ≤ 1-A then [pack n A B (1-A-B)] else []
 
-def rawKeys (n : ℕ) : List Key :=
-  ((seeds n).flatMap fun A =>
+private def rawKeys (n : ℕ) (batch : Fin 8) : List Key :=
+  (seeds n).flatMap fun A =>
     (List.range (⌊2/A⌋₊ + 1)).flatMap fun p =>
-      (List.range (⌊4/(1-A)⌋₊ + 1)).flatMap fun r =>
-        (List.range r).flatMap fun q => (totals n).flatMap (atWitness n A p q r)).dedup
+      ((List.range (⌊4/(1-A)⌋₊ + 1)).filter fun r => r % 8 == batch.val).flatMap fun r =>
+        (List.range r).flatMap fun q => (totals n).flatMap (atWitness n A p q r)
 
-theorem emit_witness (n : ℕ) (A B C t : ℚ) (p q r : ℕ)
+private theorem emit_witness (n : ℕ) (A B C t : ℚ) (p q r : ℕ)
     (hA : 0 < A) (hB : 0 < B) (hBC : B ≤ C) (hs : A+B+C = 1)
     (hseed : A ∈ seeds n) (ht : t ∈ totals n) (ht2 : t ≤ 2)
     (hqr : q < r) (hv : (p:ℚ)*A+(q:ℚ)*B+(r:ℚ)*C=t) :
-    pack n A B C ∈ rawKeys n := by
+    pack n A B C ∈ rawKeys n ⟨r % 8, Nat.mod_lt _ (by decide)⟩ := by
   obtain ⟨hp,hr⟩ := witness_bounds A B C p q r hA hB hBC hs (hv.trans_le ht2)
   have hrec := recover_second_angle A B C (p:ℚ) (q:ℚ) (r:ℚ) t hs hv (by exact_mod_cast hqr)
   have hh : 2*B ≤ 1-A := by linarith
   have he : 1-A-B = C := by linarith
-  simp only [rawKeys, List.mem_dedup, List.mem_flatMap]
+  simp only [rawKeys, List.mem_flatMap, List.mem_filter]
   refine ⟨A,hseed,p,List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hp)),
-    r,List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hr)),q,
+    r,⟨List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hr)), by simp⟩,q,
     List.mem_range.mpr hqr,t,ht,?_⟩
   simp [atWitness, ← hrec, hB, hh, he]
 
@@ -159,7 +104,7 @@ private theorem multiplicity_lt {vs : List Counts} (f g : Counts → ℕ)
     (hs : (vs.map f).sum = (vs.map g).sum)
     (hd : ∃ v ∈ vs, f v ≠ g v) : ∃ v ∈ vs, f v < g v := by
   by_contra h
-  push_neg at h
+  push Not at h
   obtain ⟨v,hv,hneq⟩ := hd
   have hstrict : g v < f v := lt_of_le_of_ne (h v hv) (Ne.symm hneq)
   have hsum := List.sum_lt_sum g f h ⟨v,hv,hstrict⟩
@@ -182,8 +127,8 @@ private theorem pos_seed_mem {x δ : ℚ} {n : ℕ} (hδ : δ = cornerAngle n)
 /-- The original angle counts actually supply one of the bounded search
     witnesses. Reordering the three angle labels changes the associated
     multiplicities in the same way. -/
-theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
-    k ∈ rawKeys k.sides := by
+private theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
+    ∃ batch, k ∈ rawKeys k.sides batch := by
   obtain ⟨ha,hab,hbc,hsum,hcode,cs,os,hlen,hcorn,hother,hbal,hab',hbc',hca'⟩ := hk
   have hd : 0 < k.denominator := by omega
   have hdq : 0 < (k.denominator : ℚ) := by exact_mod_cast hd
@@ -218,20 +163,20 @@ theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
     obtain ⟨ht,ht2⟩ := vertex v hv
     have e := emit_witness k.sides k.qa k.qb k.qc (v.weight k) v.p v.q v.r
       hA hB hBC hsumq (pos_seed_mem rfl h) ht ht2 hlt (weight_expand _ _)
-    simpa only [hcode] using e
+    exact ⟨_, by simpa only [hcode] using e⟩
   · obtain ⟨v,hv,hlt⟩ := multiplicity_lt Counts.p Counts.r (hbal.1.trans hbal.2)
       (by obtain ⟨x,hx,hne⟩ := hca'; exact ⟨x,hx,hne.symm⟩)
     obtain ⟨ht,ht2⟩ := vertex v hv
     have e := emit_witness k.sides k.qb k.qa k.qc (v.weight k) v.q v.p v.r
       hB hA (hAB.trans hBC) (by linarith) (pos_seed_mem rfl h) ht ht2 hlt
       (by linarith [weight_expand k v])
-    simpa only [pack_swap k.sides k.qa k.qb k.qc,hcode] using e
+    exact ⟨_, by simpa only [pack_swap k.sides k.qa k.qb k.qc,hcode] using e⟩
   · obtain ⟨v,hv,hlt⟩ := multiplicity_lt Counts.p Counts.q hbal.1 hab'
     obtain ⟨ht,ht2⟩ := vertex v hv
     have e := emit_witness k.sides k.qc k.qa k.qb (v.weight k) v.r v.p v.q
       hC hA hAB (by linarith) (pos_seed_mem rfl h) ht ht2 hlt
       (by linarith [weight_expand k v])
-    simpa only [pack_cycle k.sides k.qa k.qb k.qc,hcode] using e
+    exact ⟨_, by simpa only [pack_cycle k.sides k.qa k.qb k.qc,hcode] using e⟩
 
 private def profiles (pMax qMax rMax : ℕ) : List Counts :=
   (List.range (pMax+1)).flatMap fun p => (List.range (qMax+1)).flatMap fun q =>
@@ -242,9 +187,16 @@ private theorem in_profiles (v : Counts) (a b c : ℕ)
   simp only [profiles,List.mem_flatMap,List.mem_map,List.mem_range]
   exact ⟨v.p, by omega, v.q, by omega, v.r, by omega, by cases v; rfl⟩
 
+private def decidableForallFin {n : ℕ} (p : Fin n → Prop) [DecidablePred p] :
+    Decidable (∀ j, p j) :=
+  decidable_of_iff ((List.finRange n).all (fun j => decide (p j)) = true) (by
+    rw [List.all_eq_true]
+    exact ⟨fun h j => of_decide_eq_true (h j (List.mem_finRange j)),
+      fun h j _ => decide_eq_true (h j)⟩)
+
 private instance (k : Key) (v : Counts) : Decidable (GaloisCorner k v) := by
   unfold GaloisCorner
-  infer_instance
+  apply decidableForallFin
 
 private def allowedCorners (k : Key) : List Counts := (profiles 2 2 2).filter fun v =>
   decide (1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧
@@ -276,7 +228,8 @@ private theorem profile_of_corner (k : Key) (v : Counts) (h :
 private theorem profile_of_other (k : Key) (v : Counts)
     (hpos : 0 < k.a) (hab : k.a ≤ k.b) (hbc : k.b ≤ k.c) (hd : 0 < k.denominator)
     (h : v.weight k = 1 ∨ v.weight k = 2) : v ∈ otherProfiles k := by
-  have hmax : v.weight k ≤ 2 := by rcases h with h|h <;> rw [h] <;> norm_num
+  have hmax : v.weight k ≤ 2 := by
+    rcases h with h | h <;> norm_num [h]
   unfold Counts.weight at hmax
   have hdq : 0 < (k.denominator : ℚ) := by exact_mod_cast hd
   have H : v.p*k.a+v.q*k.b+v.r*k.c ≤ 2*k.denominator := by
@@ -293,7 +246,7 @@ private theorem sum_score (d : ℤ × ℤ) (vs : List Counts) :
   | nil => simp
   | cons v vs ih => simp only [List.map_cons,List.sum_cons,Nat.cast_add,ih,score]; ring
 
-theorem localTests_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
+private theorem localTests_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
     localTests k = true := by
   obtain ⟨ha,hab,hbc,hs,_,cs,os,hlen,hcorn,hother,hbal,_⟩ := hk
   have hd : 0 < k.denominator := by omega
@@ -324,32 +277,24 @@ theorem localTests_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k
     have hz : ((cs ++ os).map (score d)).sum = 0 := by
       rw [sum_score,hbal.1,hbal.2]; ring
     rw [hz] at strict
-    simpa using strict
+    simp at strict
   simp [localTests,hc,none]
-
-def CanonicalQ (k : Key) : Prop :=
-  let n : ℚ := k.sides
-  let h := 1/2-1/n
-  k.rationals.Perm [h,h,2/n] ∨ k.rationals.Perm [h,1/n,1/2]
 
 private instance (k : Key) : Decidable (CanonicalQ k) := by unfold CanonicalQ; infer_instance
 private instance (k : Key) : Decidable (TipShape k) := by unfold TipShape; infer_instance
 
 private def extra (k : Key) : Bool := decide (¬ CanonicalQ k ∧ ¬ TipShape k)
 
-/-- Surviving candidates for one prescribed polygon order. -/
-def searchOrder (n : ℕ) : List Key :=
-  (rawKeys n).filter (fun k => extra k && localTests k)
+/-- Surviving candidates for one polygon order and residue of the witness count `r`. -/
+private def searchOrder (n : ℕ) (batch : Fin 8) : List Key :=
+  let candidates := (rawKeys n batch).filter fun k => extra k && !(allowedCorners k).isEmpty
+  candidates.dedup.filter localTests
 
-def searchOutput : List Key := finiteOrders.flatMap searchOrder
+/-- Each surviving candidate belongs to the certificate catalogue. -/
+private def OrderMatches (n : ℕ) (batch : Fin 8) : Prop :=
+  (searchOrder n batch).all (fun k => decide (k ∈ records.map Record.key)) = true
 
-/-- Compare one exhaustive search with the certificate keys of the same order.
-Each closed check has an independent proof term. -/
-private def OrderMatches (n : ℕ) : Prop :=
-  (searchOrder n).toFinset =
-    ((records.map Record.key).filter (fun k => decide (k.sides = n))).toFinset
-
-private instance (n : ℕ) : Decidable (OrderMatches n) := by
+private instance (n : ℕ) (batch : Fin 8) : Decidable (OrderMatches n batch) := by
   unfold OrderMatches
   infer_instance
 
@@ -357,91 +302,86 @@ section
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 
-private theorem matches_5 : OrderMatches 5 := by decide +kernel
-private theorem matches_7 : OrderMatches 7 := by decide +kernel
-private theorem matches_8 : OrderMatches 8 := by decide +kernel
-private theorem matches_9 : OrderMatches 9 := by decide +kernel
-private theorem matches_10 : OrderMatches 10 := by decide +kernel
-private theorem matches_11 : OrderMatches 11 := by decide +kernel
-private theorem matches_12 : OrderMatches 12 := by decide +kernel
-private theorem matches_13 : OrderMatches 13 := by decide +kernel
-private theorem matches_14 : OrderMatches 14 := by decide +kernel
-private theorem matches_15 : OrderMatches 15 := by decide +kernel
-private theorem matches_16 : OrderMatches 16 := by decide +kernel
-private theorem matches_17 : OrderMatches 17 := by decide +kernel
-private theorem matches_18 : OrderMatches 18 := by decide +kernel
-private theorem matches_19 : OrderMatches 19 := by decide +kernel
-private theorem matches_20 : OrderMatches 20 := by decide +kernel
-private theorem matches_21 : OrderMatches 21 := by decide +kernel
-private theorem matches_22 : OrderMatches 22 := by decide +kernel
-private theorem matches_23 : OrderMatches 23 := by decide +kernel
-private theorem matches_24 : OrderMatches 24 := by decide +kernel
-private theorem matches_30 : OrderMatches 30 := by decide +kernel
-private theorem matches_42 : OrderMatches 42 := by decide +kernel
+private theorem matches_5 (batch : Fin 8) : OrderMatches 5 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_7 (batch : Fin 8) : OrderMatches 7 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_8 (batch : Fin 8) : OrderMatches 8 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_9 (batch : Fin 8) : OrderMatches 9 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_10 (batch : Fin 8) : OrderMatches 10 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_11 (batch : Fin 8) : OrderMatches 11 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_12 (batch : Fin 8) : OrderMatches 12 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_13 (batch : Fin 8) : OrderMatches 13 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_14 (batch : Fin 8) : OrderMatches 14 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_15 (batch : Fin 8) : OrderMatches 15 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_16 (batch : Fin 8) : OrderMatches 16 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_17 (batch : Fin 8) : OrderMatches 17 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_18 (batch : Fin 8) : OrderMatches 18 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_19 (batch : Fin 8) : OrderMatches 19 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_20 (batch : Fin 8) : OrderMatches 20 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_21 (batch : Fin 8) : OrderMatches 21 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_22 (batch : Fin 8) : OrderMatches 22 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_23 (batch : Fin 8) : OrderMatches 23 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_24 (batch : Fin 8) : OrderMatches 24 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_30 (batch : Fin 8) : OrderMatches 30 batch := by
+  fin_cases batch <;> decide +kernel
+private theorem matches_42 (batch : Fin 8) : OrderMatches 42 batch := by
+  fin_cases batch <;> decide +kernel
 end
 
-private theorem orderMatches (n : ℕ) (hn : n ∈ finiteOrders) : OrderMatches n := by
+private theorem orderMatches (n : ℕ) (hn : n ∈ finiteOrders) (batch : Fin 8) :
+    OrderMatches n batch := by
   simp only [finiteOrders, List.mem_cons, List.not_mem_nil, or_false] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact matches_5
-  · exact matches_7
-  · exact matches_8
-  · exact matches_9
-  · exact matches_10
-  · exact matches_11
-  · exact matches_12
-  · exact matches_13
-  · exact matches_14
-  · exact matches_15
-  · exact matches_16
-  · exact matches_17
-  · exact matches_18
-  · exact matches_19
-  · exact matches_20
-  · exact matches_21
-  · exact matches_22
-  · exact matches_23
-  · exact matches_24
-  · exact matches_30
-  · exact matches_42
-
-/-- The registered finite list is exactly the output of the angle necessary
-conditions and six separation tests. Geometric attainability is a separate question. -/
-theorem finite_output :
-    (searchOutput.toFinset = (records.map Record.key).toFinset) ∧
-    (records.map Record.key).Nodup ∧ records.length = 17 := by
-  refine ⟨?_, by decide, by decide⟩
-  ext k
-  simp only [List.mem_toFinset, searchOutput, List.mem_flatMap]
-  constructor
-  · rintro ⟨n, hn, hk⟩
-    have he := orderMatches n hn
-    unfold OrderMatches at he
-    have hm : k ∈ (searchOrder n).toFinset := List.mem_toFinset.mpr hk
-    rw [he] at hm
-    exact (List.mem_filter.mp (List.mem_toFinset.mp hm)).1
-  · intro hk
-    have recorded : (records.map Record.key).all (fun e => decide (e.sides ∈ finiteOrders)) = true :=
-      by decide
-    have hn : k.sides ∈ finiteOrders :=
-      of_decide_eq_true (List.all_eq_true.mp recorded k hk)
-    refine ⟨k.sides, hn, ?_⟩
-    have he := orderMatches k.sides hn
-    unfold OrderMatches at he
-    apply List.mem_toFinset.mp
-    rw [he]
-    exact List.mem_toFinset.mpr (List.mem_filter.mpr ⟨hk, by simp⟩)
+  · exact matches_5 batch
+  · exact matches_7 batch
+  · exact matches_8 batch
+  · exact matches_9 batch
+  · exact matches_10 batch
+  · exact matches_11 batch
+  · exact matches_12 batch
+  · exact matches_13 batch
+  · exact matches_14 batch
+  · exact matches_15 batch
+  · exact matches_16 batch
+  · exact matches_17 batch
+  · exact matches_18 batch
+  · exact matches_19 batch
+  · exact matches_20 batch
+  · exact matches_21 batch
+  · exact matches_22 batch
+  · exact matches_23 batch
+  · exact matches_24 batch
+  · exact matches_30 batch
+  · exact matches_42 batch
 
 theorem enumeration_complete (k : Key) (hn : 0 < k.sides) (horder : k.sides ∈ finiteOrders)
     (h : AngleConditions k) (hnc : ¬ CanonicalQ k) (hnt : ¬ TipShape k) :
     ∃ r ∈ records, r.key = k := by
-  have hmem : k ∈ searchOutput := by
-    apply List.mem_flatMap.mpr
-    refine ⟨k.sides,horder,List.mem_filter.mpr ⟨raw_complete k hn h,?_⟩⟩
-    simp [extra,hnc,hnt,localTests_complete k hn h]
-  have hfin : k ∈ searchOutput.toFinset := by simpa using hmem
-  rw [finite_output.1] at hfin
-  apply List.mem_map.mp
-  simpa using hfin
+  obtain ⟨batch, hraw⟩ := raw_complete k hn h
+  have htest := localTests_complete k hn h
+  have hcorner : allowedCorners k ≠ [] := by
+    simpa using (Bool.and_eq_true_iff.mp htest).1
+  have hmem : k ∈ searchOrder k.sides batch := by
+    simp [searchOrder, extra, hnc, hnt, hraw, htest, hcorner]
+  have hchecked := List.all_eq_true.mp (orderMatches k.sides horder batch) k hmem
+  exact List.mem_map.mp (of_decide_eq_true hchecked)
 
 end RegularPolygonTiling

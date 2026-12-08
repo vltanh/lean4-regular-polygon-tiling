@@ -1,7 +1,7 @@
 """Replay the six separating directions used by AngleSearch.lean on exact integers.
 
 The main checker uses a planar cone feasibility test. This companion tests
-the simpler obstruction used by the Lean draft and compares the full output
+the integer separation test and compares the full output
 with the data it feeds to the area certificates.
 """
 import re

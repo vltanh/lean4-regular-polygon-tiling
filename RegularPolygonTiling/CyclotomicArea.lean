@@ -5,7 +5,7 @@ public import RegularPolygonTiling.Data
 @[expose] public section
 
 /-!
-# From one cyclotomic area equation to the 65 boundary rows
+# Boundary rows from the cyclotomic area equation
 
 A rational polynomial vanishing at one primitive root vanishes at its
 primitive conjugates. Multiply by a mask vanishing at all the other roots.
@@ -49,7 +49,8 @@ private theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
     (h : scalar k m u v w z = 0) : scalar k m u v w y = 0 := by
   let p := scalar k m u v w (Polynomial.X : Polynomial ℚ)
   have he (t : ℂ) : Polynomial.aeval t p = scalar k m u v w t := by
-    simp [p, scalar, sine]
+    simp only [p, scalar, sine, map_add, map_sub, map_mul, map_pow, map_natCast,
+      map_intCast, map_ofNat, Polynomial.aeval_X]
   have hdiv := minpoly.dvd ℚ z ((he z).trans h)
   rw [← Polynomial.cyclotomic_eq_minpoly_rat hz hd,
     Polynomial.cyclotomic_eq_minpoly_rat hy hd] at hdiv
@@ -106,7 +107,7 @@ private theorem cyclic_trace {d : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z d) (p :
     simp_rw [eqp]
     by_cases h : d ∣ j
     · simp [(hz.pow_eq_one_iff_dvd j).mpr h, h]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have hp : (z^j)^d = 1 := by rw [← pow_mul, Nat.mul_comm j d, pow_mul, hz.pow_eq_one, one_pow]
       have hgeom := geom_sum_mul (z^j) d
       rw [hp, sub_self] at hgeom
@@ -116,7 +117,10 @@ private theorem cyclic_trace {d : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z d) (p :
   | cons t p ih =>
     rcases t with ⟨j,c⟩
     simp only [value, cyclic, Finset.sum_add_distrib, ← Finset.mul_sum, geom, ih, Int.cast_add]
-    by_cases h : d ∣ j <;> simp [h] <;> ring
+    by_cases h : d ∣ j
+    · simp [h]
+      ring
+    · simp [h]
 
 private def binomial (d j : ℕ) : Sparse := [(j,1),(d-j,-1)]
 
@@ -140,7 +144,7 @@ private theorem expand_scalar (k : Key) (m : ℕ) (u v w : ℤ) (z : ℂ) :
     ∑ j : Fin 7, (monomials m u v w j : ℂ) * value z (columns k j) =
       scalar k m u v w z := by
   simp [Fin.sum_univ_succ, monomials, columns, value_product, binomial, value, scalar, sine]
-  <;> push_cast <;> ring
+  ring
 
 private def mask : List ℕ → Sparse
   | [] => [(0,1)]
@@ -272,7 +276,8 @@ theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
     exact value_product (z^i) weight (p j)
   have hsum : (d : ℂ) * (c.multiplier : ℂ) * (row.eval u v w : ℂ) = 0 := calc
     _ = ∑ j : Fin 7, (q j : ℂ) * ((d : ℂ) * ((c.multiplier * entries row j : ℤ) : ℂ)) := by
-      simp [q, Fin.sum_univ_succ, entries, monomials, Row.eval] <;> push_cast <;> ring
+      simp [q, Fin.sum_univ_succ, entries, monomials, Row.eval]
+      ring
     _ = ∑ i ∈ Finset.range d, value (z^i) weight * (∑ j : Fin 7, (q j : ℂ) * value (z^i) (p j)) := by
       simp_rw [tracej, Finset.mul_sum]
       rw [Finset.sum_comm]

@@ -1,36 +1,10 @@
 module
 
-public import Mathlib
+public import RegularPolygonTiling.Defs
 
 @[expose] public section
 
 namespace RegularPolygonTiling
-
-/-- Angles are sorted, given in units of π. -/
-structure Key where
-  sides : ℕ
-  a : ℕ
-  b : ℕ
-  c : ℕ
-  denominator : ℕ
-  deriving DecidableEq, Repr, Inhabited
-
-def Key.rationals (k : Key) : List ℚ :=
-  [(k.a : ℚ)/k.denominator, (k.b : ℚ)/k.denominator, (k.c : ℚ)/k.denominator]
-
-/-- Coefficients in the order u², 2uv, 2uw, v², 2vw, w². -/
-structure Row where
-  aa : ℤ
-  ab : ℤ
-  ac : ℤ
-  bb : ℤ
-  bc : ℤ
-  cc : ℤ
-  deriving DecidableEq, Repr, Inhabited
-
-def Row.eval (r : Row) (u v w : ℤ) : ℤ :=
-  r.aa*u^2 + r.ab*(2*u*v) + r.ac*(2*u*w) +
-  r.bb*v^2 + r.bc*(2*v*w) + r.cc*w^2
 
 def Row.scale (r : Row) (k : ℤ) : Row :=
   ⟨k*r.aa, k*r.ab, k*r.ac, k*r.bb, k*r.bc, k*r.cc⟩
@@ -86,7 +60,9 @@ theorem relation_vanishes (r : Record) (ok : r.valid = true)
   have hz := combine_vanishes c.weights r.rows u v w h
   rw [hs] at hz
   have hmul : c.multiplier * c.target.eval u v w = 0 := by
-    convert hz using 1 <;> simp only [Row.eval, Row.scale] <;> ring
+    convert hz using 1
+    simp only [Row.eval, Row.scale]
+    ring
   exact (mul_eq_zero.mp hmul).resolve_left hn
 
 def positive (r : Row) : Prop :=
@@ -111,11 +87,10 @@ theorem denominator_zero {a b : ℤ} (h : a^2 = 5*b^2) : b = 0 := by
   have hq : (a : ℚ)^2 = 5*(b : ℚ)^2 := by exact_mod_cast h
   have hs : IsSquare (5 : ℚ) := by
     refine ⟨(a : ℚ) / b, ?_⟩
-    field_simp [hbq] <;> nlinarith [hq]
+    field_simp [hbq]
+    nlinarith [hq]
   have hp : Nat.Prime 5 := by decide
   exact hp.not_isSquare (Rat.isSquare_natCast_iff.mp hs)
-
-def decagonKey : Key := ⟨10,1,2,7,10⟩
 
 /-- At least one boundary side can be chosen to contain a longer edge
     in the exceptional decagon. All other records allow any side. -/

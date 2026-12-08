@@ -1,6 +1,6 @@
 name = "regularPolygonTiling"
 version = "0.1.0"
-defaultTargets = ["RegularPolygonTiling", "Challenge", "Solution"]
+defaultTargets = ["RegularPolygonTiling", "Palomar"]
 
 [[require]]
 name = "mathlib"
@@ -11,9 +11,5 @@ rev = "065356127b1dc0016f66b7283ce0ce2c4055aa55"
 name = "RegularPolygonTiling"
 
 [[lean_lib]]
-name = "Challenge"
-roots = ["Challenge"]
-
-[[lean_lib]]
-name = "Solution"
-roots = ["Solution"]
+name = "Palomar"
+globs = ["Palomar.+"]

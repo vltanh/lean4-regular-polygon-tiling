@@ -1,4 +1,4 @@
-"""Generate the Lean matrix certificates from the original exact checker."""
+"""Generate the Lean matrix certificates from the exact arithmetic checker."""
 from fractions import Fraction
 from itertools import combinations
 from math import gcd, lcm

@@ -9,15 +9,7 @@ public import RegularPolygonTiling.AngleSearch
 noncomputable section
 namespace RegularPolygonTiling
 
-/-! Explicit interfaces to the parts of the paper still to be ported to
-Lean. These hypotheses keep the theorem below conditional. -/
-
-/-- Published regular/irregular and large-order reductions, corner theorem,
-    conjugacy condition and elementary angle counting. -/
-def GeometricAngleReduction : Prop :=
-  ∀ n s, AllowedOrder n → Realizes n s → ¬ Canonical n s →
-    ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧
-      AngleConditions k ∧ ¬ TipShape k
+/-! The geometric classification from angle data, boundary counts and sector constructions. -/
 
 private theorem of_rational_canonical (k : Key) (h : CanonicalQ k) :
     Canonical k.sides k.angles := by
@@ -36,24 +28,6 @@ def BoundaryAreaReduction : Prop :=
   ∀ r ∈ records, ∀ s, r.key.angles.Perm s → Realizes r.key.sides s →
     ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
       (r.key = decagonKey → 0 < v+w) ∧ (∀ row ∈ r.rows, row.eval u v w = 0)
-
-/-- The sector cut out by the origin and the first two polygon vertices. -/
-def sectorPrototype (n : ℕ) : Triangle :=
-  let θ := 2 * Real.pi / (n : ℝ)
-  ⟨(0, 0), (1, 0), (Real.cos θ, Real.sin θ)⟩
-
-/-- One half of the first sector, with its third vertex at the side midpoint. -/
-def halfSectorPrototype (n : ℕ) : Triangle :=
-  let θ := 2 * Real.pi / (n : ℝ)
-  ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
-
-/-- The two specified prototypes have the indicated angles and each tiles the
-polygon by congruent copies. The two tiling witnesses include exact coverage
-and disjoint interiors as in `Tiles`. -/
-def SectorConstructions : Prop :=
-  ∀ n, AllowedOrder n →
-    (sectorPrototype n).angles.Perm (central n) ∧ Tiles n (sectorPrototype n) ∧
-    (halfSectorPrototype n).angles.Perm (halfCentral n) ∧ Tiles n (halfSectorPrototype n)
 
 private theorem sector_sine_pos (n : ℕ) (hn : AllowedOrder n) :
     0 < Real.sin (2 * Real.pi / (n : ℝ)) := by
