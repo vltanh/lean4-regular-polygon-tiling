@@ -1,6 +1,7 @@
 module
 
 public import RegularPolygonTiling.Classification
+public import RegularPolygonTiling.TrigonometricArea
 
 @[expose] public section
 
@@ -49,15 +50,14 @@ def boundarySystems : List (Key × List Row) := [
 /-- The seventeen exceptional angle keys, in the order of the boundary systems. -/
 def exceptionalKeys : List Key := boundarySystems.map Prod.fst
 
-/-- If a geometric tiling realizes a listed triple, the chosen polygon edge
-has nonnegative integer counts of its three tile-side lengths. The area
-identity makes all listed quadratic rows vanish. At the exceptional decagon
-corner at least one of the two longer tile edges occurs. -/
-def GeometricBoundaryEquations : Prop :=
-  ∀ k rows, (k, rows) ∈ boundarySystems → ∀ s,
-    k.angles.Perm s → Realizes k.sides s →
+/-- An actual tiling of one of the exceptional shapes supplies a polygon edge
+partitioned into whole tile sides. Its counts satisfy the chord and total-area
+formulas; in the exceptional decagon the edge may be chosen to contain a
+longer tile side. -/
+def GeometricBoundaryData : Prop :=
+  ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
     ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
-      (k = decagonKey → 0 < v+w) ∧ (∀ r ∈ rows, r.eval u v w = 0)
+      (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
 
 /-- Check the correspondence of the advertised rows with the rows audited by
 the integral linear-combination certificates. -/

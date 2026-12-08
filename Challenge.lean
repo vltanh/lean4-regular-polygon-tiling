@@ -8,7 +8,8 @@ public import Mathlib
 # Rational angle candidates for triangular tilings of regular polygons
 
 The main statements give a finite upper bound for normalized triples under
-explicit angle-count hypotheses and eliminate every listed boundary system.
+explicit angle-count hypotheses and exclude the real sine-area identity for
+every one of the seventeen exceptional triples.
 The final geometric theorem names the three additional geometric obligations.
 All angles are measured in units of π. No project code enters this statement.
 -/
@@ -190,9 +191,23 @@ def GeometricAngleReduction : Prop :=
     ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧
       AngleConditions k ∧ ¬ TipShape k
 
-/-- Realization via the center sectors and their bisected halves. -/
+/-- The sector cut out by the origin and the first two polygon vertices. -/
+def sectorPrototype (n : ℕ) : Triangle :=
+  let θ := 2 * Real.pi / (n : ℝ)
+  ⟨(0, 0), (1, 0), (Real.cos θ, Real.sin θ)⟩
+
+/-- One half of the first sector, with its third vertex at the side midpoint. -/
+def halfSectorPrototype (n : ℕ) : Triangle :=
+  let θ := 2 * Real.pi / (n : ℝ)
+  ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
+
+/-- The two specified prototypes have the indicated angles and each tiles the
+polygon by congruent copies. The two tiling witnesses include exact coverage
+and disjoint interiors as in `Tiles`. -/
 def SectorConstructions : Prop :=
-  ∀ n s, AllowedOrder n → Canonical n s → Realizes n s
+  ∀ n, AllowedOrder n →
+    (sectorPrototype n).angles.Perm (central n) ∧ Tiles n (sectorPrototype n) ∧
+    (halfSectorPrototype n).angles.Perm (halfCentral n) ∧ Tiles n (halfSectorPrototype n)
 
 /-- The exceptional decagon has angles π/10, 2π/10 and 7π/10. -/
 def decagonKey : Key := ⟨10,1,2,7,10⟩
@@ -240,15 +255,37 @@ def boundarySystems : List (Key × List Row) := [
 /-- The seventeen exceptional angle keys, in the order of the boundary systems. -/
 def exceptionalKeys : List Key := boundarySystems.map Prod.fst
 
-/-- If a geometric tiling realizes a listed triple, the chosen polygon edge
-has nonnegative integer counts of its three tile-side lengths. The area
-identity makes all listed quadratic rows vanish. At the exceptional decagon
-corner at least one of the two longer tile edges occurs. -/
-def GeometricBoundaryEquations : Prop :=
-  ∀ k rows, (k, rows) ∈ boundarySystems → ∀ s,
-    k.angles.Perm s → Realizes k.sides s →
+namespace Area
+
+/-- The area and boundary-length equation for one polygon side. The three
+triangle angles are the normalized entries of the key multiplied by π. -/
+def TrigonometricIdentity (k : Key) (u v w : ℤ) : Prop :=
+  let x := 2 * Real.pi / (k.sides : ℝ)
+  let s := fun a : ℕ => Real.sin (Real.pi * (a : ℝ) / (k.denominator : ℝ))
+  ∃ m : ℕ, 2 * (m : ℝ) * Real.sin x * s k.a * s k.b * s k.c =
+    (k.sides : ℝ) * (1 + Real.cos x) * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c)^2
+
+/-- Boundary and area formulas in a unit-circumradius polygon. The triangle
+side lengths are a positive common scale times the sines of its three angles.
+The first equality is the squared chord length; the second equates twice the
+polygon area to twice the combined area of the congruent triangles. -/
+def SideAndAreaData (k : Key) (u v w : ℤ) : Prop :=
+  let x := 2 * Real.pi / (k.sides : ℝ)
+  let s := fun a : ℕ => Real.sin (Real.pi * (a : ℝ) / (k.denominator : ℝ))
+  ∃ (m : ℕ) (scale : ℝ), 0 < m ∧ 0 < scale ∧
+    (scale * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c))^2 = 2*(1 - Real.cos x) ∧
+    (m : ℝ)*scale^2*s k.a*s k.b*s k.c = (k.sides : ℝ)*Real.sin x
+
+end Area
+
+/-- An actual tiling of one of the exceptional shapes supplies a polygon edge
+partitioned into whole tile sides. Its counts satisfy the chord and total-area
+formulas; in the exceptional decagon the edge may be chosen to contain a
+longer tile side. -/
+def GeometricBoundaryData : Prop :=
+  ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
     ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
-      (k = decagonKey → 0 < v+w) ∧ (∀ r ∈ rows, r.eval u v w = 0)
+      (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
 
 /-- Over all 21 exceptional polygon orders, the angle and vertex-count
 conditions force a standard shape, the isosceles tip, or a listed triple. -/
@@ -268,10 +305,23 @@ theorem noBoundaryCounts (k : Key) (rows : List Row) (hk : (k, rows) ∈ boundar
     ¬ (∀ r ∈ rows, r.eval u v w = 0) := by
   sorry
 
+/-- None of the seventeen exceptional angle triples can satisfy the real
+boundary-length and tile-area equation with nonnegative integer counts of
+positive total, subject to the stated longer-side condition at the decagon. -/
+theorem noTrigonometricCounts (k : Key) (hk : k ∈ exceptionalKeys)
+    (u v w : ℤ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hnz : 0 < u+v+w)
+    (hdec : k = decagonKey → 0 < v+w) : ¬ Area.TrigonometricIdentity k u v w := by
+  sorry
+
+/-- The two proposed similarity classes are distinct at every allowed order. -/
+theorem sectorShapesDistinct (n : ℕ) (hn : AllowedOrder n) :
+    ¬ (central n).Perm (halfCentral n) := by
+  sorry
+
 /-- The Euclidean classification, conditional on the geometric reduction
-for actual tilings, the boundary-area equations, and the two sector constructions. -/
+for actual tilings, the edge and total-area formulas, and the two sector constructions. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (boundaryReduction : GeometricBoundaryEquations) (sectors : SectorConstructions)
+    (boundaryReduction : GeometricBoundaryData) (sectors : SectorConstructions)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 

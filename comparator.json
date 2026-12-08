@@ -5,6 +5,8 @@
     "RegularPolygonTiling.angleAlternatives",
     "RegularPolygonTiling.catalogueSize",
     "RegularPolygonTiling.noBoundaryCounts",
+    "RegularPolygonTiling.noTrigonometricCounts",
+    "RegularPolygonTiling.sectorShapesDistinct",
     "RegularPolygonTiling.conditionalClassification"
   ],
   "definition_names": [],

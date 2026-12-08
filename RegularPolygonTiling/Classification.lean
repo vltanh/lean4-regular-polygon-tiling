@@ -37,9 +37,48 @@ def BoundaryAreaReduction : Prop :=
     ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
       (r.key = decagonKey → 0 < v+w) ∧ (∀ row ∈ r.rows, row.eval u v w = 0)
 
-/-- Realization via the center sectors and their bisected halves. -/
+/-- The sector cut out by the origin and the first two polygon vertices. -/
+def sectorPrototype (n : ℕ) : Triangle :=
+  let θ := 2 * Real.pi / (n : ℝ)
+  ⟨(0, 0), (1, 0), (Real.cos θ, Real.sin θ)⟩
+
+/-- One half of the first sector, with its third vertex at the side midpoint. -/
+def halfSectorPrototype (n : ℕ) : Triangle :=
+  let θ := 2 * Real.pi / (n : ℝ)
+  ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
+
+/-- The two specified prototypes have the indicated angles and each tiles the
+polygon by congruent copies. The two tiling witnesses include exact coverage
+and disjoint interiors as in `Tiles`. -/
 def SectorConstructions : Prop :=
-  ∀ n s, AllowedOrder n → Canonical n s → Realizes n s
+  ∀ n, AllowedOrder n →
+    (sectorPrototype n).angles.Perm (central n) ∧ Tiles n (sectorPrototype n) ∧
+    (halfSectorPrototype n).angles.Perm (halfCentral n) ∧ Tiles n (halfSectorPrototype n)
+
+private theorem sector_sine_pos (n : ℕ) (hn : AllowedOrder n) :
+    0 < Real.sin (2 * Real.pi / (n : ℝ)) := by
+  have h₂ : (2 : ℝ) < (n : ℝ) := by exact_mod_cast (show 2 < n from hn.1)
+  have h₀ : (0 : ℝ) < (n : ℝ) := by linarith
+  apply Real.sin_pos_of_pos_of_lt_pi (by positivity)
+  apply (div_lt_iff₀ h₀).mpr
+  calc
+    2 * Real.pi = Real.pi * 2 := mul_comm _ _
+    _ < Real.pi * (n : ℝ) := mul_lt_mul_of_pos_left h₂ Real.pi_pos
+
+private theorem sectorPrototype_nondegenerate (n : ℕ) (hn : AllowedOrder n) :
+    (sectorPrototype n).nondegenerate := by
+  simp [Triangle.nondegenerate, sectorPrototype, (sector_sine_pos n hn).ne']
+
+private theorem halfSectorPrototype_nondegenerate (n : ℕ) (hn : AllowedOrder n) :
+    (halfSectorPrototype n).nondegenerate := by
+  simp [Triangle.nondegenerate, halfSectorPrototype, (sector_sine_pos n hn).ne']
+
+private theorem realize_sectors (build : SectorConstructions) (n : ℕ) (s : List ℝ)
+    (hn : AllowedOrder n) (hs : Canonical n s) : Realizes n s := by
+  obtain ⟨shape, tiles, hshape, htiles⟩ := build n hn
+  rcases hs with hs | hs
+  · exact ⟨_, sectorPrototype_nondegenerate n hn, shape.trans hs.symm, tiles⟩
+  · exact ⟨_, halfSectorPrototype_nondegenerate n hn, hshape.trans hs.symm, htiles⟩
 
 theorem classification (geom : GeometricAngleReduction)
     (area : BoundaryAreaReduction) (build : SectorConstructions) (n : ℕ) (s : List ℝ)
@@ -63,6 +102,6 @@ theorem classification (geom : GeometricAngleReduction)
     have ht' : Realizes r.key.sides s := by simpa [hkey,hkn] using ht
     obtain ⟨u,v,w,hu,hv,hw,hne,hlong,hrows⟩ := area r hr s hp' ht'
     exact all_obstructed r hr u v w hu hv hw hne hlong hrows
-  · exact build n s hn
+  · exact realize_sectors build n s hn
 
 end RegularPolygonTiling
