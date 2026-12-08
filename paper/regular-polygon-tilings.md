@@ -1,0 +1,72 @@
+# Congruent triangular tilings of regular polygons
+
+**Claim.** For every integer \(N\ge 3\) other than \(3,4,6\), exactly two similarity classes of triangles can tile the regular \(N\)-gon by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each resulting isosceles triangle from the center gives the second. Arbitrary numbers of tiles and vertices on the sides of adjoining tiles are allowed.
+
+Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof below combines published reductions with an exact finite computation. The companion checker uses Python and SymPy. This is a computer-assisted proof candidate awaiting independent mathematical review.
+
+## Published reductions
+
+Write all angles in units of \(\pi\), and put \(\delta=1-2/N\). The two constructions give angle triples \((\delta/2,\delta/2,2/N)\) and \((\delta/2,1/N,1/2)\). These shapes are distinct for the stated orders.
+
+A triangular tiling is called regular if some pair of angle labels has equal multiplicities at every vertex. Laczkovich proved that the only possible shape for a regular congruent tiling at these polygon orders is the first of the two shapes. His Lemma 3.2 gives rational angles for any irregular congruent tiling of a regular polygon. His Lemma 3.5 excludes the shape \((\delta,1/N,1/N)\) for all the orders under consideration. The conjecture appears immediately after the proof of Theorem 3.4. [Laczkovich, 2012, §3](https://doi.org/10.1007/s00454-012-9404-x)
+
+For \(N\ge25\), apart from 30 and 42, Laczkovich's later Theorem 1.1 restricts the possible rational triangle shapes even in a similar-triangle tiling to these three listed shapes. Thus the finite verification needs the 21 orders \(5,7,8,\ldots,24,30,42\). The same paper proves that at most two tile angles meet at each original polygon corner and supplies the Galois condition used below. [Laczkovich, 2021, Theorems 1.1–1.2 and Lemma 1.10](https://doi.org/10.1007/s00454-021-00297-1)
+
+## Bounding the list of shapes
+
+Suppose an additional shape admits an irregular congruent tiling. At a polygon corner either one tile angle equals \(\delta\), two equal angles have size \(\delta/2\), or two different angles sum to \(\delta\) and the third equals \(1-\delta\). Consequently some angle \(A\) is in \(\{\delta,\delta/2,1-\delta\}\). Label the remaining two angles \(B\le C\). At a tiling vertex record their three multiplicities \((p,q,r)\). The angle sum at this vertex, counting tile corners, is \(\sigma\in\{\delta,1,2\}\). The value 1 includes vertices where another tile presents a straight side.
+
+Across all vertices the totals of the three multiplicities are equal, as each tile uses each of the three labels once. Irregularity implies that \(q\ne r\) somewhere, so \(q<r\) somewhere. At this vertex \(C\ge(1-A)/2\), giving the finite bounds
+
+\[
+0\le p\le\lfloor2/A\rfloor,\qquad
+0\le q<r\le\lfloor4/(1-A)\rfloor,\qquad
+B=\frac{pA+r(1-A)-\sigma}{r-q}.
+\]
+
+The checker enumerates these triples, keeping \(0<B\le C=1-A-B\). It removes the three shapes already accounted for in the published reductions.
+
+For each shape let \(d\) be a common denominator of \(A,B,C,1/N\). For every \(k\) coprime to \(d\) with \(\{k/N\}<1/2\), the sum \(\{kA\}+\{kB\}+\{kC\}\) must be 1. For any possible corner counts the weighted sum of the three fractional parts must be \(1-2\{k/N\}\). These are precisely the necessary conditions in Lemma 1.10. For angle-count balance, take the sums of the vectors \((r-p,r-q)\) over every possible assignment to the \(N\) corners. At least one such sum must lie in the nonnegative real cone of vectors \((p-r,q-r)\) from vertices of angle sum 1 or 2. Membership in this planar cone is tested by considering at most two generators. This retains a superset of the realizable shapes.
+
+The 17 extra shapes surviving these tests occur at the following orders.
+
+| \(N\) | 5 | 9 | 10 | 12 | 14 | 18 | 20 | 24 | 30 | 42 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Shapes | 3 | 1 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+
+## The boundary and area test
+
+Choose \(D\) divisible by \(N\) and twice the denominators of the three angles. Set \(\theta=2\pi/D\) and \(x=2\cos\theta\). Rescale the tile so that its side lengths are \(s_i=\sin(j_i\theta)/\sin\theta\), where \(j_i=D A_i/2\) and the angles \(A_i\) are in ascending order. The sine ratios are polynomials in \(x\) by the Chebyshev recurrence. Each polygon side decomposes into full tile sides. Hence its length is \(L=u s_1+v s_2+w s_3\), where \(u,v,w\) are nonnegative integers and \(L>0\).
+
+The polygon has area \(N L^2\cot(\pi/N)/4\). The tile has area \(s_1s_2s_3\sin\theta/2\). Thus its number of copies is
+
+\[
+m=H L^2,\qquad
+H=\frac{N(1+\cos(2\pi/N))}
+{2\sin^2\theta\,[\sin(2\pi/N)/\sin\theta]\,s_1s_2s_3}.
+\]
+
+All factors in this expression belong to \(\mathbb Q(x)\). Compute the six elements \(H s_i s_j\) for \(i\le j\) in the power basis of \(x\). Since \(m\) is an integer, each nonconstant coefficient of \(H L^2\) must vanish. Collect the resulting rational coefficient rows in a matrix \(M\). Then
+
+\[
+M (u^2,\,2uv,\,2uw,\,v^2,\,2vw,\,w^2)^{\mathsf T}=0.
+\]
+
+For 13 of the shapes there is no nonzero nonnegative vector in the kernel at all. The checker appends the normalization that the coordinates sum to 1 and performs rational Gaussian elimination for each of the 63 nonempty possible supports. This suffices because a feasible vector of minimum support has linearly independent augmented columns. Dependence would permit moving along the kernel until a positive coordinate vanished.
+
+## Four remaining configurations
+
+For each case, the checker verifies exact row-span identities for \(M\). The table records their consequences for nonnegative \(u,v,w\).
+
+| Polygon | Tile angles in units of \(\pi\) | Consequence |
+|---|---|---|
+| Pentagon | \((1,9,20)/30\) | \(v^2+w^2=0\), followed by \(19u^2=0\). |
+| Pentagon | \((1,6,13)/20\) | \(v^2+w^2=0\), followed by \(-19u^2=0\). |
+| Pentagon | \((1,3,6)/10\) | \(uw=vw=0\) and \(-u^2+2uv+4v^2+5w^2=0\). |
+| Decagon | \((1,2,7)/10\) | \(2uw+v^2+3w^2=0\), so \(v=w=0\). |
+
+The first two rows contradict \(L>0\). In the third, \(w>0\) would force \(u=v=0\) and then \(w=0\). For \(w=0\) the equation gives \((u-v)^2=5v^2\), whose only integer solution is \(u=v=0\).
+
+For the decagon, the relation holds for each polygon side. Thus every boundary tile edge has the shortest length, opposite the \(18^\circ\) angle. Each \(144^\circ\) polygon corner contains at most two tile angles, and the only possible sum is \(18^\circ+126^\circ\). Both tiles at this corner contribute a boundary edge. The tile meeting it at \(18^\circ\) has only the two longer sides incident to that vertex, giving a contradiction.
+
+This exhausts the finite orders and establishes the claimed classification subject to the cited theorems and the checker. Running `python regular_polygon_checker.py` reproduces the counts and checks the four final systems of equations.
