@@ -18,6 +18,20 @@ theorem pack_cycle (n : ℕ) (a b c : ℚ) : pack n c a b = pack n a b c := by
 def Counts.differences (v : Counts) : ℤ × ℤ :=
   ((v.p : ℤ)-v.r, (v.q : ℤ)-v.r)
 
+/-- Incidence conditions with a chosen extra condition at each corner. -/
+def VertexConditionsWith (k : Key) (law : Counts → Prop) : Prop :=
+  0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧
+  k.a+k.b+k.c = k.denominator ∧
+  pack k.sides k.qa k.qb k.qc = k ∧
+  ∃ (corners others : List Counts),
+    corners.length = k.sides ∧
+    (∀ v ∈ corners, 1 ≤ v.p+v.q+v.r ∧ v.p+v.q+v.r ≤ 2 ∧
+      v.weight k = cornerAngle k.sides ∧ law v) ∧
+    (∀ v ∈ others, v.weight k = 1 ∨ v.weight k = 2) ∧
+    let all := corners ++ others
+    ((all.map Counts.p).sum = (all.map Counts.q).sum ∧
+     (all.map Counts.q).sum = (all.map Counts.r).sum) ∧
+    (∃ v ∈ all, v.p ≠ v.q) ∧ (∃ v ∈ all, v.q ≠ v.r) ∧ (∃ v ∈ all, v.r ≠ v.p)
 /-- One or two tile angles occupy a polygon corner. Whichever labels occur,
     at least one of the tile angles belongs to the three-element seed set. -/
 theorem corner_seed (A B C δ : ℚ) (p q r : ℕ) (hlo : 1 ≤ p+q+r) (hhi : p+q+r ≤ 2)
@@ -69,17 +83,17 @@ theorem recover_second_angle (a b c p q r t : ℚ)
   rw [hc] at hv
   nlinarith
 
-private def seeds (n : ℕ) : List ℚ :=
+def seeds (n : ℕ) : List ℚ :=
   let δ := cornerAngle n
   [δ,δ/2,1-δ]
 
-private def totals (n : ℕ) : List ℚ := [cornerAngle n,1,2]
+def totals (n : ℕ) : List ℚ := [cornerAngle n,1,2]
 
-private def atWitness (n : ℕ) (A : ℚ) (p q r : ℕ) (t : ℚ) : List Key :=
+def atWitness (n : ℕ) (A : ℚ) (p q r : ℕ) (t : ℚ) : List Key :=
   let B := ((p : ℚ)*A+(r : ℚ)*(1-A)-t)/((r : ℚ)-q)
   if 0 < B ∧ 2*B ≤ 1-A then [pack n A B (1-A-B)] else []
 
-private def rawKeys (n : ℕ) (batch : Fin 8) : List Key :=
+def rawKeysBatch (n : ℕ) (batch : Fin 8) : List Key :=
   (seeds n).flatMap fun A =>
     (List.range (⌊2/A⌋₊ + 1)).flatMap fun p =>
       ((List.range (⌊4/(1-A)⌋₊ + 1)).filter fun r => r % 8 == batch.val).flatMap fun r =>
@@ -89,12 +103,12 @@ private theorem emit_witness (n : ℕ) (A B C t : ℚ) (p q r : ℕ)
     (hA : 0 < A) (hB : 0 < B) (hBC : B ≤ C) (hs : A+B+C = 1)
     (hseed : A ∈ seeds n) (ht : t ∈ totals n) (ht2 : t ≤ 2)
     (hqr : q < r) (hv : (p:ℚ)*A+(q:ℚ)*B+(r:ℚ)*C=t) :
-    pack n A B C ∈ rawKeys n ⟨r % 8, Nat.mod_lt _ (by decide)⟩ := by
+    pack n A B C ∈ rawKeysBatch n ⟨r % 8, Nat.mod_lt _ (by decide)⟩ := by
   obtain ⟨hp,hr⟩ := witness_bounds A B C p q r hA hB hBC hs (hv.trans_le ht2)
   have hrec := recover_second_angle A B C (p:ℚ) (q:ℚ) (r:ℚ) t hs hv (by exact_mod_cast hqr)
   have hh : 2*B ≤ 1-A := by linarith
   have he : 1-A-B = C := by linarith
-  simp only [rawKeys, List.mem_flatMap, List.mem_filter]
+  simp only [rawKeysBatch, List.mem_flatMap, List.mem_filter]
   refine ⟨A,hseed,p,List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hp)),
     r,⟨List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hr)), by simp⟩,q,
     List.mem_range.mpr hqr,t,ht,?_⟩
@@ -127,8 +141,9 @@ private theorem pos_seed_mem {x δ : ℚ} {n : ℕ} (hδ : δ = cornerAngle n)
 /-- The original angle counts actually supply one of the bounded search
     witnesses. Reordering the three angle labels changes the associated
     multiplicities in the same way. -/
-private theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
-    ∃ batch, k ∈ rawKeys k.sides batch := by
+private theorem raw_complete_batch (k : Key) (hn : 0 < k.sides) (law : Counts → Prop)
+    (hk : VertexConditionsWith k law) :
+    ∃ batch, k ∈ rawKeysBatch k.sides batch := by
   obtain ⟨ha,hab,hbc,hsum,hcode,cs,os,hlen,hcorn,hother,hbal,hab',hbc',hca'⟩ := hk
   have hd : 0 < k.denominator := by omega
   have hdq : 0 < (k.denominator : ℚ) := by exact_mod_cast hd
@@ -178,11 +193,24 @@ private theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions 
       (by linarith [weight_expand k v])
     exact ⟨_, by simpa only [pack_cycle k.sides k.qa k.qb k.qc,hcode] using e⟩
 
-private def profiles (pMax qMax rMax : ℕ) : List Counts :=
+/-- The bounded enumeration across all residues of the witness count. -/
+def rawKeys (n : ℕ) : List Key := ((List.finRange 8).flatMap (rawKeysBatch n)).dedup
+
+theorem raw_complete_with (k : Key) (hn : 0 < k.sides) (law : Counts → Prop)
+    (hk : VertexConditionsWith k law) :
+    k ∈ rawKeys k.sides := by
+  obtain ⟨batch, hb⟩ := raw_complete_batch k hn law hk
+  exact List.mem_dedup.mpr (List.mem_flatMap.mpr ⟨batch, List.mem_finRange _, hb⟩)
+
+theorem raw_complete (k : Key) (hn : 0 < k.sides) (hk : AngleConditions k) :
+    k ∈ rawKeys k.sides :=
+  raw_complete_with k hn (GaloisCorner k) hk
+
+def profiles (pMax qMax rMax : ℕ) : List Counts :=
   (List.range (pMax+1)).flatMap fun p => (List.range (qMax+1)).flatMap fun q =>
     (List.range (rMax+1)).map fun r => ⟨p,q,r⟩
 
-private theorem in_profiles (v : Counts) (a b c : ℕ)
+theorem in_profiles (v : Counts) (a b c : ℕ)
     (hp : v.p ≤ a) (hq : v.q ≤ b) (hr : v.r ≤ c) : v ∈ profiles a b c := by
   simp only [profiles,List.mem_flatMap,List.mem_map,List.mem_range]
   exact ⟨v.p, by omega, v.q, by omega, v.r, by omega, by cases v; rfl⟩
@@ -287,7 +315,7 @@ private def extra (k : Key) : Bool := decide (¬ CanonicalQ k ∧ ¬ TipShape k)
 
 /-- Surviving candidates for one polygon order and residue of the witness count `r`. -/
 private def searchOrder (n : ℕ) (batch : Fin 8) : List Key :=
-  let candidates := (rawKeys n batch).filter fun k => extra k && !(allowedCorners k).isEmpty
+  let candidates := (rawKeysBatch n batch).filter fun k => extra k && !(allowedCorners k).isEmpty
   candidates.dedup.filter localTests
 
 /-- Each surviving candidate belongs to the certificate catalogue. -/
@@ -375,7 +403,7 @@ private theorem orderMatches (n : ℕ) (hn : n ∈ finiteOrders) (batch : Fin 8)
 theorem enumeration_complete (k : Key) (hn : 0 < k.sides) (horder : k.sides ∈ finiteOrders)
     (h : AngleConditions k) (hnc : ¬ CanonicalQ k) (hnt : ¬ TipShape k) :
     ∃ r ∈ records, r.key = k := by
-  obtain ⟨batch, hraw⟩ := raw_complete k hn h
+  obtain ⟨batch, hraw⟩ := raw_complete_batch k hn (GaloisCorner k) h
   have htest := localTests_complete k hn h
   have hcorner : allowedCorners k ≠ [] := by
     simpa using (Bool.and_eq_true_iff.mp htest).1

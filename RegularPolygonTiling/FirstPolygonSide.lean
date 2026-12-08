@@ -122,7 +122,7 @@ private theorem side_support_strict {n : ℕ} (hn : 3 ≤ n) (i j : Fin n)
     · nlinarith [mul_pos (sub_pos.mpr a) hh]
     · nlinarith [mul_pos (sub_pos.mpr b) hh]
 
-private theorem vertex_wrap {n : ℕ} (hn : 3 ≤ n) : vertex n n = vertex n 0 := by
+theorem vertex_wrap {n : ℕ} (hn : 3 ≤ n) : vertex n n = vertex n 0 := by
   have h := (step_bounds n hn).2.2
   simp [vertex,start,h,ray]
 
@@ -168,6 +168,65 @@ theorem polygonSide_exposed (n : ℕ) (hn : 3 ≤ n) (i : Fin n) :
           subst x; exact ⟨right,h1⟩
     change convexHull ℝ (Set.range (fun j : Fin n => vertex n j.val) ∩ {p | f p = c}) = _
     rw [ends,convexHull_pair]
+
+/-- Polygon sides containing a given point, including at their endpoints. -/
+def incidentPolygonSides (n : ℕ) (x : Point) : Finset (Fin n) := by
+  classical
+  exact Finset.univ.filter fun i : Fin n => x∈segment ℝ (vertex n i.val) (vertex n (i.val+1))
+
+/-- A point of the plane belongs to at most two closed polygon sides.
+Every supporting line through the point also contains a fixed endpoint
+of one side through it, chosen with positive barycentric coefficient. -/
+theorem polygonSide_multiplicity (n : ℕ) (hn : 3≤n) (x : Point) :
+    (incidentPolygonSides n x).card≤2 := by
+  classical
+  let S := Finset.univ.filter fun i : Fin n => x∈segment ℝ (vertex n i.val) (vertex n (i.val+1))
+  change S.card≤2
+  rcases S.eq_empty_or_nonempty with empty|⟨i,hi⟩
+  · simp [empty]
+  have hx := (Finset.mem_filter.mp hi).2
+  rw [segment_eq_image_lineMap] at hx
+  obtain ⟨u,hu,ex⟩ := hx
+  let r : Fin n := if h : i.val+1<n then ⟨i.val+1,h⟩ else ⟨0,by omega⟩
+  have vr : vertex n r.val=vertex n (i.val+1) := by
+    dsimp [r]; split_ifs with h
+    · rfl
+    · rw [show i.val+1=n by omega,vertex_wrap hn]
+  let k : Fin n := if u<1 then i else r
+  let prev : Fin n := ⟨if k.val=0 then n-1 else k.val-1,by split_ifs <;> omega⟩
+  have sub : S ⊆ {k,prev} := by
+    intro j hj
+    let f := dot (normal n j.val)
+    let c := Real.cos (halfStep n)
+    have on := (Finset.mem_filter.mp hj).2
+    rw [← (polygonSide_exposed n hn j).2.2] at on
+    have fj : f x=c := on.2
+    have va : f (vertex n i.val)≤c := chord_support hn j i
+    have vb : f (vertex n (i.val+1))≤c := vr ▸ chord_support hn j r
+    rw [← ex,AffineMap.lineMap_apply_module,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul] at fj
+    have hit : f (vertex n k.val)=c := by
+      by_cases hu1 : u<1
+      · simp only [k,if_pos hu1]
+        apply le_antisymm va
+        by_contra! strict
+        nlinarith [mul_pos (sub_pos.mpr hu1) (sub_pos.mpr strict),
+          mul_nonneg hu.1 (sub_nonneg.mpr vb)]
+      · have he : u=1 := le_antisymm hu.2 (le_of_not_gt hu1)
+        simp only [k,if_neg hu1,vr]
+        simpa only [he,sub_self,zero_mul,one_mul,zero_add] using fj
+    by_cases eq : k.val=j.val
+    · simp [show j=k from Fin.ext eq.symm]
+    have out : k.val=j.val+1 ∨ (j.val+1=n ∧ k.val=0) := by
+      by_contra no
+      exact (side_support_strict hn j k eq (fun h => no (Or.inl h)) (fun h => no (Or.inr h))).ne hit
+    have jp : j=prev := by
+      apply Fin.ext
+      dsimp only [prev]
+      split_ifs <;> rcases out with h|h <;> omega
+    simp [jp]
+  calc
+    S.card ≤ ({k,prev} : Finset (Fin n)).card := Finset.card_le_card sub
+    _ ≤ 2 := by by_cases eq : k=prev <;> simp [eq]
 
 /-- Every consecutive vertex pair has the same nonzero chord length. -/
 theorem polygonSide_chord (n : ℕ) (hn : 3 ≤ n) (i : Fin n) :

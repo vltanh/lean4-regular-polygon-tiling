@@ -180,13 +180,6 @@ def Canonical (n : ℕ) (s : List ℝ) : Prop := s.Perm (central n) ∨ s.Perm (
 /-- The rational angle triple regarded as real angles in units of π. -/
 noncomputable def Key.angles (k : Key) : List ℝ := k.rationals.map (fun q : ℚ => (q : ℝ))
 
-/-- Published regular/irregular and large-order reductions, corner theorem,
-    conjugacy condition and elementary angle counting. -/
-def GeometricAngleReduction : Prop :=
-  ∀ n s, AllowedOrder n → Realizes n s → ¬ Canonical n s →
-    ∃ k : Key, k.sides = n ∧ n ∈ finiteOrders ∧ k.angles.Perm s ∧
-      AngleConditions k ∧ ¬ TipShape k
-
 /-- The sector cut out by the origin and the first two polygon vertices. -/
 noncomputable def sectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)

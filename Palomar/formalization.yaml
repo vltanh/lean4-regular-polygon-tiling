@@ -4,18 +4,10 @@ version: "v0.4"
 project:
   name: "Congruent triangular tilings of regular polygons"
   description: >-
-    A finite classification of rational angle candidates for congruent triangular
-    tilings of regular polygons, with an algebraic obstruction for every
-    exceptional candidate. The search uses vertex counts, a conjugacy condition
-    and integer separation inequalities. Weighted sums at roots of unity
-    turn the real sine and area identity into integer quadratic equations
-    that exclude the boundary counts.
-
-    The sector and half-sector constructions give explicit congruent tilings
-    and the area of the regular polygon. A geometric obstruction excludes
-    every catalogue entry apart from the exceptional decagon. The full
-    classification assumes the reduction to rational angle data and the
-    existence of a longer boundary tile edge in that decagon.
+    Lean formalization of the sector and half-sector tilings and the
+    classification conjectured by Laczkovich. The proof uses marked-side
+    routing for regular tilings, exact incidence and area computations for
+    bounded orders, and conjugacy at one polygon corner for large orders.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -28,28 +20,33 @@ sources:
   - title: "Congruent triangular tilings of regular polygons"
     type: original-proof
     relationship: other
-    note: "The manuscript in docs/paper/regular-polygon-tilings.md gives the finite angle search, algebraic obstruction and geometric argument."
+    note: "The manuscript in docs/paper/regular-polygon-tilings.md gives the geometric and arithmetic arguments."
+  - title: "Tilings of Polygons with Similar Triangles II"
+    authors: ["Miklós Laczkovich"]
+    id: "doi:10.1007/PL00009359"
+    type: paper
+    relationship: background
+    note: "Lemma 10 supplies the incidence-rank argument specialized to convex regular polygons."
   - title: "Tilings of Convex Polygons with Congruent Triangles"
     authors: ["Miklós Laczkovich"]
     id: "doi:10.1007/s00454-012-9404-x"
     type: paper
     relationship: background
-    note: "Theorem 3.4 and the conjecture that follows it, rationality in irregular congruent tilings, and the tip exclusion."
+    note: "Theorem 3.4 treats the large orders. The conjecture follows that theorem."
   - title: "Irregular Tilings of Regular Polygons with Similar Triangles"
     authors: ["Miklós Laczkovich"]
     id: "doi:10.1007/s00454-021-00297-1"
     type: paper
     relationship: background
-    note: "Theorems 1.1 and 1.2 and Lemma 1.10 supply the large-order reduction, corner bound and conjugacy conditions for the geometric argument."
+    note: "Theorems 1.1 and 1.2 and Lemma 1.10 give the large-order reduction, corner bound and conjugacy conditions."
 
 related_formalizations: []
 
 status:
   scope: >-
-    The finite angle search, integer obstructions, derivation of the
-    obstructions from the real sine and area equation, the sector tilings and
-    their angles, and the polygon area are formalized. The Euclidean
-    classification assumes GeometricAngleReduction and DecagonMarkedSide.
+    The classification statement covers arbitrary finite congruent triangular
+    tilings, including T-junctions and multiple tile angles at a polygon corner.
+    The source contains proof drafts for all allowed polygon orders.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -57,99 +54,230 @@ status:
 automation:
   methods:
     - method: agent
-      models: ["GPT-6"]
-      framework: "ChatGPT"
-      tool_setup: "Lean proof drafting and exact arithmetic replays in Python and SymPy."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "hosted compute"
-      prompting_notes: "Develop a Lean proof of the finite reductions and state the geometric hypotheses explicitly."
-    - method: agent
-      models: ["GPT-6"]
-      framework: "Codex"
-      tool_setup: "Lean and Mathlib, arithmetic replay scripts, Comparator, and the formalize-math-paper workflow."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local machine"
-      prompting_notes: "Compile and verify the formal development and prepare the Palomar package."
-  spend_usd: "not tracked"
-  notes: "See docs/CREDITS.md for the proof development and verification workflow."
+      tool_setup: "Lean, Mathlib, Comparator and exact arithmetic replays in Python and C++."
+  notes: "Proof development and verification are described in docs/CREDITS.md."
 
 fidelity:
   divergences: >-
-    The manuscript states the unrestricted geometric classification. The Lean
-    statement assumes the reduction of a nonstandard tiling to rational angle
-    and vertex-count data and a longer edge along one side of the exceptional
-    decagon. The finite search uses
-    integer separating directions for the balance condition that the Python
-    checker tests by planar cone membership. The manuscript derives the
-    quadratic equations in a real cyclotomic power basis, and Lean certifies those
-    rows by weighted sums at complex roots of unity.
+    The uniqueness statement excludes the triangle, square and regular hexagon.
+    The finite search uses integer separating directions for the vertex balance
+    check. Weighted sums at complex roots of unity certify the boundary rows.
 
 review:
   status: "self-assessed"
   reviewers: []
-  notes: "Statement comparison with the manuscript and exact arithmetic replays of the finite data."
+  notes: "The proof drafts are subject to Lean verification and independent mathematical review."
 
 alignment:
   namespace: "RegularPolygonTiling"
   statements:
+    - source: "Full congruent-triangle spectrum conjectured after Laczkovich 2012 Theorem 3.4"
+      lean: "RegularPolygonTiling.regular_polygon_classification"
+      module: "Palomar.Solution"
+      status: "proof draft"
     - source: "Bounding the list of shapes"
       lean: "RegularPolygonTiling.angleAlternatives"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "The stated angle and vertex-count conditions restrict the triples to the standard shapes, the tip, and the explicit catalogue."
-    - source: "Bounding the list of shapes"
+      status: "proof draft"
+    - source: "The seventeen remaining angle triples"
       lean: "RegularPolygonTiling.catalogueSize"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "The finite catalogue has the specified cardinality and distinct keys."
-    - source: "The boundary and area test"
+      status: "proof draft"
+    - source: "The boundary and area test; four remaining configurations"
       lean: "RegularPolygonTiling.noBoundaryCounts"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "The listed systems exclude the boundary counts with the stated decagon condition."
+      status: "proof draft"
     - source: "The boundary and area test"
       lean: "RegularPolygonTiling.noTrigonometricCounts"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "Weighted sums of primitive-root evaluations yield the integral obstructions from the real sine and area equation."
-    - source: "Published reductions"
+      status: "proof draft"
+    - source: "The two sector shapes are distinct"
       lean: "RegularPolygonTiling.sectorShapesDistinct"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "The full sector is acute and the half sector has a right angle."
+      status: "proof draft"
+    - source: "Published reductions, Laczkovich 2012, Lemma 3.5"
+      lean: "RegularPolygonTiling.tipShapeImpossible"
+      module: "Palomar.Solution"
+      status: "proof draft"
     - source: "The centre fan and its bisected sectors"
       lean: "RegularPolygonTiling.sectorTileCounts"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "Exact dissections use n full sectors or 2n half sectors for every n at least three."
+      status: "proof draft"
     - source: "Realization of the canonical triangles"
       lean: "RegularPolygonTiling.canonicalRealizes"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "The two angle triples are identified with the concrete tiling prototypes."
+      status: "proof draft"
     - source: "Area of the unit-circumradius regular polygon"
       lean: "RegularPolygonTiling.polygon_area"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "Lebesgue area of the finite fan follows from determinant area and finite additivity."
-    - source: "Geometric exclusion of the catalogue entries"
+      status: "proof draft"
+    - source: "Sixteen exceptional triples cannot tile"
       lean: "RegularPolygonTiling.exceptional_impossible_except_decagon"
       module: "Palomar.Solution"
-      status: "proved"
-      note: "This is a geometric non-realizability result for any finite tiling, including those with T-junctions."
+      status: "proof draft"
     - source: "Reduction of the remaining global classification"
       lean: "RegularPolygonTiling.classification_up_to_decagon"
       module: "Palomar.Solution"
-      status: "conditional"
-      note: "Under the angle reduction, every remaining noncanonical possibility is the (1,2,7)/10 decagon."
-    - source: "Claim"
+      status: "proof draft"
+    - source: "The boundary and area test and the exceptional decagon"
+      lean: "RegularPolygonTiling.exceptional_impossible"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Claim and published reductions"
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Palomar.Solution"
-      status: "conditional"
-      note: "The classification assumes the angle reduction and the marked decagon boundary side."
+      status: "proof draft"
+    - source: "Bounding the list of shapes, local angle counts"
+      lean: "RegularPolygonTiling.labelled_vertex_weights"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Claim and published reductions"
+      lean: "RegularPolygonTiling.classification_of_published_angle_laws"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Laczkovich 1998, Lemma 10, convex regular-polygon case"
+      lean: "RegularPolygonTiling.irregular_incidence_rank"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Laczkovich 2012, Lemma 3.2, allowed orders"
+      lean: "RegularPolygonTiling.irregular_angles_rational"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Claim and published reductions"
+      lean: "RegularPolygonTiling.classification_of_geometric_laws"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Signs of conjugated area products"
+      lean: "RegularPolygonTiling.area_conjugate_sign"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Two-angle cap from corner fractions"
+      lean: "RegularPolygonTiling.corner_cap_of_galois"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification assuming the finite corner cap"
+      lean: "RegularPolygonTiling.classification_of_corner_cap"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification assuming finite corner fractional-part equations"
+      lean: "RegularPolygonTiling.classification_of_corner_fractions"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Local equations of a regular tiling"
+      lean: "RegularPolygonTiling.unpaired_vertex_angle"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Laczkovich 2012, proof of Theorem 3.4(ii)"
+      lean: "RegularPolygonTiling.regular_sides_incommensurable"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Regular-tiling classification from the side-length alternative"
+      lean: "RegularPolygonTiling.regular_classification_of_metric"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification from regular side lengths, large orders and finite corner cap"
+      lean: "RegularPolygonTiling.classification_of_metric_and_corner_cap"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Local vertices of regular dissections"
+      lean: "RegularPolygonTiling.regular_exceptional_vertices"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Cyclotomic area certificates for the finite orders"
+      lean: "RegularPolygonTiling.extra_area_impossible"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Finite irregular classification in labelled angle notation"
+      lean: "RegularPolygonTiling.finite_labelled_irregular_canonical"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Irregular tilings at the orders in finiteOrders"
+      lean: "RegularPolygonTiling.finite_irregular_classification"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification at the orders in finiteOrders assuming the regular-tiling law"
+      lean: "RegularPolygonTiling.classification_of_finite_order"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification from the metric and large-order angle laws"
+      lean: "RegularPolygonTiling.classification_of_metric_and_large_order"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Commensurable paired sides are equal in every actual regular dissection"
+      lean: "RegularPolygonTiling.paired_sides_equal_of_ratio"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "The regular metric law from marked-side routes and ordered local fans"
+      lean: "RegularPolygonTiling.regular_metric_of_extremal_routing"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification from extremal-side routing and the large-order angle theorem"
+      lean: "RegularPolygonTiling.classification_of_routing_and_large_order"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Cyclotomic area certificates at order 60"
+      lean: "RegularPolygonTiling.large_area_impossible"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Fractional-part angle sum from conjugated area signs"
+      lean: "RegularPolygonTiling.area_residue_sum"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Residue descent for a corner occupied by one tile angle"
+      lean: "RegularPolygonTiling.CornerArithmetic.single_corner_isosceles"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Residue descent for the central angle"
+      lean: "RegularPolygonTiling.CornerArithmetic.central_angle_isosceles"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Finite gap identified after Laczkovich 2012 Theorem 3.4"
+      lean: "RegularPolygonTiling.irregular_classification_to_420"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Finite classification and the Laczkovich 2012 large-order theorem"
+      lean: "RegularPolygonTiling.classification_with_2012_large_orders"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Directed marked-side graph in an actual regular dissection"
+      lean: "RegularPolygonTiling.geometric_extremal_routing"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Regular side-length alternative"
+      lean: "RegularPolygonTiling.regular_metric_law"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Regular tilings at every allowed order"
+      lean: "RegularPolygonTiling.regular_tiling_angle_law"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification for every allowed order through 420"
+      lean: "RegularPolygonTiling.classification_to_420"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "All orders using the 2012 theorem above 420"
+      lean: "RegularPolygonTiling.classification_from_2012_tail"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Uniform two-angle bound above 420 from the corner conjugacy equations"
+      lean: "RegularPolygonTiling.CornerArithmetic.cap_above_420"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "The half-corner templates with small angle 2π/(3n) or 4π/(3n)"
+      lean: "RegularPolygonTiling.CornerArithmetic.thirds_half_impossible"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification assuming the corner bound at one vertex above 420"
+      lean: "RegularPolygonTiling.classification_from_one_large_corner"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Classification assuming the conjugacy equation at one vertex above 420"
+      lean: "RegularPolygonTiling.classification_from_one_large_galois_corner"
+      module: "Palomar.Solution"
+      status: "proof draft"
+    - source: "Regular tilings have the centre-fan angles at every allowed order"
+      lean: "RegularPolygonTiling.regular_center_shape"
+      module: "Palomar.Solution"
+      status: "proof draft"
 
-acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."
+acknowledgements: "Lean, Mathlib, and the geometric results of Miklós Laczkovich."

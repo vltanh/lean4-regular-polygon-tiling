@@ -2,6 +2,16 @@ module
 
 public import RegularPolygonTiling.Catalogue
 public import RegularPolygonTiling.Classification
+public import RegularPolygonTiling.FirstCornerConjugacy
+public import RegularPolygonTiling.BoundedOrders
+public import RegularPolygonTiling.HalfCornerTemplates
+public import RegularPolygonTiling.OneCornerLaw
+public import RegularPolygonTiling.ExtraAreaObstructions
+public import RegularPolygonTiling.PolygonSideFans
+public import RegularPolygonTiling.UniformCornerCap
+public import RegularPolygonTiling.ThirdsHalf
+public import RegularPolygonTiling.RegularMetric
 public import RegularPolygonTiling.TrigonometricArea
-public import RegularPolygonTiling.DecagonEdge
 public import RegularPolygonTiling.PolygonArea
+public import RegularPolygonTiling.DecagonIncidence
+public import RegularPolygonTiling.CornerLaws

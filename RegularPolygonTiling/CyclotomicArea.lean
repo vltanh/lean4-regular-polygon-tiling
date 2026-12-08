@@ -44,7 +44,8 @@ end Area
 
 namespace Area
 
-private theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
+/-- The scalar has rational coefficients, so its vanishing is independent of the primitive root. -/
+theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
     (hz : IsPrimitiveRoot z (order k)) (hy : IsPrimitiveRoot y (order k))
     (h : scalar k m u v w z = 0) : scalar k m u v w y = 0 := by
   let p := scalar k m u v w (Polynomial.X : Polynomial ℚ)
@@ -59,13 +60,13 @@ private theorem scalar_conjugate {k m u v w} {z y : ℂ} (hd : 0 < order k)
 
 /-- Sparse integer polynomials. Repeated powers are allowed, so multiplication
 only needs a Cartesian product. -/
-private abbrev Sparse := List (ℕ × ℤ)
+abbrev Sparse := List (ℕ × ℤ)
 
 private def value (z : ℂ) : Sparse → ℂ
   | [] => 0
   | (j,c) :: p => (c : ℂ)*z^j + value z p
 
-private def product (p q : Sparse) : Sparse :=
+def product (p q : Sparse) : Sparse :=
   p.flatMap fun t => q.map fun s => (t.1+s.1,t.2*s.2)
 
 private theorem value_append (z : ℂ) (p q : Sparse) :
@@ -95,7 +96,7 @@ private theorem value_product (z : ℂ) (p q : Sparse) :
     ring
 
 /-- Sum of coefficients at multiples of d, including exponent zero. -/
-private def cyclic (d : ℕ) : Sparse → ℤ
+def cyclic (d : ℕ) : Sparse → ℤ
   | [] => 0
   | (j,c) :: p => (if d ∣ j then c else 0) + cyclic d p
 
@@ -122,9 +123,9 @@ private theorem cyclic_trace {d : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z d) (p :
       ring
     · simp [h]
 
-private def binomial (d j : ℕ) : Sparse := [(j,1),(d-j,-1)]
+def binomial (d j : ℕ) : Sparse := [(j,1),(d-j,-1)]
 
-private def columns (k : Key) : Fin 7 → Sparse :=
+def columns (k : Key) : Fin 7 → Sparse :=
   let d := order k
   let j := d / k.sides
   let x := binomial d (index k k.a)
@@ -138,7 +139,7 @@ private def columns (k : Key) : Fin 7 → Sparse :=
 private def monomials (m : ℕ) (u v w : ℤ) : Fin 7 → ℤ :=
   ![(m : ℤ),u^2,2*u*v,2*u*w,v^2,2*v*w,w^2]
 
-private def entries (r : Row) : Fin 7 → ℤ := ![0,r.aa,r.ab,r.ac,r.bb,r.bc,r.cc]
+def entries (r : Row) : Fin 7 → ℤ := ![0,r.aa,r.ab,r.ac,r.bb,r.bc,r.cc]
 
 private theorem expand_scalar (k : Key) (m : ℕ) (u v w : ℤ) (z : ℂ) :
     ∑ j : Fin 7, (monomials m u v w j : ℂ) * value z (columns k j) =
@@ -146,7 +147,7 @@ private theorem expand_scalar (k : Key) (m : ℕ) (u v w : ℤ) (z : ℂ) :
   simp [Fin.sum_univ_succ, monomials, columns, value_product, binomial, value, scalar, sine]
   ring
 
-private def mask : List ℕ → Sparse
+def mask : List ℕ → Sparse
   | [] => [(0,1)]
   | e::es => product [(0,1),(e,-1)] (mask es)
 
@@ -162,17 +163,17 @@ private theorem mask_zero {d i : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z d)
     · subst a; simp [value, hp]
     · rw [ih h, mul_zero]
 
-private structure RowWitness where
+structure RowWitness where
   weight : Sparse
   multiplier : ℤ
 
-private structure Table where
+structure Table where
   excluded : List ℕ
   witnesses : List RowWitness
 
-private def weighed (es : List ℕ) (c : RowWitness) := product c.weight (mask es)
+def weighed (es : List ℕ) (c : RowWitness) := product c.weight (mask es)
 
-private def paired {α β} (p : α → β → Bool) : List α → List β → Bool
+def paired {α β} (p : α → β → Bool) : List α → List β → Bool
   | [], _ => true
   | _::_, [] => false
   | a::as, b::bs => p a b && paired p as bs
@@ -190,11 +191,11 @@ private theorem paired_get {α β} {p : α → β → Bool} {xs : List α} {ys :
       · exact ⟨y,hxy⟩
       · exact ih (ys := ys) hrest ht
 
-private def rowOK (k : Key) (es : List ℕ) (r : Row) (c : RowWitness) : Bool :=
+def rowOK (k : Key) (es : List ℕ) (r : Row) (c : RowWitness) : Bool :=
   decide (c.multiplier ≠ 0 ∧ ∀ j : Fin 7,
     cyclic (order k) (product (weighed es c) (columns k j)) = c.multiplier * entries r j)
 
-private def tableOK (r : Record) (t : Table) : Bool :=
+def tableOK (r : Record) (t : Table) : Bool :=
   (decide (0 < order r.key) &&
     ((List.range (order r.key)).all fun i =>
       decide (i.Coprime (order r.key)) || t.excluded.any fun e => decide (order r.key ∣ i*e))) &&
@@ -241,11 +242,10 @@ set_option maxRecDepth 65536 in
 set_option maxHeartbeats 0 in
 private theorem all_tables : paired tableOK records tables = true := by decide
 
-/-- All rows, including the three pentagons and the exceptional decagon, follow
-from the single area equation at any one primitive root. -/
-theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
-    (hi : CyclotomicIdentity r.key u v w) : ∀ row ∈ r.rows, row.eval u v w = 0 := by
-  obtain ⟨t,ht⟩ := paired_get all_tables hr
+/-- A checked Fourier certificate sends each row to zero for every integer
+solution of the cyclotomic boundary-area equation. -/
+theorem rows_of_checked_table (r : Record) (t : Table) (ht : tableOK r t = true)
+    (u v w : ℤ) (hi : CyclotomicIdentity r.key u v w) : ∀ row ∈ r.rows, row.eval u v w = 0 := by
   obtain ⟨hbase,hrows⟩ := Bool.and_eq_true_iff.mp ht
   obtain ⟨hpos,hcover⟩ := Bool.and_eq_true_iff.mp hbase
   have hd : 0 < order r.key := of_decide_eq_true hpos
@@ -290,6 +290,13 @@ theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
   have hdn : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   have hcn : (c.multiplier : ℂ) ≠ 0 := by exact_mod_cast hcm
   exact_mod_cast (mul_eq_zero.mp hsum).resolve_left (mul_ne_zero hdn hcn)
+
+/-- All rows, including the three pentagons and the exceptional decagon, follow
+from the single area equation at any one primitive root. -/
+theorem rows_of_identity (r : Record) (hr : r ∈ records) (u v w : ℤ)
+    (hi : CyclotomicIdentity r.key u v w) : ∀ row ∈ r.rows, row.eval u v w = 0 := by
+  obtain ⟨t,ht⟩ := paired_get all_tables hr
+  exact rows_of_checked_table r t ht u v w hi
 
 end Area
 end RegularPolygonTiling
