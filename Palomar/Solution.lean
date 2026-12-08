@@ -57,20 +57,52 @@ theorem sectorShapesDistinct (n : ℕ) (hn : AllowedOrder n) :
     ¬ (central n).Perm (halfCentral n) := by
   exact shapes_distinct n hn
 
-/-- The Euclidean classification, conditional on the geometric reduction
-for actual tilings, the edge and total-area formulas, and the two sector constructions. -/
-theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (boundaryReduction : GeometricBoundaryData) (sectors : SectorConstructions)
-    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
-  refine classification angleReduction ?_ sectors n s hn
-  intro r hr s hperm htiles
+/-- The catalogue entries other than the exceptional decagon cannot tile their polygons. -/
+theorem exceptional_impossible_except_decagon (k : Key) (hk : k ∈ exceptionalKeys)
+    (hne : k ≠ decagonKey) : ¬ Realizes k.sides k.angles := by
+  intro h
+  obtain ⟨t,ht,hperm,hT⟩ := h
+  have horders : exceptionalKeys.all (fun a => decide (3 ≤ a.sides)) = true := by decide
+  have hn : 3 ≤ k.sides := of_decide_eq_true (List.all_eq_true.mp horders k hk)
+  obtain ⟨u,v,w,hu,hv,hw,hpos,chord⟩ := firstSide_counts k hn t ht hperm hT
+  obtain ⟨m,hm,area⟩ := tiles_sine_area k hn t ht hperm hT
+  have hdata : Area.SideAndAreaData k u v w :=
+    ⟨m,t.sineScale,hm,(t.sineScale_spec ht).1,chord,area⟩
+  exact noTrigonometricCounts k hk u v w hu hv hw hpos (fun h => (hne h).elim)
+    (Area.trigonometric_of_side_area k u v w hdata)
+
+/-- Under the angle reduction, the exceptional decagon is the only noncanonical possibility. -/
+theorem classification_up_to_decagon (angleReduction : GeometricAngleReduction)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (ht : Realizes n s) :
+    Canonical n s ∨ (n = 10 ∧ decagonKey.angles.Perm s) := by
+  classical
+  by_cases h : Canonical n s
+  · exact Or.inl h
+  obtain ⟨r,hr,hs,hp⟩ := record_of_noncanonical angleReduction n s hn ht h
   have hk : r.key ∈ exceptionalKeys := by
-    rw [keys_from_records]
-    exact List.mem_map.mpr ⟨r, hr, rfl⟩
-  obtain ⟨u, v, w, hu, hv, hw, hnz, hdec, hdata⟩ :=
-    boundaryReduction r.key hk s hperm htiles
-  exact ⟨u, v, w, hu, hv, hw, hnz, hdec,
-    Area.rows_of_identity r hr u v w (Area.cyclotomic_of_trigonometric r hr u v w
-      (Area.trigonometric_of_side_area r.key u v w hdata))⟩
+    rw [keys_from_records]; exact List.mem_map.mpr ⟨r,hr,rfl⟩
+  by_cases hd : r.key = decagonKey
+  · exact Or.inr ⟨by simpa only [hd,decagonKey] using hs.symm,by simpa only [hd] using hp⟩
+  · obtain ⟨t,ht',hts,hT⟩ := ht
+    exact (exceptional_impossible_except_decagon r.key hk hd
+      ⟨t,ht',hts.trans hp.symm,by simpa [hs] using hT⟩).elim
+
+/-- The Euclidean classification for unrestricted congruent tilings, given the
+geometric angle reduction and the special decagon boundary incidence. -/
+theorem conditionalClassification (angleReduction : GeometricAngleReduction)
+    (decagon : DecagonMarkedSide)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  rcases classification_up_to_decagon angleReduction n s hn ht with h|⟨rfl,hp⟩
+  · exact h
+  obtain ⟨t,hti,hshape,hT⟩ := ht
+  have perm := hshape.trans hp.symm
+  obtain ⟨u,v,w,hu,hv,hw,hlong,hchord⟩ := decagon_long_counts decagon t hti perm hT
+  obtain ⟨m,hm,harea⟩ := tiles_sine_area decagonKey (by decide) t hti perm hT
+  have hdata : Area.SideAndAreaData decagonKey u v w :=
+    ⟨m,t.sineScale,hm,(t.sineScale_spec hti).1,hchord,harea⟩
+  exact (noTrigonometricCounts decagonKey (by decide) u v w hu hv hw (by omega) (fun _ => hlong)
+    (Area.trigonometric_of_side_area decagonKey u v w hdata)).elim
 
 end RegularPolygonTiling

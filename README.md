@@ -7,10 +7,10 @@ gives an isosceles triangle. Bisecting each of these sectors from the center giv
 Miklós Laczkovich conjectured that these are the only similarity classes for every regular polygon
 other than the equilateral triangle, square and regular hexagon.
 
-The Lean formalization proves a finite classification of angle candidates and rules out the exceptional
-candidates by a boundary-length and area equation. The Euclidean classification is conditional on
-deriving the angle constraints and boundary data from a geometric tiling, and on verifying the
-angles and tiling properties of the sector constructions.
+The Lean formalization constructs both tilings, computes the polygon area, and rules out the
+exceptional candidates apart from the triangle with angles 18°, 36° and 126° in the decagon.
+The full classification assumes the reduction from actual tilings to rational angle data and
+the existence of a longer boundary tile edge in a putative tiling of that decagon.
 [Proof manuscript](docs/paper/regular-polygon-tilings.md)
 
 ## Definitions
@@ -32,7 +32,7 @@ as the library. [Solution](Palomar/Solution.lean) supplies their proofs.
 
 ```lean
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (boundaryReduction : GeometricBoundaryData) (sectors : SectorConstructions)
+    (decagon : DecagonMarkedSide)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s
 ```
 
@@ -43,16 +43,17 @@ theorem conditionalClassification (angleReduction : GeometricAngleReduction)
 | `noBoundaryCounts` | The listed quadratic systems rule out nonnegative integer side counts of positive total, subject to the longer-edge condition in the exceptional decagon. |
 | `noTrigonometricCounts` | The real sine and area equation rules out those counts under the same decagon condition. |
 | `sectorShapesDistinct` | The sector is acute and its half has a right angle, so their angle triples are distinct. |
-| `conditionalClassification` | Under the geometric hypotheses, a triangle shape tiles the polygon exactly when it is a sector or half-sector shape. |
+| `sectorTileCounts` | The central fan has `n` congruent tiles and its midpoint subdivision has `2n`. |
+| `canonicalRealizes` | Both canonical triples are realized by congruent tilings for every `n ≥ 3`. |
+| `polygon_area` | The area of the regular polygon of circumradius one is `n sin(2π/n)/2`. |
+| `exceptional_impossible_except_decagon` | An actual tiling cannot realize a catalogue entry other than the exceptional decagon. |
+| `classification_up_to_decagon` | Under the angle reduction, the exceptional decagon is the only noncanonical possibility. |
+| `conditionalClassification` | Under the angle reduction and the marked decagon side hypothesis, a triangle shape tiles the polygon exactly when it is a sector or half-sector shape. |
 
-The hypotheses of `conditionalClassification` have the following content.
-
-- `GeometricAngleReduction` takes a nonstandard tiling to a normalized rational triple at an order
-  in `finiteOrders`. It includes the angle-count and conjugacy conditions and the exclusion of the tip.
-- `GeometricBoundaryData` gives whole-side counts, the squared chord and total-area formulas, and
-  a boundary side with a longer tile edge for the exceptional decagon.
-- `SectorConstructions` gives the angle triples and tilings of the explicit sector and half-sector
-  prototypes.
+`GeometricAngleReduction` takes a nonstandard tiling to a normalized rational triple at an order
+in `finiteOrders`. It includes the angle-count and conjugacy conditions and the exclusion of the
+tip. `DecagonMarkedSide` supplies an actual tile whose intersection with a decagon side is longer
+than its shortest edge.
 
 ## How the proof works
 
@@ -64,12 +65,18 @@ corner counts, conjugacy and integer linear inequalities on the vertex counts. L
 search in batches indexed by polygon order and the residue of one witness count.
 [Angle search](RegularPolygonTiling/AngleSearch.lean)
 
+The sector fan gives exact coverage and pairwise disjoint interiors. Splitting each sector
+at its side midpoint gives the right triangles. A supporting line along a polygon side
+meets a tile in a whole edge or in a set of length zero. Summing those edge lengths gives
+the polygon side length. [Sector fan](RegularPolygonTiling/SectorFan.lean),
+[supporting edges](RegularPolygonTiling/SupportingEdges.lean)
+
 For each remaining candidate, the law of sines expresses all tile sides as a common scale times
 the sines of the tile angles. Eliminating that scale from the chord and area formulas gives an
 equation in the boundary counts. Expressing the sines at a primitive root of unity and summing
 weighted conjugates gives quadratic equations with integer coefficients. Exact row combinations
-then contradict the nonnegative side counts, with a separate longer-edge argument for the exceptional
-decagon. [Trigonometric reduction](RegularPolygonTiling/TrigonometricArea.lean),
+then contradict the nonnegative side counts. In the exceptional decagon the marked edge
+forces a positive count of a longer side. [Trigonometric reduction](RegularPolygonTiling/TrigonometricArea.lean),
 [cyclotomic rows](RegularPolygonTiling/CyclotomicArea.lean),
 [integer obstructions](RegularPolygonTiling/Obstructions.lean)
 
@@ -121,7 +128,11 @@ RegularPolygonTiling/        Definitions and proofs
   TrigonometricArea.lean      The sine equation and its reduction to roots of unity
   CyclotomicArea.lean         Derivation of the integer coefficient rows
   Obstructions.lean          Contradictions for the boundary counts
-  Geometry.lean               Distinctness of the sector shapes
+  SectorFan.lean              The sector tilings and their exact tile counts
+  SectorAngles.lean           The canonical angle triples
+  TilingArea.lean             Triangle areas and area additivity
+  SupportingEdges.lean        Decomposition into whole boundary edges
+  DecagonEdge.lean            The marked side of the exceptional decagon
   Classification.lean         The conditional geometric argument
 docs/paper/                  Proof manuscript
 scripts/                     Axiom audit, definition sync and arithmetic replays

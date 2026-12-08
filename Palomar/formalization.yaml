@@ -11,10 +11,11 @@ project:
     turn the real sine and area identity into integer quadratic equations
     that exclude the boundary counts.
 
-    The Euclidean classification into sectors and half sectors is conditional
-    on the reduction from tilings to rational angle data, the boundary and
-    area formulas for actual tilings, and the angle and tiling properties of
-    the sector constructions.
+    The sector and half-sector constructions give explicit congruent tilings
+    and the area of the regular polygon. A geometric obstruction excludes
+    every catalogue entry apart from the exceptional decagon. The full
+    classification assumes the reduction to rational angle data and the
+    existence of a longer boundary tile edge in that decagon.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -46,9 +47,9 @@ related_formalizations: []
 status:
   scope: >-
     The finite angle search, integer obstructions, derivation of the
-    obstructions from the real sine and area equation, and distinctness of the
-    sector shapes are formalized. The Euclidean classification assumes
-    GeometricAngleReduction, GeometricBoundaryData and SectorConstructions.
+    obstructions from the real sine and area equation, the sector tilings and
+    their angles, and the polygon area are formalized. The Euclidean
+    classification assumes GeometricAngleReduction and DecagonMarkedSide.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -80,8 +81,8 @@ fidelity:
   divergences: >-
     The manuscript states the unrestricted geometric classification. The Lean
     statement assumes the reduction of a nonstandard tiling to rational angle
-    and vertex-count data, whole-side counts with the chord and total-area formulas, and the angles
-    and tiling properties of the two sector prototypes. The finite search uses
+    and vertex-count data and a longer edge along one side of the exceptional
+    decagon. The finite search uses
     integer separating directions for the balance condition that the Python
     checker tests by planar cone membership. The manuscript derives the
     quadratic equations in a real cyclotomic power basis, and Lean certifies those
@@ -120,10 +121,35 @@ alignment:
       module: "Palomar.Solution"
       status: "proved"
       note: "The full sector is acute and the half sector has a right angle."
+    - source: "The centre fan and its bisected sectors"
+      lean: "RegularPolygonTiling.sectorTileCounts"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "Exact dissections use n full sectors or 2n half sectors for every n at least three."
+    - source: "Realization of the canonical triangles"
+      lean: "RegularPolygonTiling.canonicalRealizes"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "The two angle triples are identified with the concrete tiling prototypes."
+    - source: "Area of the unit-circumradius regular polygon"
+      lean: "RegularPolygonTiling.polygon_area"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "Lebesgue area of the finite fan follows from determinant area and finite additivity."
+    - source: "Geometric exclusion of the catalogue entries"
+      lean: "RegularPolygonTiling.exceptional_impossible_except_decagon"
+      module: "Palomar.Solution"
+      status: "proved"
+      note: "This is a geometric non-realizability result for any finite tiling, including those with T-junctions."
+    - source: "Reduction of the remaining global classification"
+      lean: "RegularPolygonTiling.classification_up_to_decagon"
+      module: "Palomar.Solution"
+      status: "conditional"
+      note: "Under the angle reduction, every remaining noncanonical possibility is the (1,2,7)/10 decagon."
     - source: "Claim"
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Palomar.Solution"
       status: "conditional"
-      note: "The classification takes the angle reduction, boundary data and sector constructions as explicit hypotheses."
+      note: "The classification assumes the angle reduction and the marked decagon boundary side."
 
 acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

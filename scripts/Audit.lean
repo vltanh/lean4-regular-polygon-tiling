@@ -9,9 +9,17 @@ import all RegularPolygonTiling.Certificate
 import all RegularPolygonTiling.Classification
 import all RegularPolygonTiling.CyclotomicArea
 import all RegularPolygonTiling.Data
+import all RegularPolygonTiling.DecagonEdge
 import all RegularPolygonTiling.Defs
+import all RegularPolygonTiling.FanGeometry
+import all RegularPolygonTiling.FirstPolygonSide
 import all RegularPolygonTiling.Geometry
 import all RegularPolygonTiling.Obstructions
+import all RegularPolygonTiling.PolygonArea
+import all RegularPolygonTiling.SectorAngles
+import all RegularPolygonTiling.SectorFan
+import all RegularPolygonTiling.SupportingEdges
+import all RegularPolygonTiling.TilingArea
 import all RegularPolygonTiling.TrigonometricArea
 
 /-! Check the axioms of every declaration in the library and Solution, including private

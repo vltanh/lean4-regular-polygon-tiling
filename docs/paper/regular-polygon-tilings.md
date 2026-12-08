@@ -2,7 +2,44 @@
 
 **Claim.** For every integer \(N\ge 3\) other than \(3,4,6\), exactly two similarity classes of triangles can tile the regular \(N\)-gon by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each resulting isosceles triangle from the center gives the second. Arbitrary numbers of tiles and vertices on the sides of adjoining tiles are allowed.
 
-Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof below combines published reductions with an exact finite computation. The companion checker uses Python and SymPy. The corresponding Lean theorem takes the geometric reductions and the sector constructions as hypotheses.
+Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof combines published reductions with an exact finite computation. In Lean, the classification assumes the reduction to rational angle data and the existence of a longer boundary edge in the exceptional decagon.
+
+## Sector construction, area and boundary lengths
+
+Write \(v_i=(\cos(2\pi i/n),\sin(2\pi i/n))\) and let \(e_i\) be the unit vector
+pointing to the midpoint of the arc from \(v_i\) to \(v_{i+1}\). Every vertex
+satisfies \(e_i\cdot v_j\leq \cos(\pi/n)\), with equality at both endpoints of
+the chord. The centre belongs to the polygon because the sum of the unit-circle
+vertices vanishes. Given a point of the convex hull, choose \(i\) maximizing
+\(e_i\cdot x\). The two neighboring normals give
+\(\det(v_i,x)\geq0\) and \(\det(x,v_{i+1})\geq0\). Dividing by
+\(\det(v_i,v_{i+1})=\sin(2\pi/n)>0\) gives its two nonnegative coordinates in
+that sector. The supporting chord bounds their sum by one. Interiors belonging
+to different maximizers can meet only if two distinct linear functionals agree
+on an open set, which is impossible. The sectors therefore form a tiling with
+exactly \(n\) pieces. A sector splits along the median according to which of
+the two coordinates is larger. This gives the tiling with exactly \(2n\) pieces.
+The cosine law at the three Cartesian vertices identifies the two angle triples.
+
+A triangle has Lebesgue area equal to half the absolute determinant of its edge
+vectors. The boundaries of finitely many triangles have area zero. Applying
+additivity to the fan gives \(n\sin(2\pi/n)/2\) for the polygon of circumradius
+one. Applying additivity to a general tiling gives its tile count times the
+prototype area. The common sine-rule scale is the product of its three side
+lengths divided by twice its area. A polygon edge is an exposed face of its
+convex hull. Intersecting each tile
+with its supporting line gives a whole tile edge, a vertex, or the empty set.
+If two exposed tile edges overlapped in positive length, a separating linear
+functional for the two open triangle interiors would be constant along their
+common line. Its normal would be proportional to the supporting normal, even
+though both triangles lie on the same side, a contradiction. Pulling back
+along the affine parametrization of the polygon side therefore partitions
+the unit interval up to finitely many endpoints. Adding lengths gives integer
+counts for whole tile sides. Combined with the area obstruction this rules out
+the exceptional catalogue apart from the decagon triple. For that triple,
+`DecagonMarkedSide` supplies a tile with a segment longer than the shortest
+side of the prototype on one polygon edge. Including that tile in the length
+sum forces a positive count for a longer side.
 
 ## Published reductions
 

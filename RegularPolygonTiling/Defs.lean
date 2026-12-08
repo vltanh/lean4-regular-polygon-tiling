@@ -145,6 +145,12 @@ def polygon (n : ℕ) : Set Point := convexHull ℝ (Set.range (fun i : Fin n =>
   let arg := 2 * Real.pi * (i.val : ℝ) / (n : ℝ)
   (Real.cos arg, Real.sin arg)))
 
+/-- A congruent dissection of the regular n-gon using exactly m labelled triangles. -/
+def TilesWithCount (n m : ℕ) (prototype : Triangle) : Prop :=
+  ∃ pieces : Fin m → Triangle, (∀ i, (pieces i).congruent prototype) ∧
+    (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) ∧
+    (⋃ i, (pieces i).region) = polygon n
+
 /-- A finite nonempty cover by congruent closed triangles with disjoint interiors. -/
 def Tiles (n : ℕ) (prototype : Triangle) : Prop :=
   ∃ (m : ℕ) (_ : 0 < m) (pieces : Fin m → Triangle),
@@ -190,14 +196,6 @@ noncomputable def sectorPrototype (n : ℕ) : Triangle :=
 noncomputable def halfSectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)
   ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
-
-/-- The two specified prototypes have the indicated angles and each tiles the
-polygon by congruent copies. The two tiling witnesses include exact coverage
-and disjoint interiors as in `Tiles`. -/
-def SectorConstructions : Prop :=
-  ∀ n, AllowedOrder n →
-    (sectorPrototype n).angles.Perm (central n) ∧ Tiles n (sectorPrototype n) ∧
-    (halfSectorPrototype n).angles.Perm (halfCentral n) ∧ Tiles n (halfSectorPrototype n)
 
 /-- The exceptional decagon has angles π/10, 2π/10 and 7π/10. -/
 def decagonKey : Key := ⟨10,1,2,7,10⟩
@@ -268,13 +266,33 @@ def SideAndAreaData (k : Key) (u v w : ℤ) : Prop :=
 
 end Area
 
-/-- An actual tiling of one of the exceptional shapes supplies a polygon edge
-partitioned into whole tile sides. Its counts satisfy the chord and total-area
-formulas; in the exceptional decagon the edge may be chosen to contain a
-longer tile side. -/
-def GeometricBoundaryData : Prop :=
-  ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
-      (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
+/-- Signed determinant of the two edge vectors based at the first vertex. -/
+noncomputable def Triangle.cross (t : Triangle) : ℝ :=
+  (t.q.1 - t.p.1) * (t.r.2 - t.p.2) - (t.q.2 - t.p.2) * (t.r.1 - t.p.1)
+
+/-- Euclidean length in the Cartesian coordinates of the tiling model. -/
+noncomputable def sideLength (p q : Point) : ℝ := Real.sqrt (squaredDistance p q)
+
+/-- The common side-length multiplier in the sine rule, equal to the three
+side lengths multiplied together and divided by twice the unsigned area. -/
+noncomputable def Triangle.sineScale (t : Triangle) : ℝ :=
+  sideLength t.q t.r * sideLength t.r t.p * sideLength t.p t.q / |t.cross|
+
+/-- In any putative tiling of the regular decagon by the (18°,36°,126°)
+triangle, at least one actual tile has a segment on an actual polygon side
+whose length exceeds the short side of the prototype. -/
+def DecagonMarkedSide : Prop :=
+  let v := fun j : ℕ =>
+    let a := (j:ℝ)*(2*(Real.pi/((10:ℕ):ℝ)))
+    (Real.cos a,Real.sin a)
+  ∀ (t : Triangle), t.nondegenerate → t.angles.Perm decagonKey.angles →
+    ∀ (m : ℕ) (pieces : Fin m → Triangle),
+      (∀ i, (pieces i).congruent t) →
+      (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) →
+      (⋃ i, (pieces i).region) = polygon 10 →
+      ∃ (i : Fin 10) (j : Fin m) (x y : Point),
+        (pieces j).region ∩ segment ℝ (v i.val) (v (i.val+1)) =
+          segment ℝ x y ∧ t.sineScale * Real.sin (Real.pi/10) < sideLength x y
+
 end RegularPolygonTiling
 -- END SHARED DEFINITIONS

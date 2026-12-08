@@ -5,13 +5,14 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# Rational angle candidates for triangular tilings of regular polygons
+# Congruent triangular tilings of regular polygons
 
-At the orders in `finiteOrders`, the angle and vertex-count conditions restrict
-normalized triples to the standard shapes, the isosceles tip and the explicit
-catalogue. The real sine and area identity excludes every catalogue entry.
-The Euclidean classification assumes the reduction to angle counts, the
-boundary and area formulas, and the sector constructions. Angles are in units of π.
+The conjectured shapes are the sectors of the centre fan and their halves.
+The sector tilings and polygon area are explicit. The finite angle search
+and the sine and area equation exclude the exceptional catalogue, with a
+boundary incidence hypothesis in the exceptional decagon. The full
+classification also assumes the reduction of geometric tilings to angle data.
+Angles are in units of π.
 -/
 
 -- BEGIN SHARED DEFINITIONS
@@ -155,6 +156,12 @@ def polygon (n : ℕ) : Set Point := convexHull ℝ (Set.range (fun i : Fin n =>
   let arg := 2 * Real.pi * (i.val : ℝ) / (n : ℝ)
   (Real.cos arg, Real.sin arg)))
 
+/-- A congruent dissection of the regular n-gon using exactly m labelled triangles. -/
+def TilesWithCount (n m : ℕ) (prototype : Triangle) : Prop :=
+  ∃ pieces : Fin m → Triangle, (∀ i, (pieces i).congruent prototype) ∧
+    (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) ∧
+    (⋃ i, (pieces i).region) = polygon n
+
 /-- A finite nonempty cover by congruent closed triangles with disjoint interiors. -/
 def Tiles (n : ℕ) (prototype : Triangle) : Prop :=
   ∃ (m : ℕ) (_ : 0 < m) (pieces : Fin m → Triangle),
@@ -200,14 +207,6 @@ noncomputable def sectorPrototype (n : ℕ) : Triangle :=
 noncomputable def halfSectorPrototype (n : ℕ) : Triangle :=
   let θ := 2 * Real.pi / (n : ℝ)
   ⟨(0, 0), (1, 0), ((1 + Real.cos θ) / 2, Real.sin θ / 2)⟩
-
-/-- The two specified prototypes have the indicated angles and each tiles the
-polygon by congruent copies. The two tiling witnesses include exact coverage
-and disjoint interiors as in `Tiles`. -/
-def SectorConstructions : Prop :=
-  ∀ n, AllowedOrder n →
-    (sectorPrototype n).angles.Perm (central n) ∧ Tiles n (sectorPrototype n) ∧
-    (halfSectorPrototype n).angles.Perm (halfCentral n) ∧ Tiles n (halfSectorPrototype n)
 
 /-- The exceptional decagon has angles π/10, 2π/10 and 7π/10. -/
 def decagonKey : Key := ⟨10,1,2,7,10⟩
@@ -278,21 +277,41 @@ def SideAndAreaData (k : Key) (u v w : ℤ) : Prop :=
 
 end Area
 
-/-- An actual tiling of one of the exceptional shapes supplies a polygon edge
-partitioned into whole tile sides. Its counts satisfy the chord and total-area
-formulas; in the exceptional decagon the edge may be chosen to contain a
-longer tile side. -/
-def GeometricBoundaryData : Prop :=
-  ∀ k ∈ exceptionalKeys, ∀ s, k.angles.Perm s → Realizes k.sides s →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < u+v+w ∧
-      (k = decagonKey → 0 < v+w) ∧ Area.SideAndAreaData k u v w
+/-- Signed determinant of the two edge vectors based at the first vertex. -/
+noncomputable def Triangle.cross (t : Triangle) : ℝ :=
+  (t.q.1 - t.p.1) * (t.r.2 - t.p.2) - (t.q.2 - t.p.2) * (t.r.1 - t.p.1)
+
+/-- Euclidean length in the Cartesian coordinates of the tiling model. -/
+noncomputable def sideLength (p q : Point) : ℝ := Real.sqrt (squaredDistance p q)
+
+/-- The common side-length multiplier in the sine rule, equal to the three
+side lengths multiplied together and divided by twice the unsigned area. -/
+noncomputable def Triangle.sineScale (t : Triangle) : ℝ :=
+  sideLength t.q t.r * sideLength t.r t.p * sideLength t.p t.q / |t.cross|
+
+/-- In any putative tiling of the regular decagon by the (18°,36°,126°)
+triangle, at least one actual tile has a segment on an actual polygon side
+whose length exceeds the short side of the prototype. -/
+def DecagonMarkedSide : Prop :=
+  let v := fun j : ℕ =>
+    let a := (j:ℝ)*(2*(Real.pi/((10:ℕ):ℝ)))
+    (Real.cos a,Real.sin a)
+  ∀ (t : Triangle), t.nondegenerate → t.angles.Perm decagonKey.angles →
+    ∀ (m : ℕ) (pieces : Fin m → Triangle),
+      (∀ i, (pieces i).congruent t) →
+      (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) →
+      (⋃ i, (pieces i).region) = polygon 10 →
+      ∃ (i : Fin 10) (j : Fin m) (x y : Point),
+        (pieces j).region ∩ segment ℝ (v i.val) (v (i.val+1)) =
+          segment ℝ x y ∧ t.sineScale * Real.sin (Real.pi/10) < sideLength x y
+
 end RegularPolygonTiling
 -- END SHARED DEFINITIONS
 
 namespace RegularPolygonTiling
 
-/-- At the orders in `finiteOrders`, the angle and vertex-count conditions
-force a standard shape, the isosceles tip, or a catalogue entry. -/
+/-- At the orders in `finiteOrders`, the angle and vertex-count
+conditions force a standard shape, the isosceles tip, or a listed triple. -/
 theorem angleAlternatives (k : Key) (hn : k.sides ∈ finiteOrders) (h : AngleConditions k) :
     CanonicalQ k ∨ TipShape k ∨ k ∈ exceptionalKeys := by
   sorry
@@ -309,8 +328,9 @@ theorem noBoundaryCounts (k : Key) (rows : List Row) (hk : (k, rows) ∈ boundar
     ¬ (∀ r ∈ rows, r.eval u v w = 0) := by
   sorry
 
-/-- The real boundary-length and area equation excludes nonnegative integer counts
-of positive total for every catalogue entry, subject to the decagon condition. -/
+/-- The exceptional angle triples cannot satisfy the real
+boundary-length and tile-area equation with nonnegative integer counts of
+positive total, subject to the stated longer-side condition at the decagon. -/
 theorem noTrigonometricCounts (k : Key) (hk : k ∈ exceptionalKeys)
     (u v w : ℤ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hnz : 0 < u+v+w)
     (hdec : k = decagonKey → 0 < v+w) : ¬ Area.TrigonometricIdentity k u v w := by
@@ -321,10 +341,37 @@ theorem sectorShapesDistinct (n : ℕ) (hn : AllowedOrder n) :
     ¬ (central n).Perm (halfCentral n) := by
   sorry
 
-/-- The Euclidean classification, conditional on the geometric reduction
-for actual tilings, the edge and total-area formulas, and the two sector constructions. -/
+/-- The centre fan and its midpoint subdivision use exactly n and 2n tiles. -/
+theorem sectorTileCounts (n : ℕ) (hn : 3 ≤ n) :
+    TilesWithCount n n (sectorPrototype n) ∧ TilesWithCount n (2*n) (halfSectorPrototype n) := by
+  sorry
+
+/-- Every canonical angle triple is realized by a congruent-triangle tiling
+of the regular n-gon. The construction applies also for n = 3, 4, 6. -/
+theorem canonicalRealizes (n : ℕ) (hn : 3 ≤ n) (s : List ℝ)
+    (hs : Canonical n s) : Realizes n s := by
+  sorry
+
+/-- Lebesgue area of the actual convex hull of the unit-circle vertices. -/
+theorem polygon_area (n : ℕ) (hn : 3 ≤ n) :
+    MeasureTheory.volume (polygon n) = ENNReal.ofReal ((n:ℝ)*Real.sin (2*Real.pi/(n:ℝ))/2) := by
+  sorry
+
+/-- The catalogue entries other than the exceptional decagon cannot tile their polygons. -/
+theorem exceptional_impossible_except_decagon (k : Key) (hk : k ∈ exceptionalKeys)
+    (hne : k ≠ decagonKey) : ¬ Realizes k.sides k.angles := by
+  sorry
+
+/-- Under the angle reduction, the exceptional decagon is the only noncanonical possibility. -/
+theorem classification_up_to_decagon (angleReduction : GeometricAngleReduction)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (ht : Realizes n s) :
+    Canonical n s ∨ (n = 10 ∧ decagonKey.angles.Perm s) := by
+  sorry
+
+/-- The Euclidean classification for unrestricted congruent tilings, given the
+geometric angle reduction and the special decagon boundary incidence. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (boundaryReduction : GeometricBoundaryData) (sectors : SectorConstructions)
+    (decagon : DecagonMarkedSide)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 

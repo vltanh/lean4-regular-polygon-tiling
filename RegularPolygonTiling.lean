@@ -3,3 +3,5 @@ module
 public import RegularPolygonTiling.Catalogue
 public import RegularPolygonTiling.Classification
 public import RegularPolygonTiling.TrigonometricArea
+public import RegularPolygonTiling.DecagonEdge
+public import RegularPolygonTiling.PolygonArea
