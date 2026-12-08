@@ -57,9 +57,6 @@ def halfCentral (n : ℕ) : List ℝ :=
 
 def Canonical (n : ℕ) (s : List ℝ) : Prop := s.Perm (central n) ∨ s.Perm (halfCentral n)
 
-def Key.rationals (k : Key) : List ℚ :=
-  [(k.a : ℚ)/k.denominator, (k.b : ℚ)/k.denominator, (k.c : ℚ)/k.denominator]
-
 def Key.angles (k : Key) : List ℝ := k.rationals.map (fun q : ℚ => (q : ℝ))
 
 /-- The two shapes in the classification are distinct. The half-sector

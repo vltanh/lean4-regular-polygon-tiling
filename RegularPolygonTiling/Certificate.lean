@@ -11,6 +11,9 @@ structure Key where
   denominator : ℕ
   deriving DecidableEq, Repr, Inhabited
 
+def Key.rationals (k : Key) : List ℚ :=
+  [(k.a : ℚ)/k.denominator, (k.b : ℚ)/k.denominator, (k.c : ℚ)/k.denominator]
+
 /-- Coefficients in the order u², 2uv, 2uw, v², 2vw, w². -/
 structure Row where
   aa : ℤ

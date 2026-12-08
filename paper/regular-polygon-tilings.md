@@ -28,6 +28,8 @@ The checker enumerates these triples, keeping \(0<B\le C=1-A-B\). It removes the
 
 For each shape let \(d\) be a common denominator of \(A,B,C,1/N\). For every \(k\) coprime to \(d\) with \(\{k/N\}<1/2\), the sum \(\{kA\}+\{kB\}+\{kC\}\) must be 1. For any possible corner counts the weighted sum of the three fractional parts must be \(1-2\{k/N\}\). These are precisely the necessary conditions in Lemma 1.10. For angle-count balance, take the sums of the vectors \((r-p,r-q)\) over every possible assignment to the \(N\) corners. At least one such sum must lie in the nonnegative real cone of vectors \((p-r,q-r)\) from vertices of angle sum 1 or 2. Membership in this planar cone is tested by considering at most two generators. This retains a superset of the realizable shapes.
 
+The Lean draft uses an alternative finite test for the same angle-count constraint. For an integer direction \((x,y)\), assign each vertex the score \(x(p-r)+y(q-r)\). The total score must be zero. A direction giving every possible original corner a positive score and every possible other vertex a nonnegative score excludes the shape. After the corner and conjugacy tests there are 24 extra shapes across the 21 orders. The six directions \((1,2),(1,0),(3,1),(-4,3),(-1,0),(1,-3)\) exclude seven and leave the same 17 as the cone test. The finite search verifies their sufficiency for this list. Its soundness for every input follows from the score sum.
+
 The 17 extra shapes surviving these tests occur at the following orders.
 
 | \(N\) | 5 | 9 | 10 | 12 | 14 | 18 | 20 | 24 | 30 | 42 |
