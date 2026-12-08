@@ -1,8 +1,10 @@
 # Congruent triangular tilings of regular polygons
 
-**Claim.** For every integer \(N\ge 3\) other than \(3,4,6\), exactly two similarity classes of triangles can tile the regular \(N\)-gon by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each resulting isosceles triangle from the center gives the second. Arbitrary numbers of tiles and vertices on the sides of adjoining tiles are allowed.
+**Theorem.** For every integer \(N\ge 3\) other than \(3,4,6\), exactly two similarity classes of triangles can tile the regular \(N\)-gon by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each resulting isosceles triangle from the center gives the second. Arbitrary numbers of tiles and vertices on the sides of adjoining tiles are allowed.
 
 Miklós Laczkovich proposed this conclusion in 2012 after proving it for \(N>420\). The proof combines marked-side routing, exact finite enumeration and a uniform conjugation argument for the infinite range. Independent Python, SymPy and C++ replays verify the finite arithmetic.
+
+![The center fan and half-fan of a regular pentagon.](../figures/pentagon-fans.png)
 
 ## Construction and area
 
@@ -45,9 +47,9 @@ rational tile angles, which are then normalized by clearing their common
 denominator. For regular tilings the vertex counts force the unpaired angle
 to equal the polygon corner or its supplement. The cosine law and Niven's
 theorem then exclude pairwise commensurable tile sides. The marked-edge routing argument derives the metric alternative from the
-actual dissection. Searching arbitrary corner multiplicities at the
-allowed orders through 420 then completes the finite range. For orders above
-420 the proof uses the conjugate geometry at one original corner, as described below.
+actual dissection. Conjugacy bounds the multiplicity at one original corner.
+The vertex equations then give a finite search through order 420 and an
+argument uniform in the order above 420.
 
 ## Published reductions
 
@@ -147,3 +149,9 @@ The modular corner tests force at most two tile angles to meet there. Write \(\d
 For the half-corner case, call the other angles \(b\le c\). Equal global counts of the three labels and irregularity supply a vertex with more \(c\)-labels than \(b\)-labels. Its angle equation and the triangle sum determine \(b,c\) as affine functions of \(1/n\). The multiplicities and angle sum on this row range over a fixed finite set. When all three constant coefficients are positive, integral separation forces the constant and linear coefficients in every vertex equation to agree separately. The linear coefficients sum to zero over all tiles, whereas an original corner contributes a negative term and every other vertex contributes zero. The remaining possibilities for \(b\) are \(2/(3n),1/n,4/(3n),2/n,4/n\). Explicit units rule out the first, third and fifth values. The other two give the half-fan and centre-fan triangles. [Vertex separation](../../RegularPolygonTiling/FrozenAngles.lean) · [Bounded coefficients](../../RegularPolygonTiling/HalfCornerFamilies.lean) · [Five possibilities](../../RegularPolygonTiling/HalfCornerLaw.lean)
 
 The classification is stated as `regular_polygon_classification`. The theorem `classification_from_2012_tail` combines the published large-order result with the finite calculation. [Lean statements](../../Palomar/Solution.lean) · [Independent benchmark](../../Palomar/Challenge.lean)
+
+## References
+
+- Miklós Laczkovich. *Tilings of Convex Polygons with Congruent Triangles*. Discrete & Computational Geometry, 2012. [DOI](https://doi.org/10.1007/s00454-012-9404-x)
+- Miklós Laczkovich. *Tilings of Polygons with Similar Triangles, II*. Discrete & Computational Geometry, 1998. [DOI](https://doi.org/10.1007/PL00009359)
+- Miklós Laczkovich. *Irregular Tilings of Regular Polygons with Similar Triangles*. Discrete & Computational Geometry, 2021. [DOI](https://doi.org/10.1007/s00454-021-00297-1)
