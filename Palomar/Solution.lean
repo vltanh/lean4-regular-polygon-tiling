@@ -169,12 +169,13 @@ theorem classification_of_metric_and_corner_cap (metric : RegularMetricLaw)
   exact classification_of_corner_cap (regular_classification_of_metric metric) large cap n s hn
 
 
-private theorem canonical_of_cap_free_alternatives (k : Key) (d : LabelledDissection k)
+private theorem canonical_of_bounded_alternatives (k : Key) (d : LabelledDissection k)
     (hn : AllowedOrder k.sides) (alts : CanonicalQ k ∨ TipShape k ∨
-      k∈records.map Record.key ∨ k∈extraAreaKeys) : Canonical k.sides k.angles := by
+      k∈records.map Record.key ∨ k∈extraAreaKeys ∨ k∈largeAreaKeys) :
+    Canonical k.sides k.angles := by
   have realized : Realizes k.sides k.angles := ⟨d.prototype,d.nd,by simpa only [d.angles] using List.Perm.refl k.angles,
     d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
-  rcases alts with canon|tip|old|extra
+  rcases alts with canon|tip|record|extra|large
   · exact of_rational_canonical k canon
   · have hp : k.angles.Perm (tipAngles k.sides) := by
       simpa [Key.angles,tipAngles] using tip.map (fun x : ℚ => (x : ℝ))
@@ -182,14 +183,18 @@ private theorem canonical_of_cap_free_alternatives (k : Key) (d : LabelledDissec
     exact (tipShapeImpossible k.sides hn ⟨t,ht,perm.trans hp,tiles⟩).elim
   · exact (exceptional_impossible k (by rwa [keys_from_records]) realized).elim
   · exact (extra_area_impossible k extra realized).elim
+  · exact (large_area_impossible k large realized).elim
 
-/-- At the 21 finite orders, an irregular normalized dissection has canonical
-angles. The hypotheses concern only this dissection and its key. -/
+/-- At the finite orders of the published reduction, an irregular
+normalized dissection has canonical angles. -/
 theorem finite_labelled_irregular_canonical (k : Key) (d : LabelledDissection k)
     (hn : AllowedOrder k.sides) (finite : k.sides∈finiteOrders)
     (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator ∧
       pack k.sides k.qa k.qb k.qc=k) (irr : d.irregular) : Canonical k.sides k.angles := by
-  exact canonical_of_cap_free_alternatives k d hn (CapFree.alternatives k d hn finite key irr)
+  have upper : k.sides ≤ 420 := by
+    simp only [finiteOrders,List.mem_cons,List.not_mem_nil,or_false] at finite
+    omega
+  exact canonical_of_bounded_alternatives k d hn (BoundedOrders.alternatives k d hn upper key irr)
 
 /-- At every finite order in the reduction, an actual irregular dissection,
 with its labels in increasing angle order, has one of the two canonical shapes. -/
@@ -287,17 +292,7 @@ theorem irregular_classification_to_420 {n : ℕ} (d : RealDissection n) (hn : A
     key_of_sorted_irregular d hn ab bc irr (irregular_incidence_rank n hn d irr)
   subst n
   rw [← angles]
-  have result := CapFree.alternatives_of_order_test k D hn
-    (CapFree.order_test_to_420 k.sides hn upper) key hi
-  rcases result with c|t|o|e|l
-  · exact of_rational_canonical k c
-  · exact canonical_of_cap_free_alternatives k D hn (Or.inr (Or.inl t))
-  · exact canonical_of_cap_free_alternatives k D hn (Or.inr (Or.inr (Or.inl o)))
-  · exact canonical_of_cap_free_alternatives k D hn (Or.inr (Or.inr (Or.inr e)))
-  · have h : Realizes k.sides k.angles := ⟨D.prototype,D.nd,
-      by simpa only [D.angles] using List.Perm.refl k.angles,
-      D.count,D.positive,D.pieces,D.congruent,D.disjoint,D.covers⟩
-    exact (large_area_impossible k l h).elim
+  exact canonical_of_bounded_alternatives k D hn (BoundedOrders.alternatives k D hn upper key hi)
 
 /-- The original 2012 theorem already covers n>420. Its remaining cases
 reduce to the regular tiling law up to 420 and a finite arithmetic check. -/

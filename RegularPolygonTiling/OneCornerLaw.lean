@@ -6,7 +6,7 @@ public import RegularPolygonTiling.UniformCornerCap
 @[expose] public section
 namespace RegularPolygonTiling
 
-private theorem canonical_from_central (k : Key) (d : LabelledDissection k) (hn : 421 ≤ k.sides)
+private theorem canonical_from_central (k : Key) (d : LabelledDissection k) (hn : 25 ≤ k.sides)
     (key : CapFree.keydata k) (u v w : ℕ) (perm : [u,v,w].Perm [k.a,k.b,k.c])
     (central : (u:ℚ)/k.denominator=2/(k.sides:ℚ)) : CanonicalQ k := by
   let f (t : ℕ) : ℚ := (t:ℚ)/k.denominator
@@ -38,12 +38,14 @@ private theorem canonical_from_central (k : Key) (d : LabelledDissection k) (hn 
   have pc : k.rationals.Perm [2/(k.sides:ℚ),h,h] := by simpa only [central,fv,fw] using p.symm
   exact Or.inl (pc.trans ((List.Perm.swap _ _ _).trans (List.Perm.cons _ (List.Perm.swap _ _ _))))
 
-/-- For large irregular congruent dissections a single original corner
-occupied by at most two tile angles determines a canonical triangle. -/
-theorem large_canonical_of_one_corner (k : Key) (d : LabelledDissection k) (hn : 421 ≤ k.sides)
+/-- At a corner with at most two angles, the single-angle case gives an
+impossible tip. Distinct angles give a canonical triangle. Equal angles
+give a half-corner angle. -/
+theorem canonical_or_half_of_one_corner (k : Key) (d : LabelledDissection k) (hn : 25 ≤ k.sides)
     (key : CapFree.keydata k) (irr : d.irregular)
     (corner : ∃ x∈polygonCorners k.sides, let v := vertexCounts d.pieces x; v.p+v.q+v.r ≤ 2) :
-    CanonicalQ k := by
+    CanonicalQ k ∨
+      (k.qa=cornerAngle k.sides/2 ∨ k.qb=cornerAngle k.sides/2 ∨ k.qc=cornerAngle k.sides/2) := by
   obtain ⟨x,hx,cap⟩ := corner
   let n := k.sides
   let v := vertexCounts d.pieces x
@@ -57,7 +59,7 @@ theorem large_canonical_of_one_corner (k : Key) (d : LabelledDissection k) (hn :
   have seed := corner_seed k.qa k.qb k.qc (cornerAngle n) v.p v.q v.r pos cap sum ((CapFree.expands k v).trans wt)
   have np : (0:ℚ) < n := by exact_mod_cast (show 0 < n by dsimp [n]; omega)
   have bound : 2/(n:ℚ) < 1/2 := (div_lt_iff₀ np).mpr (by
-    have z : (421:ℚ) ≤ n := by exact_mod_cast hn
+    have z : (25:ℚ) ≤ n := by exact_mod_cast hn
     linarith)
   have single (e : k.qc=cornerAngle n) : False := by
     have dp : 0 < k.denominator := by obtain ⟨_,_,_,_⟩ := key; omega
@@ -78,18 +80,31 @@ theorem large_canonical_of_one_corner (k : Key) (d : LabelledDissection k) (hn :
       d.count,d.positive,d.pieces,d.congruent,d.disjoint,d.covers⟩
   rcases seed with (s|s|s)|(s|s|s)|(s|s|s)
   · unfold cornerAngle at s; linarith
-  · exact large_half_corner_canonical k d hn key irr (Or.inl (by linarith))
-  · exact canonical_from_central k d hn key k.a k.b k.c (List.Perm.refl _) (by
+  · exact Or.inr (Or.inl (by linarith))
+  · left
+    exact canonical_from_central k d hn key k.a k.b k.c (List.Perm.refl _) (by
       change k.qa=_; unfold cornerAngle at s; linarith)
   · unfold cornerAngle at s; linarith
-  · exact large_half_corner_canonical k d hn key irr (Or.inr (Or.inl (by linarith)))
-  · exact canonical_from_central k d hn key k.b k.a k.c (List.Perm.swap _ _ _) (by
+  · exact Or.inr (Or.inr (Or.inl (by linarith)))
+  · left
+    exact canonical_from_central k d hn key k.b k.a k.c (List.Perm.swap _ _ _) (by
       change k.qb=_; unfold cornerAngle at s; linarith)
   · exact (single s).elim
-  · exact large_half_corner_canonical k d hn key irr (Or.inr (Or.inr (by linarith)))
-  · exact canonical_from_central k d hn key k.c k.a k.b
+  · exact Or.inr (Or.inr (Or.inr (by linarith)))
+  · left
+    exact canonical_from_central k d hn key k.c k.a k.b
       ((List.Perm.swap _ _ _).trans (List.Perm.cons _ (List.Perm.swap _ _ _))) (by
       change k.qc=_; unfold cornerAngle at s; linarith)
+
+/-- For large irregular congruent dissections, one original corner
+occupied by at most two tile angles determines a canonical triangle. -/
+theorem large_canonical_of_one_corner (k : Key) (d : LabelledDissection k) (hn : 421 ≤ k.sides)
+    (key : CapFree.keydata k) (irr : d.irregular)
+    (corner : ∃ x∈polygonCorners k.sides, let v := vertexCounts d.pieces x; v.p+v.q+v.r ≤ 2) :
+    CanonicalQ k := by
+  rcases canonical_or_half_of_one_corner k d (by omega) key irr corner with canon|half
+  · exact canon
+  · exact large_half_corner_canonical k d hn key irr half
 
 /-- One polygon corner satisfying the conjugated angle identities suffices. -/
 theorem large_canonical_of_one_galois_corner (k : Key) (d : LabelledDissection k)

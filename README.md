@@ -7,9 +7,9 @@ gives an isosceles triangle. Bisecting each sector from the center gives a right
 Miklós Laczkovich conjectured that these are the only similarity classes for every regular polygon
 other than the equilateral triangle, square and regular hexagon.
 
-The project contains both constructions, the area formula, and a Lean proof draft of the
-classification. The argument for the infinite range uses the angles at one polygon corner of
-a conjugated dissection. [Proof manuscript](docs/paper/regular-polygon-tilings.md)
+The Lean development proves both constructions, the area formula, and the classification.
+The irregular tiling argument uses the angles at one polygon corner of a conjugated
+dissection. [Proof manuscript](docs/paper/regular-polygon-tilings.md)
 
 ## Definitions
 
@@ -54,18 +54,20 @@ In an irregular tiling, summing vertex rows gives the same total for each angle 
 rows, together with the triangle angle sum, determine rational tile angles.
 [Regular tilings](RegularPolygonTiling/RegularMetric.lean), [rational angles](RegularPolygonTiling/RationalIncidence.lean)
 
-For the finite range, enumeration of those incidence rows gives candidate angle triples.
-Conjugating the sine and area identity restricts the candidates by their sine signs. Vertex-count
-balance and exact area certificates rule out exceptional triples. For the decagon, the shortest
-boundary edges have an obtuse endpoint whose marks propagate along a polygon side and cannot
-fit at a polygon corner.
-[Finite search](RegularPolygonTiling/CapFreeSearch.lean), [decagon](RegularPolygonTiling/DecagonIncidence.lean)
-
-For larger orders, the edges lie on a common direction grid. A cyclotomic automorphism maps the
-polygon vertices to a star polygon. Summing the signed angles of transformed tile edges at the
-image of a distinguished corner gives the fractional-part equation for the incident tile angles.
-The resulting modular restrictions reduce the surviving shapes to the canonical triples.
+The tile edges lie on a common direction grid. A cyclotomic automorphism maps the polygon
+vertices to a star polygon. Summing the signed angles of the transformed edges gives the
+fractional-part equation at a distinguished corner and bounds its incident tile angles.
 [Conjugate corner](RegularPolygonTiling/FirstCornerConjugacy.lean), [corner bound](RegularPolygonTiling/UniformCornerCap.lean)
+
+Up to order 420, the corner equation and the vertex rows give a finite list of angle triples.
+Conjugated area, vertex-count balance and exact area certificates exclude exceptional triples.
+In the decagon case, the obtuse endpoints of the shortest tile edges propagate along a polygon
+side and cannot fit at the far corner.
+[Finite search](RegularPolygonTiling/BoundedOrders.lean), [decagon](RegularPolygonTiling/DecagonIncidence.lean)
+
+Above order 420, the vertex equations for a half-corner angle separate into constant and linear
+coefficients. Vertex balance and modular restrictions give the canonical triples.
+[Vertex separation](RegularPolygonTiling/FrozenAngles.lean), [corner classification](RegularPolygonTiling/OneCornerLaw.lean)
 
 ## Prior work
 
@@ -113,7 +115,7 @@ RegularPolygonTiling/        Definitions and proofs
   SectorFan.lean              Constructed tilings
   RegularMetric.lean          Regular tilings
   RationalIncidence.lean      Rational angles in irregular tilings
-  CapFreeSearch.lean          Bounded angle enumeration
+  BoundedOrders.lean          Finite angle certificates
   ExtraAreaObstructions.lean  Cyclotomic area certificates
   FirstCornerConjugacy.lean   Large-order conjugation argument
 docs/paper/                  Proof manuscript

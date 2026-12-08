@@ -7,15 +7,15 @@ namespace RegularPolygonTiling
 
 namespace HalfCorner
 
-/-- Up to 420 row-and-weight choices, independently of the order and of
-the number of tiles. The first and last multiplicities are bounded by the
-sizes of the specified half-corner and its larger complementary angle. -/
+/-- Row-and-weight choices for a specified half-corner angle. The first and
+last multiplicities are bounded by that angle and its larger complement. -/
 def templates (n : ℕ) : List Key :=
   let a := cornerAngle n/2
   (List.range 5).flatMap fun (p : ℕ) => (List.range 8).flatMap fun r =>
-    (List.range r).flatMap fun (q : ℕ) => [cornerAngle n,(1:ℚ),2].map fun T =>
+    (List.range r).flatMap fun (q : ℕ) => [cornerAngle n,(1:ℚ),2].filterMap fun T =>
       let c := (T-q-((p:ℚ)-q)*a)/((r:ℚ)-q)
-      pack n a (1-a-c) c
+      let b := 1-a-c
+      if 0 < b ∧ b ≤ c then some (pack n a b c) else none
 
 theorem small_row {ι : Type*} (M : Finset ι) (f g : ι→ℕ)
     (balance : (∑ x∈M, f x)=∑ x∈M,g x)
@@ -66,9 +66,9 @@ private theorem put (n p q r : ℕ) (a b c T : ℚ) (hn : 25 ≤ n)
     apply (div_eq_iff (sub_ne_zero.mpr (by exact_mod_cast qr.ne'))).2
     linear_combination -eq + (q:ℚ)*sum
   have bform : 1-a-c=b := by linarith
-  simp only [templates,List.mem_flatMap,List.mem_range,List.mem_map]
+  simp only [templates,List.mem_flatMap,List.mem_range,List.mem_filterMap]
   refine ⟨p,pc,r,rc,q,qr,T,target,?_⟩
-  rw [← ha,cform,bform]
+  rw [← ha,cform,bform,if_pos ⟨bp,bc⟩]
 
 end HalfCorner
 

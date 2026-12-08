@@ -18,7 +18,7 @@ private theorem nonzero_residue {m e a : ℕ} (cp : e.Coprime m) (ap : 0 < a) (a
 /-- For n=2e+4, the residue 2 at the unit e becomes at least 8 at
 e-2. Doubling the second residue gives 8 modulo 2n. The smaller solution
 would make the even n divide the odd integer a+1. -/
-private theorem offset_two {n e a : ℕ} (ng : 421 ≤ n) (eq : n=2*e+4)
+private theorem offset_two {n e a : ℕ} (ng : 8 ≤ n) (eq : n=2*e+4)
     (eo : e%2=1) (hr : (e*a)%(2*n)=2) : 8 ≤ ((e-2)*a)%(2*n) := by
   let m := 2*n
   let r := ((e-2)*a)%m
@@ -59,9 +59,8 @@ private theorem offset_two {n e a : ℕ} (ng : 421 ≤ n) (eq : n=2*e+4)
   have impossible := dvd_trans (show 2∣n from ⟨e+2,by omega⟩) div
   omega
 
-/-- A constant number of explicitly chosen units suffices for the corner
-multiplicity test at all orders above 420. -/
-theorem order_test_above_420 (n : ℕ) (large : 421 ≤ n) : OrderTest n := by
+/-- Units near a half turn suffice for the corner multiplicity test. -/
+theorem order_test_of_seven_le (n : ℕ) (large : 7 ≤ n) : OrderTest n := by
   let e := if n%2=1 then n/2 else if n%4=0 then n/2-1 else n/2-2
   let g := n-2*e
   have forms : (n%2=1 ∧ g=1) ∨ (n%2=0 ∧ e%2=1 ∧ (g=2 ∨ g=4)) := by
@@ -118,7 +117,7 @@ theorem order_test_above_420 (n : ℕ) (large : 421 ≤ n) : OrderTest n := by
       ((j2.mul_right j2).mul_right j2)
     apply give j (j2.mul_right jn) (by rw [Nat.mod_eq_of_lt je]; dsimp [j]; omega)
     rw [Nat.mod_eq_of_lt je,show n-2*j=8 by dsimp [j]; omega]
-    exact offset_two large (by omega) odd rr
+    exact offset_two (by omega) (by omega) odd rr
   have ao : ¬2∣a.val := by
     intro dv
     apply even
@@ -142,6 +141,6 @@ theorem order_test_above_420 (n : ℕ) (large : 421 ≤ n) : OrderTest n := by
 theorem cap_above_420 (k : Key) (v : Counts) (large : 421 ≤ k.sides)
     (ha : 0 < k.a) (hb : 0 < k.b) (hc : 0 < k.c)
     (total : k.a+k.b+k.c=k.denominator) (gal : GaloisCorner k v) : v.p+v.q+v.r ≤ 2 :=
-  cap_with_test k v (order_test_above_420 k.sides large) (by omega) ha hb hc total gal
+  cap_with_test k v (order_test_of_seven_le k.sides (by omega)) (by omega) ha hb hc total gal
 
 end RegularPolygonTiling.CornerArithmetic

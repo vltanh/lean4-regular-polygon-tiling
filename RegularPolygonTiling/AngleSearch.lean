@@ -138,13 +138,19 @@ private theorem pos_seed_mem {x δ : ℚ} {n : ℕ} (hδ : δ = cornerAngle n)
   · exact Or.inr (Or.inl (by linarith))
   · exact Or.inr (Or.inr (by linarith))
 
-/-- The original angle counts actually supply one of the bounded search
-    witnesses. Reordering the three angle labels changes the associated
-    multiplicities in the same way. -/
-private theorem raw_complete_batch (k : Key) (hn : 0 < k.sides) (law : Counts → Prop)
-    (hk : VertexConditionsWith k law) :
+/-- A known corner seed and the balanced vertex rows give a bounded witness
+for the normalized angle triple. -/
+theorem raw_candidate_batch (k : Key) (hn : 0 < k.sides)
+    (hk : 0 < k.a ∧ k.a ≤ k.b ∧ k.b ≤ k.c ∧ k.a+k.b+k.c=k.denominator ∧
+      pack k.sides k.qa k.qb k.qc=k)
+    (seed : k.qa ∈ seeds k.sides ∨ k.qb ∈ seeds k.sides ∨ k.qc ∈ seeds k.sides)
+    (rows : List Counts) (weights : ∀ v ∈ rows, v.weight k ∈ totals k.sides)
+    (hbal : (rows.map Counts.p).sum = (rows.map Counts.q).sum ∧
+      (rows.map Counts.q).sum = (rows.map Counts.r).sum)
+    (hab' : ∃ v ∈ rows, v.p ≠ v.q) (hbc' : ∃ v ∈ rows, v.q ≠ v.r)
+    (hca' : ∃ v ∈ rows, v.r ≠ v.p) :
     ∃ batch, k ∈ rawKeysBatch k.sides batch := by
-  obtain ⟨ha,hab,hbc,hsum,hcode,cs,os,hlen,hcorn,hother,hbal,hab',hbc',hca'⟩ := hk
+  obtain ⟨ha,hab,hbc,hsum,hcode⟩ := hk
   have hd : 0 < k.denominator := by omega
   have hdq : 0 < (k.denominator : ℚ) := by exact_mod_cast hd
   have hA : 0 < k.qa := div_pos (by exact_mod_cast ha) hdq
@@ -156,42 +162,64 @@ private theorem raw_complete_batch (k : Key) (hn : 0 < k.sides) (law : Counts �
     unfold Key.qa Key.qb Key.qc
     field_simp [ne_of_gt hdq]
     exact_mod_cast hsum
-  obtain ⟨corner,hmem⟩ : ∃ v, v ∈ cs := by
-    cases cs with
-    | nil => simp at hlen; omega
-    | cons x xs => exact ⟨x, by simp⟩
-  obtain ⟨hlo,hhi,hs,_⟩ := hcorn corner hmem
-  have hfixed := corner_seed k.qa k.qb k.qc (cornerAngle k.sides)
-    corner.p corner.q corner.r hlo hhi hsumq ((weight_expand _ _).trans hs)
   have hnq : 0 < (k.sides:ℚ) := by exact_mod_cast hn
   have hδ : cornerAngle k.sides ≤ 2 := by
     unfold cornerAngle
-    have : 0 ≤ 2/(k.sides:ℚ) := by positivity
-    linarith
-  have vertex (v : Counts) (hv : v ∈ cs ++ os) :
+    linarith [div_nonneg (show (0:ℚ) ≤ 2 by norm_num) hnq.le]
+  have vertex (v : Counts) (hv : v ∈ rows) :
       v.weight k ∈ totals k.sides ∧ v.weight k ≤ 2 := by
-    rcases List.mem_append.mp hv with h|h
-    · rw [(hcorn v h).2.2.1]; exact ⟨by simp [totals],hδ⟩
-    · rcases hother v h with h|h <;> rw [h] <;> exact ⟨by simp [totals],by norm_num⟩
-  rcases hfixed with h|h|h
+    refine ⟨weights v hv,?_⟩
+    have h := weights v hv
+    simp only [totals,List.mem_cons,List.not_mem_nil,or_false] at h
+    rcases h with h|h|h <;> rw [h] <;> linarith
+  rcases seed with h|h|h
   · obtain ⟨v,hv,hlt⟩ := multiplicity_lt Counts.q Counts.r hbal.2 hbc'
     obtain ⟨ht,ht2⟩ := vertex v hv
     have e := emit_witness k.sides k.qa k.qb k.qc (v.weight k) v.p v.q v.r
-      hA hB hBC hsumq (pos_seed_mem rfl h) ht ht2 hlt (weight_expand _ _)
+      hA hB hBC hsumq h ht ht2 hlt (weight_expand _ _)
     exact ⟨_, by simpa only [hcode] using e⟩
   · obtain ⟨v,hv,hlt⟩ := multiplicity_lt Counts.p Counts.r (hbal.1.trans hbal.2)
       (by obtain ⟨x,hx,hne⟩ := hca'; exact ⟨x,hx,hne.symm⟩)
     obtain ⟨ht,ht2⟩ := vertex v hv
     have e := emit_witness k.sides k.qb k.qa k.qc (v.weight k) v.q v.p v.r
-      hB hA (hAB.trans hBC) (by linarith) (pos_seed_mem rfl h) ht ht2 hlt
+      hB hA (hAB.trans hBC) (by linarith) h ht ht2 hlt
       (by linarith [weight_expand k v])
     exact ⟨_, by simpa only [pack_swap k.sides k.qa k.qb k.qc,hcode] using e⟩
   · obtain ⟨v,hv,hlt⟩ := multiplicity_lt Counts.p Counts.q hbal.1 hab'
     obtain ⟨ht,ht2⟩ := vertex v hv
     have e := emit_witness k.sides k.qc k.qa k.qb (v.weight k) v.r v.p v.q
-      hC hA hAB (by linarith) (pos_seed_mem rfl h) ht ht2 hlt
+      hC hA hAB (by linarith) h ht ht2 hlt
       (by linarith [weight_expand k v])
     exact ⟨_, by simpa only [pack_cycle k.sides k.qa k.qb k.qc,hcode] using e⟩
+
+theorem seeds_of_corner (k : Key) (v : Counts) (sum : k.qa+k.qb+k.qc=1)
+    (lo : 1 ≤ v.p+v.q+v.r) (hi : v.p+v.q+v.r ≤ 2) (weight : v.weight k=cornerAngle k.sides) :
+    k.qa ∈ seeds k.sides ∨ k.qb ∈ seeds k.sides ∨ k.qc ∈ seeds k.sides := by
+  have h := corner_seed k.qa k.qb k.qc (cornerAngle k.sides) v.p v.q v.r lo hi sum
+    ((weight_expand k v).trans weight)
+  exact h.imp (pos_seed_mem rfl) (Or.imp (pos_seed_mem rfl) (pos_seed_mem rfl))
+
+private theorem raw_complete_batch (k : Key) (hn : 0 < k.sides) (law : Counts → Prop)
+    (hk : VertexConditionsWith k law) :
+    ∃ batch, k ∈ rawKeysBatch k.sides batch := by
+  obtain ⟨ha,hab,hbc,hsum,hcode,cs,os,hlen,hcorn,hother,hbal,hab',hbc',hca'⟩ := hk
+  have hd : 0 < k.denominator := by omega
+  have hdq : 0 < (k.denominator : ℚ) := by exact_mod_cast hd
+  have hsumq : k.qa+k.qb+k.qc=1 := by
+    unfold Key.qa Key.qb Key.qc
+    field_simp [hdq.ne']
+    exact_mod_cast hsum
+  obtain ⟨v,hv⟩ : ∃ v, v ∈ cs := by
+    cases cs with
+    | nil => simp at hlen; omega
+    | cons x xs => exact ⟨x,by simp⟩
+  obtain ⟨lo,hi,eq,_⟩ := hcorn v hv
+  apply raw_candidate_batch k hn ⟨ha,hab,hbc,hsum,hcode⟩ (seeds_of_corner k v hsumq lo hi eq)
+    (cs ++ os) _ hbal hab' hbc' hca'
+  intro w hw
+  rcases List.mem_append.mp hw with hc|ho
+  · simp [totals,(hcorn w hc).2.2.1]
+  · rcases hother w ho with h|h <;> simp [totals,h]
 
 /-- The bounded enumeration across all residues of the witness count. -/
 def rawKeys (n : ℕ) : List Key := ((List.finRange 8).flatMap (rawKeysBatch n)).dedup
