@@ -704,4 +704,78 @@ theorem classification_of_routing_and_large_order (routes : ExtremalRoutingLaw)
     Realizes n s ↔ Canonical n s := by
   sorry
 
+/-- Additional exceptions to the signed-area and incidence tests at order sixty. -/
+def largeAreaKeys : List Key := [⟨60, 1, 19, 40, 60⟩, ⟨60, 11, 20, 29, 60⟩]
+
+/-- At order sixty the two additional rational shapes passing the
+conjugate-area and vertex-balance tests both have impossible area rows. -/
+theorem large_area_impossible (k : Key) (hk : k ∈ largeAreaKeys) :
+    ¬ Realizes k.sides k.angles  := by
+  sorry
+
+/-- Positivity of the conjugated area, applied to a unit in the positive
+half of the polygon circle, fixes the sum of the three angle residues. -/
+theorem area_residue_sum (k : Key) (d : LabelledDissection k) (hn : 3≤k.sides)
+    (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator)
+    (j : ℕ) (cp : j.Coprime (Area.order k)) (half : 2*(j%k.sides)<k.sides) :
+    (j*k.a)%k.denominator + (j*k.b)%k.denominator + (j*k.c)%k.denominator =
+      k.denominator  := by
+  sorry
+
+namespace CornerArithmetic
+
+/-- A single tile angle equal to the polygon angle forces the isosceles tip
+for every order at least seven. This argument only uses the signed areas
+of the congruent tiles together with prime descent. -/
+theorem single_corner_isosceles (k : Key) (d : LabelledDissection k) (hn : 7≤k.sides)
+    (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator)
+    (corner : k.sides*k.c=(k.sides-2)*k.denominator) : k.a=k.b  := by
+  sorry
+
+/-- For every large order, a tile angle equal to the angle subtended at the
+polygon center forces the remaining angles equal. The proof also covers the
+orders 30 and 42 and makes no assumption about the corner incidences. -/
+theorem central_angle_isosceles (k : Key) (d : LabelledDissection k) (hn : 25≤k.sides)
+    (key : 0<k.a ∧ k.a≤k.b ∧ k.b≤k.c ∧ k.a+k.b+k.c=k.denominator)
+    (u v w : ℕ) (labels : [u,v,w].Perm [k.a,k.b,k.c])
+    (central : k.sides*u=k.denominator*2) : v=w  := by
+  sorry
+
+end CornerArithmetic
+
+/-- The full finite gap in the 2012 theorem, for actual irregular dissections
+whose vertex labels are arranged in increasing order of the three angles. -/
+theorem irregular_classification_to_420 {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (upper : n≤420) (ab : d.prototype.A≤d.prototype.B) (bc : d.prototype.B≤d.prototype.C)
+    (irr : d.irregular) : Canonical n d.prototype.angles  := by
+  sorry
+
+/-- The original 2012 theorem already covers n>420. Its remaining cases
+reduce to the regular tiling law up to 420 and a finite arithmetic check. -/
+theorem classification_with_2012_large_orders
+    (regular : ∀ n, AllowedOrder n → n≤420 → ∀ d : RealDissection n,
+      ¬ d.irregular → Canonical n d.prototype.angles)
+    (published : ∀ n, 420<n → ∀ s, Realizes n s → Canonical n s)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s  := by
+  sorry
+
+
+theorem geometric_extremal_routing : ExtremalRoutingLaw := by
+  sorry
+
+theorem regular_metric_law : RegularMetricLaw := by
+  sorry
+
+theorem regular_tiling_angle_law : RegularTilingAngleLaw := by
+  sorry
+
+theorem classification_to_420 (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (upper : n≤420) :
+    Realizes n s ↔ Canonical n s := by
+  sorry
+
+theorem classification_from_2012_tail
+    (published : ∀ n, 420<n → ∀ s, Realizes n s → Canonical n s)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  sorry
+
 end RegularPolygonTiling

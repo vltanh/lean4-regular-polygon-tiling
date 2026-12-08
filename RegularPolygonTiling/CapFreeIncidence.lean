@@ -99,10 +99,16 @@ theorem System.third_bound (S : System ι n) (hn : 3 ≤ n) (i : ι) (hi : i ∈
       have turn : 2/(n:ℚ) ≤ 2*S.b := by linarith [S.sum,S.ab]
       have e := (div_le_iff₀ nr).mp turn
       nlinarith [mul_le_mul_of_nonneg_left KN B.le]
-    · have count : 2 ≤ (S.v j).r := by rw [flat] at viol; exact_mod_cast viol
+    · have count : 2 ≤ (S.v j).r := by
+        rw [flat] at viol
+        have h : 1 < (S.v j).r := by exact_mod_cast viol
+        omega
       have h := mul_le_mul_of_nonneg_right (show (2:ℚ)≤(S.v j).r by exact_mod_cast count) C.le
       nlinarith [rlimit j,S.sum,S.ab,mul_le_mul_of_nonneg_left KM B.le]
-    · have count : 3 ≤ (S.v j).r := by rw [full] at viol; exact_mod_cast viol
+    · have count : 3 ≤ (S.v j).r := by
+        rw [full] at viol
+        have h : 2 < (S.v j).r := by exact_mod_cast viol
+        omega
       have h := mul_le_mul_of_nonneg_right (show (3:ℚ)≤(S.v j).r by exact_mod_cast count) C.le
       nlinarith [rlimit j,S.sum,S.ab,mul_le_mul_of_nonneg_left KM B.le]
   have qi := mul_le_mul_of_nonneg_right angle (Nat.cast_nonneg (S.v i).q : (0:ℚ)≤_)
@@ -159,7 +165,7 @@ theorem System.witness (S : System ι n) :
       · have lb := hmax j (Finset.mem_filter.mpr ⟨hj,lt⟩)
         have pos : (0:ℚ)<(S.v j).r-(S.v j).q := sub_pos.mpr (by exact_mod_cast lt)
         have z := (div_le_iff₀ pos).mp (show bound j ≤ x from lb)
-        linarith
+        nlinarith only [viol,z]
     refine ⟨i,hi,j,hj,iq,high,?_⟩
     have pos : (0:ℚ)<(S.v i).r-(S.v i).q := sub_pos.mpr (by exact_mod_cast iq)
     have loweq : (S.v i).r-S.t i = x*(((S.v i).r:ℚ)-(S.v i).q) :=

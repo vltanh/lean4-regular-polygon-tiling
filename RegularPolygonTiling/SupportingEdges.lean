@@ -124,7 +124,7 @@ theorem same_normal (f g : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (v : Point) (hv
     field_simp [h]
     linear_combination x.2*det
 
-private theorem line_not_all_vertices (t : Triangle) (ht : t.nondegenerate)
+theorem line_not_all_vertices (t : Triangle) (ht : t.nondegenerate)
     (f : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (c : ℝ) :
     ¬ (f t.p = c ∧ f t.q = c ∧ f t.r = c) := by
   rintro ⟨hp,hq,hr⟩

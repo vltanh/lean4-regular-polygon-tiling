@@ -28,7 +28,7 @@ def directions (K : Set Point) (x : Point) : Set Direction :=
 
 def angularMeasure (K : Set Point) (x : Point) : ℝ≥0∞ := volume (directions K x)
 
-private theorem shrink (K : Set Point) (cv : Convex ℝ K) (x w : Point)
+theorem shrink (K : Set Point) (cv : Convex ℝ K) (x w : Point)
     (hx : x ∈ K) {r s : ℝ} (hr : 0 < r) (hs : 0 ≤ s) (hsr : s ≤ r)
     (he : x+r • w ∈ K) : x+s • w ∈ K := by
   have hs' : s/r ∈ Icc (0:ℝ) 1 := ⟨div_nonneg hs hr.le,(div_le_one hr).2 hsr⟩
@@ -331,7 +331,7 @@ theorem polar (w : Point) (hw : w ≠ 0) :
   refine ⟨z.arg,‖z‖,norm_pos_iff.mpr ne,?_⟩
   exact Prod.ext (Complex.norm_mul_cos_arg z).symm (Complex.norm_mul_sin_arg z).symm
 
-private theorem pos_length {x y : Point} (h : x≠y) : 0 < sideLength x y := by
+theorem pos_length {x y : Point} (h : x≠y) : 0 < sideLength x y := by
   apply Real.sqrt_pos.mpr
   unfold squaredDistance
   by_contra! k

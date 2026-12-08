@@ -35,7 +35,18 @@
     "RegularPolygonTiling.classification_of_metric_and_large_order",
     "RegularPolygonTiling.paired_sides_equal_of_ratio",
     "RegularPolygonTiling.regular_metric_of_extremal_routing",
-    "RegularPolygonTiling.classification_of_routing_and_large_order"
+    "RegularPolygonTiling.classification_of_routing_and_large_order",
+    "RegularPolygonTiling.large_area_impossible",
+    "RegularPolygonTiling.area_residue_sum",
+    "RegularPolygonTiling.CornerArithmetic.single_corner_isosceles",
+    "RegularPolygonTiling.CornerArithmetic.central_angle_isosceles",
+    "RegularPolygonTiling.irregular_classification_to_420",
+    "RegularPolygonTiling.classification_with_2012_large_orders",
+    "RegularPolygonTiling.geometric_extremal_routing",
+    "RegularPolygonTiling.regular_metric_law",
+    "RegularPolygonTiling.regular_tiling_angle_law",
+    "RegularPolygonTiling.classification_to_420",
+    "RegularPolygonTiling.classification_from_2012_tail"
   ],
   "definition_names": [],
   "permitted_axioms": [

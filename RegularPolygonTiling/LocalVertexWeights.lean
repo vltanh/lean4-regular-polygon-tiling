@@ -39,10 +39,15 @@ theorem angle_pos (s : Triangle) (hs : s.nondegenerate) :
   rw [← (s.sineScale_spec hs).2.1,← e,mul_zero,Real.sin_zero,mul_zero] at side
   exact lt_irrefl _ side
 
-/-- Actual weighted vertex counts. Nonvertex parts of tiles through x
-contribute integral multiples of π. -/
-theorem real_weight_remainder {N : ℕ} (d : RealDissection N) (x : Point) :
-    ∃ m : ℕ, (angularMeasure (polygon N) x).toReal =
+/-- Tiles containing the point away from all three of their vertices. -/
+def passingTiles {n : ℕ} (d : RealDissection n) (x : Point) : Finset (Fin d.count) := by
+  classical
+  exact Finset.univ.filter fun i => x∈(d.pieces i).region ∧ x∉(d.pieces i).vertices
+
+/-- Each nonvertex tile through the point contributes at least one half-turn
+in addition to the angles of the tiles with an actual vertex there. -/
+theorem real_weight_with_passing_tiles {N : ℕ} (d : RealDissection N) (x : Point) :
+    ∃ m : ℕ, (passingTiles d x).card≤m ∧ (angularMeasure (polygon N) x).toReal =
       Real.pi * ((vertexCounts d.pieces x).realWeight d.prototype + m) := by
   classical
   let A := d.prototype.A
@@ -126,13 +131,37 @@ theorem real_weight_remainder {N : ℕ} (d : RealDissection N) (x : Point) :
       (∑ i, if f i=x then a else 0) =
         (((Finset.univ.filter (fun i => f i=x)).card : ℕ) : ℝ)*a := by
     rw [← Finset.sum_filter]; simp [nsmul_eq_mul]
-  refine ⟨∑ i, n i,?_⟩
+  have passing (k : Fin d.count) (hk : k∈passingTiles d x) : 1≤n k := by
+    obtain ⟨xt,nv⟩ := (Finset.mem_filter.mp hk).2
+    have neq : (pieces k).p≠x ∧ (pieces k).q≠x ∧ (pieces k).r≠x := by
+      simpa only [Triangle.vertices,Set.mem_insert_iff,Set.mem_singleton_iff,not_or,ne_comm x] using nv
+    by_contra! small
+    have eq := hn k
+    simp only [P,Q,R,if_neg neq.1,if_neg neq.2.1,if_neg neq.2.2,show n k=0 by omega,Nat.cast_zero,
+      add_zero,mul_zero,ENNReal.ofReal_zero] at eq
+    rcases angularMeasure_nonvertex (pieces k).vertices (by simp [Triangle.vertices])
+      (nonempty_inside (pieces k) (nd k)) x xt nv with left|right
+    · exact (ENNReal.ofReal_pos.mpr Real.pi_pos).ne' (left.symm.trans eq)
+    · exact (ENNReal.ofReal_pos.mpr (mul_pos two_pos Real.pi_pos)).ne' (right.symm.trans eq)
+  have bound : (passingTiles d x).card≤∑ i,n i := calc
+    _ = ∑ _i∈passingTiles d x, 1 := by simp
+    _ ≤ ∑ i∈passingTiles d x, n i := Finset.sum_le_sum passing
+    _ ≤ ∑ i, n i := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (by intros; omega)
+  refine ⟨∑ i, n i,bound,?_⟩
   rw [realEq]
   congr 1
   push_cast
   dsimp only [P,Q,R]
   rw [fiber,fiber,fiber]
   simp only [vertexCounts,Counts.realWeight,pieces,A,B,C]
+
+/-- Actual weighted vertex counts. Nonvertex parts of tiles through x
+contribute integral multiples of π. -/
+theorem real_weight_remainder {N : ℕ} (d : RealDissection N) (x : Point) :
+    ∃ m : ℕ, (angularMeasure (polygon N) x).toReal =
+      Real.pi * ((vertexCounts d.pieces x).realWeight d.prototype + m) := by
+  obtain ⟨m,_,hm⟩ := real_weight_with_passing_tiles d x
+  exact ⟨m,hm⟩
 
 private theorem weight_remainder (k : Key) (d : LabelledDissection k) (x : Point) :
     ∃ m : ℕ, (angularMeasure (polygon k.sides) x).toReal =

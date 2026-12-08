@@ -120,7 +120,7 @@ private theorem side_support_strict {n : ℕ} (hn : 3 ≤ n) (i j : Fin n)
     · nlinarith [mul_pos (sub_pos.mpr a) hh]
     · nlinarith [mul_pos (sub_pos.mpr b) hh]
 
-private theorem vertex_wrap {n : ℕ} (hn : 3 ≤ n) : vertex n n = vertex n 0 := by
+theorem vertex_wrap {n : ℕ} (hn : 3 ≤ n) : vertex n n = vertex n 0 := by
   have h := (step_bounds n hn).2.2
   simp [vertex,start,h,ray]
 

@@ -1,9 +1,10 @@
 module
 
-public import RegularPolygonTiling.CapFreeSearch
+public import RegularPolygonTiling.BoundedOrders
+public import RegularPolygonTiling.HalfCornerTemplates
 public import RegularPolygonTiling.ExtraAreaObstructions
-public import RegularPolygonTiling.RadialFans
-public import RegularPolygonTiling.CornerCap
+public import RegularPolygonTiling.PolygonSideFans
+public import RegularPolygonTiling.IntervalUnit
 public import RegularPolygonTiling.RegularMetric
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea

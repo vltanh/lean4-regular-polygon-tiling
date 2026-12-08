@@ -7,7 +7,7 @@ noncomputable section
 namespace RegularPolygonTiling.LocalAngles
 open Fan Set
 
-private theorem ray_mid_chord (a h : ℝ) : ray (a+h)-ray (a-h) =
+theorem ray_mid_chord (a h : ℝ) : ray (a+h)-ray (a-h) =
     (2*Real.sin h) • ray (a+Real.pi/2) := by
   apply Prod.ext <;> dsimp [ray] <;>
     simp only [Real.cos_add_pi_div_two,Real.sin_add_pi_div_two,Real.cos_add,Real.cos_sub,

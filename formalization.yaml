@@ -2,18 +2,11 @@ version: "v0.4"
 project:
   name: "Congruent triangular tilings of regular polygons"
   description: >-
-    Over the 21 remaining polygon orders, the vertex-count and conjugacy conditions
-    restrict the normalized rational angles to the two standard shapes, a published
-    isosceles tip case, or a list of seventeen exceptions. The seventeen explicit
-    boundary-area systems exclude positive-length integer edge counts. The sine
-    and area equation implies all 65 coefficient rows by calculations with roots
-    of unity. For every n at least three, the two explicit sectors tile the polygon
-    with exactly n and 2n pieces and give both canonical angle triples. The
-    polygon area is n sin(2π/n)/2. The tip family and all seventeen exceptional
-    shapes are excluded from arbitrary Euclidean dissections. The normalized
-    angles of every irregular tiling are rational. The classification follows from
-    the construction of the marked-side routes in regular tilings and the
-    large-order angle theorem. The finite search permits all corner multiplicities.
+    A finite enumeration at all 415 allowed polygon orders through 420 proves
+    the two-shape classification for irregular congruent tilings. Exact proofs
+    exclude the isosceles tip and all 26 exceptional angle keys. The two canonical
+    shapes have explicit Euclidean tilings. The all-order 2012 interface uses
+    the published regular classification and the classification above 420.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -47,14 +40,11 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    The finite classification, integer obstruction, polygon area, and constructive
-    realization of both canonical shapes have uncompiled proof terms. The
-    unrestricted uniqueness direction assumes the regular-tiling metric alternative,
-    the large-order classification and the finite corner cap. The unpaired
-    angle in a regular tiling is the polygon angle or its supplement. Niven's
-    theorem excludes pairwise commensurable sides at the allowed orders. Local angle sums, independent incidence rows, rationality
-    for irregular tilings and normalization of their shape have uncompiled proofs.
-    The general boundary partition and area identities are proved from Tiles.
+    The finite cases through 420, arbitrary corner multiplicities, T-junctions,
+    area and boundary identities, rationality and both realization constructions
+    have uncompiled proof terms. Separate modules derive the marked-edge routing
+    for regular tilings. The infinite irregular tail has a published mathematical
+    proof and remains an external hypothesis in the all-order theorem.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -73,10 +63,9 @@ automation:
   notes: "The Lean path uses ordinary kernel reduction and proof terms. The Python scripts provide independent exact arithmetic replays. They are outside the Lake targets."
 fidelity:
   divergences: >-
-    The unrestricted classification uses the regular-tiling metric alternative, the large-order theorem,
-    and the finite corner cap. The conjugate area signs give the finite-search conjugacy conditions.
-    The constructions apply to every n at least three. The uniqueness statement
-    excludes the triangle, square and regular hexagon.
+    The uniqueness statement excludes the triangle, square and regular hexagon.
+    The finite arithmetic is independently replayed in Python and C++.
+    The unbounded irregular case is not independently formalized.
 review:
   status: "self-assessed, uncompiled"
   reviewers: []
@@ -84,6 +73,12 @@ review:
 alignment:
   namespace: "RegularPolygonTiling"
   statements:
+    - {source: "Finite gap identified after Laczkovich 2012 Theorem 3.4", lean: "RegularPolygonTiling.irregular_classification_to_420", module: "Solution", status: "uncompiled draft"}
+    - {source: "Directed marked-side graph in an actual regular dissection", lean: "RegularPolygonTiling.geometric_extremal_routing", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Regular side-length alternative", lean: "RegularPolygonTiling.regular_metric_law", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Regular tilings at every allowed order", lean: "RegularPolygonTiling.regular_tiling_angle_law", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "Classification for every allowed order through 420", lean: "RegularPolygonTiling.classification_to_420", module: "Solution", status: "uncompiled proof draft"}
+    - {source: "All orders using the 2012 theorem above 420", lean: "RegularPolygonTiling.classification_from_2012_tail", module: "Solution", status: "conditional uncompiled proof draft"}
     - {source: "Local equations of a regular tiling", lean: "RegularPolygonTiling.unpaired_vertex_angle", module: "Solution", status: "uncompiled proof draft"}
     - {source: "Laczkovich 2012, proof of Theorem 3.4(ii)", lean: "RegularPolygonTiling.regular_sides_incommensurable", module: "Solution", status: "uncompiled proof draft"}
     - {source: "Regular-tiling classification from the side-length alternative", lean: "RegularPolygonTiling.regular_classification_of_metric", module: "Solution", status: "conditional uncompiled proof draft"}
@@ -193,5 +188,5 @@ alignment:
       lean: "RegularPolygonTiling.conditionalClassification"
       module: "Solution"
       status: "conditional uncompiled proof draft"
-      note: "The sole remaining input is the global regularity, rational-angle, large-order and local vertex reduction for actual tilings."
+      note: "An earlier conditional interface. The bounded-order classification and the theorem from the 2012 tail give the stronger conclusions."
 acknowledgements: "Lean, Mathlib, and the cited geometric results of Miklós Laczkovich."

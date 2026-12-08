@@ -136,7 +136,7 @@ private theorem radical_exclusion (x y : ℝ) (xp : 0<x) (gap : x<y)
   exact (mul_pos pos₁ pos₂).ne' fact
 
 
-private theorem triangle_metric (t : Triangle) (nd : t.nondegenerate) :
+theorem triangle_metric (t : Triangle) (nd : t.nondegenerate) :
     let a := sideLength t.q t.r
     let b := sideLength t.r t.p
     let c := sideLength t.p t.q

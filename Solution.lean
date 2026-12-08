@@ -262,9 +262,83 @@ theorem classification_of_order_test (metric : RegularMetricLaw) (n : ℕ) (s : 
     irregular_rational_reduction (regular_classification_of_metric metric)
       irregular_incidence_rank n s hn ht nc
   subst n
-  rcases canonical_of_cap_free_alternatives k d hn
-      (CapFree.alternatives_of_order_test k d hn checked key irr) with h|h
-  · exact nc (Or.inl (perm.symm.trans h))
-  · exact nc (Or.inr (perm.symm.trans h))
+  rcases CapFree.alternatives_of_order_test k d hn checked key irr with c|t|o|e|large
+  · rcases of_rational_canonical k c with h|h
+    · exact nc (Or.inl (perm.symm.trans h))
+    · exact nc (Or.inr (perm.symm.trans h))
+  · obtain ⟨T,nd,shape,tiles⟩ := ht
+    have hp : k.angles.Perm (tipAngles k.sides) := by
+      simpa [Key.angles,tipAngles] using t.map (fun x : ℚ => (x : ℝ))
+    exact tipShapeImpossible k.sides hn ⟨T,nd,(shape.trans perm.symm).trans hp,tiles⟩
+  · obtain ⟨T,nd,shape,tiles⟩ := ht
+    exact exceptional_impossible k (by rwa [keys_from_records]) ⟨T,nd,shape.trans perm.symm,tiles⟩
+  · obtain ⟨T,nd,shape,tiles⟩ := ht
+    exact extra_area_impossible k e ⟨T,nd,shape.trans perm.symm,tiles⟩
+  · obtain ⟨T,nd,shape,tiles⟩ := ht
+    exact large_area_impossible k large ⟨T,nd,shape.trans perm.symm,tiles⟩
+
+
+/-- The full finite gap in the 2012 theorem, for actual irregular dissections
+whose vertex labels are arranged in increasing order of the three angles. -/
+theorem irregular_classification_to_420 {n : ℕ} (d : RealDissection n) (hn : AllowedOrder n)
+    (upper : n≤420) (ab : d.prototype.A≤d.prototype.B) (bc : d.prototype.B≤d.prototype.C)
+    (irr : d.irregular) : Canonical n d.prototype.angles := by
+  obtain ⟨k,D,kn,angles,key,hi⟩ :=
+    key_of_sorted_irregular d hn ab bc irr (irregular_incidence_rank n hn d irr)
+  subst n
+  rw [← angles]
+  have result := CapFree.alternatives_of_order_test k D hn
+    (CapFree.order_test_to_420 k.sides hn upper) key hi
+  rcases result with c|t|o|e|l
+  · exact of_rational_canonical k c
+  · exact canonical_of_cap_free_alternatives k D hn (Or.inr (Or.inl t))
+  · exact canonical_of_cap_free_alternatives k D hn (Or.inr (Or.inr (Or.inl o)))
+  · exact canonical_of_cap_free_alternatives k D hn (Or.inr (Or.inr (Or.inr e)))
+  · have h : Realizes k.sides k.angles := ⟨D.prototype,D.nd,
+      by simpa only [D.angles] using List.Perm.refl k.angles,
+      D.count,D.positive,D.pieces,D.congruent,D.disjoint,D.covers⟩
+    exact (large_area_impossible k l h).elim
+
+/-- The original 2012 theorem already covers n>420. Its remaining cases
+reduce to the regular tiling law up to 420 and a finite arithmetic check. -/
+theorem classification_with_2012_large_orders
+    (regular : ∀ n, AllowedOrder n → n≤420 → ∀ d : RealDissection n,
+      ¬ d.irregular → Canonical n d.prototype.angles)
+    (published : ∀ n, 420<n → ∀ s, Realizes n s → Canonical n s)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  by_cases small : n≤420
+  · obtain ⟨d,perm,ab,bc⟩ := sorted_dissection ht
+    have h : Canonical n d.prototype.angles := by
+      by_cases irr : d.irregular
+      · exact irregular_classification_to_420 d hn small ab bc irr
+      · exact regular n hn small d irr
+    rcases h with h|h
+    · exact Or.inl (perm.symm.trans h)
+    · exact Or.inr (perm.symm.trans h)
+  · exact published n (by omega) s ht
+
+/-- Classification of all the previously unsettled orders, directly from the
+existence of a tiling by congruent triangles. -/
+theorem classification_to_420 (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) (upper : n≤420) :
+    Realizes n s ↔ Canonical n s := by
+  refine ⟨?_,canonicalRealizes n hn.1 s⟩
+  intro ht
+  obtain ⟨d,perm,ab,bc⟩ := sorted_dissection ht
+  have c : Canonical n d.prototype.angles := by
+    by_cases irr : d.irregular
+    · exact irregular_classification_to_420 d hn upper ab bc irr
+    · exact regular_tiling_angle_law n hn d irr
+  exact c.elim (fun h => Or.inl (perm.symm.trans h)) (fun h => Or.inr (perm.symm.trans h))
+
+/-- Laczkovich's 2012 result above 420 completes the classification once the
+finite range has been handled. Its precise statement is an explicit premise. -/
+theorem classification_from_2012_tail
+    (published : ∀ n, 420<n → ∀ s, Realizes n s → Canonical n s)
+    (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
+  by_cases small : n≤420
+  · exact classification_to_420 n s hn small
+  · exact ⟨published n (by omega) s,canonicalRealizes n hn.1 s⟩
 
 end RegularPolygonTiling

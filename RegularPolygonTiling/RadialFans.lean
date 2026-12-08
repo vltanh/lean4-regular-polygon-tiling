@@ -39,7 +39,7 @@ theorem half_plane_direction (base : ℝ) (w : Point) (ne : w≠0)
   have rv : ray (base+a.toReal)=ray v := congrArg unitVector eqv
   exact ⟨base+a.toReal,⟨by linarith,by linarith [Real.Angle.toReal_le_pi a]⟩,r,rp,by rwa [rv]⟩
 
-private theorem edge_det {t : Triangle} {x y z : Point} (e : IsTileEdge t x y z)
+theorem edge_det {t : Triangle} {x y z : Point} (e : IsTileEdge t x y z)
     (ht : t.nondegenerate) : det (y-x) (z-x)≠0 := by
   have hd : det (t.q-t.p) (t.r-t.p)≠0 := sub_ne_zero.mpr ht
   rcases perm3 e with ⟨rfl,rfl,rfl⟩|⟨rfl,rfl,rfl⟩|⟨rfl,rfl,rfl⟩|
