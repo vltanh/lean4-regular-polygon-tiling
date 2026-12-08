@@ -93,6 +93,95 @@ theorem firstSide_exposed (n : ℕ) (hn : 3 ≤ n) :
     change convexHull ℝ (Set.range (fun i : Fin n => vertex n i.val) ∩ {p | f p = c}) = _
     rw [ends,convexHull_pair]
 
+private theorem strict_between {h t : ℝ} (h₀ : 0 ≤ h) (lo : h < t) (hi : t < 2*Real.pi-h) :
+    Real.cos t < Real.cos h := by
+  by_cases hc : t ≤ Real.pi
+  · exact Real.cos_lt_cos_of_nonneg_of_le_pi h₀ hc lo
+  · rw [← Real.cos_two_pi_sub t]
+    apply Real.cos_lt_cos_of_nonneg_of_le_pi h₀ <;> linarith
+
+private theorem side_support_strict {n : ℕ} (hn : 3 ≤ n) (i j : Fin n)
+    (h₁ : j.val ≠ i.val) (h₂ : j.val ≠ i.val+1) (hw : ¬ (i.val+1=n ∧ j.val=0)) :
+    dot (normal n i.val) (vertex n j.val) < Real.cos (halfStep n) := by
+  obtain ⟨hh,_,ht⟩ := step_bounds n hn
+  have ij := i.isLt
+  have jj := j.isLt
+  simp only [normal,vertex,dot_ray,start]
+  rcases lt_or_gt_of_ne h₁ with lo|hi
+  · have a : (j.val : ℝ) < i.val := by exact_mod_cast lo
+    have b : (i.val : ℝ)+1 < (n:ℝ)+j.val := by exact_mod_cast (show i.val+1 < n+j.val by omega)
+    apply strict_between hh.le
+    · nlinarith [mul_pos (sub_pos.mpr a) hh]
+    · nlinarith [mul_pos (sub_pos.mpr b) hh]
+  · have a : (i.val : ℝ)+1 < j.val := by exact_mod_cast (show i.val+1 < j.val by omega)
+    have b : (j.val : ℝ) < (n:ℝ)+i.val := by exact_mod_cast (show j.val < n+i.val by omega)
+    rw [← Real.cos_neg]
+    apply strict_between hh.le
+    · nlinarith [mul_pos (sub_pos.mpr a) hh]
+    · nlinarith [mul_pos (sub_pos.mpr b) hh]
+
+private theorem vertex_wrap {n : ℕ} (hn : 3 ≤ n) : vertex n n = vertex n 0 := by
+  have h := (step_bounds n hn).2.2
+  simp [vertex,start,h,ray]
+
+/-- At every polygon edge, only its two endpoints maximize the corresponding
+outward normal, including across the wrap from the last vertex to the first. -/
+theorem polygonSide_exposed (n : ℕ) (hn : 3 ≤ n) (i : Fin n) :
+    dot (normal n i.val) ≠ 0 ∧
+    (∀ p ∈ polygon n, dot (normal n i.val) p ≤ Real.cos (halfStep n)) ∧
+    polygon n ∩ {p | dot (normal n i.val) p = Real.cos (halfStep n)} =
+      segment ℝ (vertex n i.val) (vertex n (i.val+1)) := by
+  let f := dot (normal n i.val)
+  let c := Real.cos (halfStep n)
+  obtain ⟨h0,h1⟩ := edge_projections n i.val
+  have hpos : 0 < c :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [(step_bounds n hn).1,Real.pi_pos],by linarith [(step_bounds n hn).2.1]⟩
+  have right : vertex n (i.val+1) ∈ Set.range (fun j : Fin n => vertex n j.val) := by
+    by_cases h : i.val+1 < n
+    · exact ⟨⟨i.val+1,h⟩,rfl⟩
+    · have e : i.val+1 = n := by omega
+      exact ⟨⟨0,by omega⟩,by rw [e,vertex_wrap hn]⟩
+  refine ⟨?_,fun _ hp => support_poly hn i hp,?_⟩
+  · intro e
+    rw [e] at h0
+    change 0 = c at h0
+    linarith
+  · rw [polygon_eq,hull_support_line _ f c (by rintro x ⟨j,rfl⟩; exact chord_support hn i j)]
+    have ends : Set.range (fun j : Fin n => vertex n j.val) ∩ {p | f p = c} =
+        {vertex n i.val,vertex n (i.val+1)} := by
+      ext x
+      constructor
+      · rintro ⟨⟨j,rfl⟩,hj⟩
+        by_cases a : j.val = i.val
+        · simp [a]
+        by_cases b : j.val = i.val+1
+        · simp [b]
+        by_cases w : i.val+1=n ∧ j.val=0
+        · simp [w.1,w.2,vertex_wrap hn]
+        exact False.elim ((side_support_strict hn i j a b w).ne hj)
+      · intro hx
+        rcases Set.mem_insert_iff.mp hx with e|e
+        · subst x; exact ⟨⟨i,rfl⟩,h0⟩
+        · have he := Set.mem_singleton_iff.mp e
+          subst x; exact ⟨right,h1⟩
+    change convexHull ℝ (Set.range (fun j : Fin n => vertex n j.val) ∩ {p | f p = c}) = _
+    rw [ends,convexHull_pair]
+
+/-- Every consecutive vertex pair has the same nonzero chord length. -/
+theorem polygonSide_chord (n : ℕ) (hn : 3 ≤ n) (i : Fin n) :
+    vertex n i.val ≠ vertex n (i.val+1) ∧
+    squaredDistance (vertex n i.val) (vertex n (i.val+1)) = 2*(1-Real.cos (2*Real.pi/(n:ℝ))) := by
+  obtain ⟨hh,hu,_⟩ := step_bounds n hn
+  let i₀ : Fin n := ⟨0,by omega⟩
+  have one := (fan_congruent n i).1.trans (fan_congruent n i₀).1.symm
+  refine ⟨?_,one.trans (firstSide_chord n hn).2⟩
+  intro he
+  have hd : 0 < det (vertex n i.val) (vertex n (i.val+1)) := by
+    simp only [vertex,det_ray,start_succ,add_sub_cancel_left]
+    exact Real.sin_pos_of_pos_of_lt_pi (by linarith) hu
+  rw [he] at hd
+  simp [det] at hd
+
 /-- For an actual Euclidean tiling, summing the exposed tile sides on the
 first polygon edge gives an integral chord equation in the three side types. -/
 theorem firstSide_counts (k : Key) (hn : 3 ≤ k.sides) (t : Triangle) (ht : t.nondegenerate)

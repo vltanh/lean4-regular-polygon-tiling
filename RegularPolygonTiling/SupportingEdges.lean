@@ -293,18 +293,21 @@ private theorem aggregate_three {ι : Type*} (s : Finset ι) (l : ι → ℝ) (A
     · exact ⟨u,v+1,w,by rw [e]; push_cast; ring⟩
     · exact ⟨u,v,w+1,by rw [e]; push_cast; ring⟩
 
-/-- An entire exposed side of any finite congruent tiling has length equal to
-a nonnegative integer combination of the three prototype side lengths. Tiles
-may meet at T-junctions. Intersections of different closed tiles with the
-outer support have at most one common point and hence zero chord length. -/
-theorem whole_side_counts (n : ℕ) (t : Triangle) (ht : t.nondegenerate) (tiling : Tiles n t)
+/-- Assign the boundary length on a supplied exposed side to each triangle.
+A tile has weight zero or the full length of a prototype side. Each particular
+segment face has exactly its ordinary Euclidean length as its weight. -/
+theorem side_inventory {m n : ℕ} (t : Triangle) (ht : t.nondegenerate)
+    (p : Fin m → Triangle) (con : ∀ i, (p i).congruent t)
+    (pack : ∀ i j, i ≠ j → Disjoint (interior (p i).region) (interior (p j).region))
+    (cover : (⋃ i, (p i).region) = polygon n)
     (a b : Point) (hab : a ≠ b) (f : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (c : ℝ)
     (sup : ∀ x ∈ polygon n, f x ≤ c)
-    (face : polygon n ∩ {x | f x = c} = segment ℝ a b) :
-    ∃ u v w : ℕ, sideLength a b = (u:ℝ)*sideLength t.q t.r +
-      (v:ℝ)*sideLength t.r t.p + (w:ℝ)*sideLength t.p t.q := by
+    (face : polygon n ∩ {x | f x=c} = segment ℝ a b) :
+    ∃ weight : Fin m → ℝ, (∑ i, weight i) = sideLength a b ∧
+      (∀ i, weight i = 0 ∨ weight i = sideLength t.q t.r ∨
+        weight i = sideLength t.r t.p ∨ weight i = sideLength t.p t.q) ∧
+      ∀ i x y, (p i).region ∩ {v | f v = c} = segment ℝ x y → weight i = sideLength x y := by
   classical
-  obtain ⟨m,_,p,con,pack,cover⟩ := tiling
   let L : ℝ →ᵃ[ℝ] Point := AffineMap.lineMap a b
   let S := fun i : Fin m => (p i).region ∩ {x | f x=c}
   let T := fun i : Fin m => L ⁻¹' S i
@@ -362,30 +365,42 @@ theorem whole_side_counts (n : ℕ) (t : Triangle) (ht : t.nondegenerate) (tilin
   have realSum := congrArg ENNReal.toReal sum
   rw [ENNReal.toReal_sum (fun i _ => finite i),ENNReal.toReal_one] at realSum
   let weight (i : Fin m) := (volume (T i)).toReal*D
+  have calcEdge (i : Fin m) (x y : Point) (e : S i = segment ℝ x y) : weight i = sideLength x y := by
+    have hx := own i (e.symm ▸ left_mem_segment ℝ x y)
+    have hy := own i (e.symm ▸ right_mem_segment ℝ x y)
+    have hS : T i = slice a b (segment ℝ x y) := congrArg (fun X : Set Point => L ⁻¹' X) e
+    dsimp only [weight]
+    rw [hS,slice_len a b x y hab hx hy,ENNReal.toReal_ofReal (div_nonneg (Real.sqrt_nonneg _) pos.le)]
+    exact div_mul_cancel₀ _ pos.ne'
   have choose (i : Fin m) : weight i = 0 ∨ weight i = sideLength t.q t.r ∨
       weight i = sideLength t.r t.p ∨ weight i = sideLength t.p t.q := by
-    have calcEdge (x y : Point) (e : S i = segment ℝ x y) : weight i = sideLength x y := by
-      have hx := own i (e.symm ▸ left_mem_segment ℝ x y)
-      have hy := own i (e.symm ▸ right_mem_segment ℝ x y)
-      have hS : T i = slice a b (segment ℝ x y) := congrArg (fun X : Set Point => L ⁻¹' X) e
-      dsimp only [weight]
-      rw [hS,slice_len a b x y hab hx hy,ENNReal.toReal_ofReal (div_nonneg (Real.sqrt_nonneg _) pos.le)]
-      exact div_mul_cancel₀ _ pos.ne'
     have ⟨h₁,h₂,h₃⟩ := con i
     rcases triangle_face_cases (p i) (nd i) f hf c (sup' i) with one|e|e|e
     · left
       have single : (T i).Subsingleton := fun _ hx _ hy => inj (one hx hy)
       simp [weight,zero_measure_single single]
-    · exact Or.inr (Or.inl ((calcEdge _ _ e).trans (congrArg Real.sqrt h₁)))
-    · exact Or.inr (Or.inr (Or.inl ((calcEdge _ _ e).trans (congrArg Real.sqrt h₂))))
-    · exact Or.inr (Or.inr (Or.inr ((calcEdge _ _ e).trans (congrArg Real.sqrt h₃))))
+    · exact Or.inr (Or.inl ((calcEdge i _ _ e).trans (congrArg Real.sqrt h₁)))
+    · exact Or.inr (Or.inr (Or.inl ((calcEdge i _ _ e).trans (congrArg Real.sqrt h₂))))
+    · exact Or.inr (Or.inr (Or.inr ((calcEdge i _ _ e).trans (congrArg Real.sqrt h₃))))
+  refine ⟨weight,?_,choose,calcEdge⟩
+  dsimp [weight]
+  rw [← Finset.sum_mul,realSum,one_mul]
+
+/-- An entire exposed side of any finite congruent tiling has length equal to
+a nonnegative integer combination of the three prototype side lengths. Tiles
+may meet at T-junctions. Intersections of different closed tiles with the
+outer support have at most one common point and hence zero chord length. -/
+theorem whole_side_counts (n : ℕ) (t : Triangle) (ht : t.nondegenerate) (tiling : Tiles n t)
+    (a b : Point) (hab : a ≠ b) (f : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (c : ℝ)
+    (sup : ∀ x ∈ polygon n, f x ≤ c)
+    (face : polygon n ∩ {x | f x = c} = segment ℝ a b) :
+    ∃ u v w : ℕ, sideLength a b = (u:ℝ)*sideLength t.q t.r +
+      (v:ℝ)*sideLength t.r t.p + (w:ℝ)*sideLength t.p t.q := by
+  obtain ⟨m,_,p,con,pack,cover⟩ := tiling
+  obtain ⟨weight,sum,choice,_⟩ := side_inventory t ht p con pack cover a b hab f hf c sup face
   obtain ⟨u,v,w,he⟩ := aggregate_three Finset.univ weight (sideLength t.q t.r)
-    (sideLength t.r t.p) (sideLength t.p t.q) (fun i _ => choose i)
-  refine ⟨u,v,w,?_⟩
-  have hsum : ∑ i, weight i = D := by
-    dsimp [weight]
-    rw [← Finset.sum_mul,realSum,one_mul]
-  exact hsum.symm.trans he
+    (sideLength t.r t.p) (sideLength t.p t.q) (fun i _ => choice i)
+  exact ⟨u,v,w,sum.symm.trans he⟩
 
 /-- Transfer a positive integer combination of actual prototype side lengths
 to the ordered key angles. Equal side lengths may use either matching label. -/
@@ -426,4 +441,55 @@ theorem relabel_side_counts (t : Triangle) (k : Key) (ht : t.nondegenerate)
   change _ = t.sineScale * (((i+i'+i'' : ℕ):ℝ)*A+((j+j'+j'' : ℕ):ℝ)*B+((l+l'+l'' : ℕ):ℝ)*C)
   push_cast
   linear_combination t.sineScale * hu + t.sineScale * hv + t.sineScale * hw
+
+/-- Use a particular strictly longer tile face when summing the boundary.
+This retains a positive count among the last two angle labels. -/
+theorem marked_side_counts {m : ℕ} (k : Key) (t : Triangle) (ht : t.nondegenerate)
+    (perm : t.angles.Perm k.angles) (p : Fin m → Triangle) (con : ∀ i, (p i).congruent t)
+    (pack : ∀ i j, i ≠ j → Disjoint (interior (p i).region) (interior (p j).region))
+    (cover : (⋃ i, (p i).region) = polygon k.sides)
+    (a b : Point) (hab : a ≠ b) (f : Point →ₗ[ℝ] ℝ) (hf : f ≠ 0) (c : ℝ)
+    (sup : ∀ x ∈ polygon k.sides, f x ≤ c) (face : polygon k.sides ∩ {x | f x=c} = segment ℝ a b)
+    (j : Fin m) (x y : Point) (tileSide : (p j).region ∩ {v | f v=c} = segment ℝ x y)
+    (long : t.sineScale * Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ)) < sideLength x y)
+    (nonneg : 0 ≤ t.sineScale * Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ))) :
+    ∃ u v w : ℕ, 0 < v+w ∧ sideLength a b = t.sineScale *
+      ((u:ℝ)*Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ)) +
+       (v:ℝ)*Real.sin (Real.pi*(k.b:ℝ)/(k.denominator:ℝ)) +
+       (w:ℝ)*Real.sin (Real.pi*(k.c:ℝ)/(k.denominator:ℝ))) := by
+  classical
+  let A := t.sineScale*Real.sin (Real.pi*(k.a:ℝ)/(k.denominator:ℝ))
+  let B := t.sineScale*Real.sin (Real.pi*(k.b:ℝ)/(k.denominator:ℝ))
+  let C := t.sineScale*Real.sin (Real.pi*(k.c:ℝ)/(k.denominator:ℝ))
+  obtain ⟨weight,sum,choice,full⟩ := side_inventory t ht p con pack cover a b hab f hf c sup face
+  have labels (z : ℝ) (hz : z ∈ t.angles) : t.sineScale*Real.sin (Real.pi*z) = A ∨
+      t.sineScale*Real.sin (Real.pi*z) = B ∨ t.sineScale*Real.sin (Real.pi*z) = C := by
+    have h : t.sineScale*Real.sin (Real.pi*z) ∈ k.angles.map (fun r => t.sineScale*Real.sin (Real.pi*r)) :=
+      List.mem_map.mpr ⟨z,perm.mem_iff.mp hz,rfl⟩
+    simpa [A,B,C,Key.angles,Key.rationals,mul_div_assoc] using h
+  obtain ⟨_,h₁,h₂,h₃,_⟩ := t.sineScale_spec ht
+  have choices (i : Fin m) : weight i = 0 ∨ weight i = A ∨ weight i = B ∨ weight i = C := by
+    rcases choice i with e|e|e|e
+    · exact Or.inl e
+    · rw [e,← h₁]; exact Or.inr (labels _ (by simp [Triangle.angles]))
+    · rw [e,← h₂]; exact Or.inr (labels _ (by simp [Triangle.angles]))
+    · rw [e,← h₃]; exact Or.inr (labels _ (by simp [Triangle.angles]))
+  have mark : A < weight j := (full j x y tileSide).symm ▸ long
+  obtain ⟨u,v,w,rest⟩ := aggregate_three (Finset.univ.erase j) weight A B C (fun i _ => choices i)
+  have combine := Finset.sum_erase_add (s := Finset.univ) weight (Finset.mem_univ j)
+  rw [rest,sum] at combine
+  rcases choices j with h|h|h|h
+  · exact False.elim ((not_lt_of_ge nonneg) (h ▸ mark))
+  · exact False.elim ((ne_of_lt mark) h.symm)
+  · refine ⟨u,v+1,w,by omega,?_⟩
+    rw [h] at combine
+    push_cast
+    dsimp [A,B,C] at combine
+    linear_combination -combine
+  · refine ⟨u,v,w+1,by omega,?_⟩
+    rw [h] at combine
+    push_cast
+    dsimp [A,B,C] at combine
+    linear_combination -combine
+
 end RegularPolygonTiling

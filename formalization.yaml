@@ -10,7 +10,7 @@ project:
     of unity. For every n at least three, the two explicit sectors tile the polygon
     with exactly n and 2n pieces and give both canonical angle triples. The
     polygon area is n sin(2π/n)/2. The unrestricted classification assumes
-    the angle reduction and a special decagon boundary incidence. Sixteen of the
+    the angle reduction and the existence of a longer boundary tile segment in a decagon tiling. Sixteen of the
     seventeen listed angle triples have direct non-realizability proofs.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -63,7 +63,7 @@ automation:
 fidelity:
   divergences: >-
     The unrestricted geometric classification depends on the angle reduction and
-    the special decagon longer-edge incidence. The existence construction holds for all
+    a geometric incidence for one tile on a side of the special decagon. The existence construction holds for all
     n at least three. Its converse excludes orders 3, 4, and 6.
 review:
   status: "self-assessed, uncompiled"

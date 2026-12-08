@@ -22,11 +22,9 @@ structure Key where
   c : ℕ
   denominator : ℕ
   deriving DecidableEq, Repr, Inhabited
-
 /-- Three angles in units of π, encoded with their common positive denominator. -/
 def Key.rationals (k : Key) : List ℚ :=
   [(k.a : ℚ)/k.denominator, (k.b : ℚ)/k.denominator, (k.c : ℚ)/k.denominator]
-
 /-- Sort a positive rational angle triple and clear its least common denominator. -/
 def pack (n : ℕ) (a b c : ℚ) : Key :=
   let lo := min a (min b c)
@@ -35,14 +33,12 @@ def pack (n : ℕ) (a b c : ℚ) : Key :=
   let d := Nat.lcm lo.den (Nat.lcm mid.den hi.den)
   let num := fun (z : ℚ) => z.num.natAbs * (d / z.den)
   ⟨n, num lo, num mid, num hi, d⟩
-
 /-- The smallest encoded angle in units of π. -/
 def Key.qa (k : Key) : ℚ := (k.a : ℚ)/k.denominator
 /-- The middle encoded angle in units of π. -/
 def Key.qb (k : Key) : ℚ := (k.b : ℚ)/k.denominator
 /-- The largest encoded angle in units of π. -/
 def Key.qc (k : Key) : ℚ := (k.c : ℚ)/k.denominator
-
 /-- Orders left by the large-order reduction: 5, 7 through 24, 30 and 42. -/
 def finiteOrders : List ℕ := [5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,30,42]
 
@@ -55,10 +51,8 @@ structure Counts where
 /-- Sum of the angles represented by a vertex profile, in units of π. -/
 def Counts.weight (v : Counts) (k : Key) : ℚ :=
   ((v.p*k.a + v.q*k.b + v.r*k.c : ℕ) : ℚ) / k.denominator
-
 /-- Interior angle of the regular polygon in units of π. -/
 def cornerAngle (n : ℕ) : ℚ := 1 - 2/(n : ℚ)
-
 /-- The integer form of the fractional-part conditions (K). The modulus
     d is a common multiple of the angular denominator and the polygon order. -/
 def GaloisCorner (k : Key) (v : Counts) : Prop :=
@@ -191,7 +185,6 @@ def halfSectorPrototype (n : ℕ) : Triangle :=
 
 /-- The exceptional decagon has angles π/10, 2π/10 and 7π/10. -/
 def decagonKey : Key := ⟨10,1,2,7,10⟩
-
 /-- Normalized angle keys retained by the vertex-count and conjugacy tests. -/
 def exceptionalKeys : List Key := [
   ⟨5, 1, 9, 20, 30⟩, ⟨5, 1, 6, 13, 20⟩, ⟨5, 1, 3, 6, 10⟩,
@@ -203,7 +196,6 @@ def exceptionalKeys : List Key := [
 ]
 
 namespace Area
-
 /-- The area and boundary-length equation for one polygon side. The three
 triangle angles are the normalized entries of the key multiplied by π. -/
 def TrigonometricIdentity (k : Key) (u v w : ℤ) : Prop :=
@@ -213,30 +205,31 @@ def TrigonometricIdentity (k : Key) (u v w : ℤ) : Prop :=
     (k.sides : ℝ) * (1 + Real.cos x) * ((u : ℝ)*s k.a + (v : ℝ)*s k.b + (w : ℝ)*s k.c)^2
 
 end Area
-
 /-- Signed determinant of the two edge vectors based at the first vertex. -/
 def Triangle.cross (t : Triangle) : ℝ :=
   (t.q.1 - t.p.1) * (t.r.2 - t.p.2) - (t.q.2 - t.p.2) * (t.r.1 - t.p.1)
-
 /-- Euclidean length in the Cartesian coordinates of the tiling model. -/
 def sideLength (p q : Point) : ℝ := Real.sqrt (squaredDistance p q)
-
 /-- The common side-length multiplier in the sine rule, equal to the three
 side lengths multiplied together and divided by twice the unsigned area. -/
 def Triangle.sineScale (t : Triangle) : ℝ :=
   sideLength t.q t.r * sideLength t.r t.p * sideLength t.p t.q / |t.cross|
 
-/-- At a corner of any putative decagon tiling by the (1,2,7)/10 prototype,
-one incident polygon side has a whole-edge decomposition that uses a side
-of one of the two longer types. The normalized edge length is the unit-circle
-chord, and the common sine scale is computed from the prototype. -/
-def DecagonBoundaryIncidence : Prop :=
-  ∀ t : Triangle, t.nondegenerate → t.angles.Perm decagonKey.angles → Tiles 10 t →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < v+w ∧
-      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(decagonKey.a:ℝ)/(decagonKey.denominator:ℝ)) +
-        (v:ℝ)*Real.sin (Real.pi*(decagonKey.b:ℝ)/(decagonKey.denominator:ℝ)) +
-        (w:ℝ)*Real.sin (Real.pi*(decagonKey.c:ℝ)/(decagonKey.denominator:ℝ))))^2 =
-        2*(1-Real.cos (2*Real.pi/(decagonKey.sides:ℝ)))
+/-- In any putative tiling of the regular decagon by the (18°,36°,126°)
+triangle, at least one actual tile has a segment on an actual polygon side
+whose length exceeds the short side of the prototype. -/
+def DecagonMarkedSide : Prop :=
+  let v := fun j : ℕ =>
+    let a := (j:ℝ)*(2*(Real.pi/((10:ℕ):ℝ)))
+    (Real.cos a,Real.sin a)
+  ∀ (t : Triangle), t.nondegenerate → t.angles.Perm decagonKey.angles →
+    ∀ (m : ℕ) (pieces : Fin m → Triangle),
+      (∀ i, (pieces i).congruent t) →
+      (∀ i j, i ≠ j → Disjoint (interior (pieces i).region) (interior (pieces j).region)) →
+      (⋃ i, (pieces i).region) = polygon 10 →
+      ∃ (i : Fin 10) (j : Fin m) (x y : Point),
+        (pieces j).region ∩ segment ℝ (v i.val) (v (i.val+1)) =
+          segment ℝ x y ∧ t.sineScale * Real.sin (Real.pi/10) < sideLength x y
 
 /-- Over all 21 exceptional polygon orders, the angle and vertex-count
 conditions force a standard shape, the isosceles tip, or a listed triple. -/
@@ -293,7 +286,7 @@ theorem classification_up_to_decagon (angleReduction : GeometricAngleReduction)
 /-- The Euclidean classification for unrestricted congruent tilings, given the
 geometric angle reduction and the special decagon boundary incidence. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (decagon : DecagonBoundaryIncidence)
+    (decagon : DecagonMarkedSide)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   sorry
 

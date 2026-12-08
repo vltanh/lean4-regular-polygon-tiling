@@ -93,7 +93,7 @@ theorem classification_up_to_decagon (angleReduction : GeometricAngleReduction)
 /-- The Euclidean classification for unrestricted congruent tilings, given the
 geometric angle reduction and the special decagon boundary incidence. -/
 theorem conditionalClassification (angleReduction : GeometricAngleReduction)
-    (decagon : DecagonBoundaryIncidence)
+    (decagon : DecagonMarkedSide)
     (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) : Realizes n s ↔ Canonical n s := by
   refine ⟨?_,canonicalRealizes n hn.1 s⟩
   intro ht
@@ -101,7 +101,7 @@ theorem conditionalClassification (angleReduction : GeometricAngleReduction)
   · exact h
   obtain ⟨t,hti,hshape,hT⟩ := ht
   have perm := hshape.trans hp.symm
-  obtain ⟨u,v,w,hu,hv,hw,hlong,hchord⟩ := decagon t hti perm hT
+  obtain ⟨u,v,w,hu,hv,hw,hlong,hchord⟩ := decagon_long_counts decagon t hti perm hT
   obtain ⟨m,hm,harea⟩ := tiles_sine_area decagonKey (by decide) t hti perm hT
   have hdata : Area.SideAndAreaData decagonKey u v w :=
     ⟨m,t.sineScale,hm,(t.sineScale_spec hti).1,hchord,harea⟩

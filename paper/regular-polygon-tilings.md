@@ -36,8 +36,9 @@ along the affine parametrization of the polygon side therefore partitions
 the unit interval up to finitely many endpoints. Adding lengths gives integer
 counts for whole tile sides. Combined with the area obstruction this directly
 rules out sixteen angle triples. For the remaining decagon triple the
-uncompiled classification assumes a boundary decomposition containing a longer
-side. The passage from a general noncanonical tiling to the published angle
+uncompiled classification assumes an actual tile has a segment longer than its
+shortest side on one polygon edge. Marking that tile in the length sum then
+forces a positive coefficient for one of the two longer sides. The passage from a general noncanonical tiling to the published angle
 and counting conditions also remains a formal hypothesis.
 
 ## Published reductions

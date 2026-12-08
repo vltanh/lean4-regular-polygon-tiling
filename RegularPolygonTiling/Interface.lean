@@ -3,7 +3,7 @@ module
 public import RegularPolygonTiling.Classification
 public import RegularPolygonTiling.TrigonometricArea
 public import RegularPolygonTiling.PolygonArea
-public import RegularPolygonTiling.FirstPolygonSide
+public import RegularPolygonTiling.DecagonEdge
 
 @[expose] public section
 
@@ -58,18 +58,6 @@ def exceptionalKeys : List Key := [
   ⟨24, 6, 7, 11, 24⟩, ⟨30, 5, 11, 14, 30⟩, ⟨30, 3, 5, 7, 15⟩,
   ⟨42, 2, 9, 10, 21⟩, ⟨42, 5, 6, 10, 21⟩
 ]
-
-/-- At a corner of any putative decagon tiling by the (1,2,7)/10 prototype,
-one incident polygon side has a whole-edge decomposition that uses a side
-of one of the two longer types. The normalized edge length is the unit-circle
-chord, and the common sine scale is computed from the prototype. -/
-def DecagonBoundaryIncidence : Prop :=
-  ∀ t : Triangle, t.nondegenerate → t.angles.Perm decagonKey.angles → Tiles 10 t →
-    ∃ u v w : ℤ, 0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 < v+w ∧
-      (t.sineScale * ((u:ℝ)*Real.sin (Real.pi*(decagonKey.a:ℝ)/(decagonKey.denominator:ℝ)) +
-        (v:ℝ)*Real.sin (Real.pi*(decagonKey.b:ℝ)/(decagonKey.denominator:ℝ)) +
-        (w:ℝ)*Real.sin (Real.pi*(decagonKey.c:ℝ)/(decagonKey.denominator:ℝ))))^2 =
-        2*(1-Real.cos (2*Real.pi/(decagonKey.sides:ℝ)))
 
 /-- Check the correspondence of the advertised rows with the rows audited by
 the integral linear-combination certificates. -/
