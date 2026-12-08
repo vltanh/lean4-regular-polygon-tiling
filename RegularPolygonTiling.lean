@@ -1,1 +1,3 @@
-import RegularPolygonTiling.Classification
+module
+
+public import RegularPolygonTiling.Interface

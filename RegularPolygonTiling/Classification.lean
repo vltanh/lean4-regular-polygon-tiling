@@ -1,6 +1,10 @@
-import RegularPolygonTiling.Geometry
-import RegularPolygonTiling.Obstructions
-import RegularPolygonTiling.AngleSearch
+module
+
+public import RegularPolygonTiling.Geometry
+public import RegularPolygonTiling.Obstructions
+public import RegularPolygonTiling.AngleSearch
+
+@[expose] public section
 
 noncomputable section
 namespace RegularPolygonTiling

@@ -1,12 +1,25 @@
 # Congruent triangular tilings of regular polygons
 
-The proof candidate establishes Laczkovich's 2012 conjecture. For every regular polygon except the equilateral triangle, square and regular hexagon, exactly two triangle shapes can tile it by finitely many congruent copies. Joining the center to the vertices gives the first shape. Bisecting each central triangle gives the second. The number of tiles is unrestricted, and a tile vertex may meet the interior of another tile edge.
+The proposed classification gives two triangular tile shapes for every regular polygon with at least three sides except the triangle, square and regular hexagon. Joining the center to the vertices gives the first shape. Bisecting those isosceles triangles gives the second. Tile vertices may meet the interiors of other tile edges. The number of tiles is unrestricted. [Research note](paper/regular-polygon-tilings.md)
 
-The proof combines Laczkovich's published theorems with a finite search over 21 polygon orders. The angle and conjugacy tests leave 17 extra candidate shapes. Exact boundary and area equations exclude 13 of them by positivity. Three pentagon candidates and one decagon candidate have short final contradictions. [Proof and references](paper/regular-polygon-tilings.md)
+## Uncompiled Lean draft
 
-## Reproduce the computation
+| Compared declaration | Mathematical content |
+|---|---|
+| `angleAlternatives` | For the 21 remaining polygon orders, every normalized rational angle triple with the stated integral vertex counts and Galois conditions is standard, is the previously excluded isosceles tip, or belongs to the displayed catalogue. |
+| `catalogueSize` | The catalogue contains 17 distinct keys. |
+| `noBoundaryCounts` | In all 17 displayed systems, the quadratic coefficient equations exclude nonnegative integer edge counts of positive total length, with the longer-edge requirement at the special decagon corner. |
+| `conditionalClassification` | For every allowed order, a triangle shape tiles the regular polygon exactly when it is one of the two standard shapes, conditional on the three geometric inputs below. |
 
-From the repository root, run these commands with Python 3.10 or later.
+The Euclidean theorem requires three mathematical bridges. `GeometricAngleReduction` derives the rational angle/count and large-order reduction from an actual nonstandard tiling, including the published tip exclusion. `GeometricBoundaryEquations` derives the displayed cyclotomic rows from boundary lengths and tile area, including the decagon corner condition. `SectorConstructions` realizes the two candidate shapes by actual Euclidean triangles. The research note argues these steps. They remain explicit hypotheses in the formal draft. An entry’s presence in the catalogue alone gives no realizability assertion.
+
+The trusted statement file specifies the Euclidean polygon, congruence, disjoint interiors, angle counts, and all 17 coefficient systems. The Solution includes the finite search and the integral row-combination proofs. Checking is split into 21 separate closed Lean decisions, one per polygon order. The statement and solution modules have identical theorem names and types and separate import paths. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Comparator configuration](comparator.json) · [Scope and provenance](formalization.yaml)
+
+Lean, Comparator and NanoDa have not been run for this draft. A future mechanical review can use the committed toolchain and dependency manifest with `lake build` and the registry’s Comparator workflow. The runtime of the large per-order kernel checks remains unmeasured.
+
+## Independent arithmetic replay
+
+The optional Python computations are independent checks on the finite part. Lake reads the checked-in Lean coefficient data directly. From the repository root, with Python 3.10 or later, run
 
 ```sh
 python -m pip install -r scripts/requirements.txt
@@ -15,18 +28,4 @@ python scripts/verify_angle_search.py
 python scripts/export_certificates.py --check
 ```
 
-The first checker uses rational Gaussian elimination and real-cyclotomic polynomials. It should report 17 extra shapes, with four needing the hand arguments in the proof. The second command replays the Lean angle filter. The corner and Galois tests leave 24 candidates, then six directions for comparing counts exclude seven. It compares the complete set of 17 surviving angle triples with the committed records. The export check independently constructs integral row-combination certificates, including a strictly positive row in each of the 13 positivity cases, and compares the complete result with the committed Lean data. Running the exporter without an argument regenerates that file.
-
-## Uncompiled Lean draft
-
-`RegularPolygonTiling.classification` states the equivalence for a polygon defined by its actual Euclidean vertices and finite tilings by congruent triangles with disjoint interiors. The draft includes the distinctness of the standard triangle shapes, the angle bounds, the certificate identities for the 17 survivors and proofs of their algebraic obstructions. The angle search enumerates rational candidates for all 21 orders and tests integer angle sums, conjugacy constraints and six exact inequalities from vertex counts. `raw_complete` derives the search bounds and label choices from `AngleConditions`. `localTests_complete` proves the inequalities preserve every candidate with valid global angle counts. `finite_output` uses `native_decide` to assert that evaluating the whole search produces exactly the 17 certificate keys. This step relies on Lean's native evaluation. The row-combination identities use ordinary `decide`. The source has not been compiled or kernel-checked here.
-
-The Lean statement takes three explicit hypotheses. These are the remaining formalization obligations.
-
-| Hypothesis | Mathematical content |
-|---|---|
-| `GeometricAngleReduction` | Apply the cited geometric results and count angles at tile vertices to obtain a rational candidate of one of the 21 orders. |
-| `BoundaryAreaReduction` | Convert a geometric tiling into integer counts of boundary edges, deduce the cyclotomic coefficient equations and justify the longer boundary edge at a decagon corner. |
-| `SectorConstructions` | Construct the center sectors and their halves as tilings in the Euclidean model. |
-
-The paper presents the arguments for these hypotheses. The Python checks do not establish the correspondence between the entire geometric argument and its Lean encoding. For a later compilation with the pinned Lean and mathlib versions, run `lake update`, `lake exe cache get` and `lake build`.
+The corner and Galois conditions leave 24 extra candidates and six integer separation directions exclude seven. Positive row combinations exclude 13 of the remaining cases. Three pentagon cases and one decagon case use separate arithmetic or geometric contradictions.

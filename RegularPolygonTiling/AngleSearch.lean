@@ -1,4 +1,8 @@
-import RegularPolygonTiling.Data
+module
+
+public import RegularPolygonTiling.Data
+
+@[expose] public section
 
 namespace RegularPolygonTiling
 
@@ -333,17 +337,100 @@ private instance (k : Key) : Decidable (TipShape k) := by unfold TipShape; infer
 
 private def extra (k : Key) : Bool := decide (¬ CanonicalQ k ∧ ¬ TipShape k)
 
-def searchOutput : List Key := finiteOrders.flatMap fun n =>
+/-- Surviving candidates for one prescribed polygon order. -/
+def searchOrder (n : ℕ) : List Key :=
   (rawKeys n).filter (fun k => extra k && localTests k)
 
-/-- Evaluate the full bounded rational, conjugacy and balance search, then
-    compare with the exported area cases without relying on order. This
-    large closed computation uses Lean's native compiler. -/
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
+def searchOutput : List Key := finiteOrders.flatMap searchOrder
+
+/-- Compare one exhaustive search with the certificate keys of the same order.
+Each closed check has an independent proof term. -/
+private def OrderMatches (n : ℕ) : Prop :=
+  (searchOrder n).toFinset =
+    ((records.map Record.key).filter (fun k => decide (k.sides = n))).toFinset
+
+private instance (n : ℕ) : Decidable (OrderMatches n) := by
+  unfold OrderMatches
+  infer_instance
+
+section
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
+private theorem matches_5 : OrderMatches 5 := by decide +kernel
+private theorem matches_7 : OrderMatches 7 := by decide +kernel
+private theorem matches_8 : OrderMatches 8 := by decide +kernel
+private theorem matches_9 : OrderMatches 9 := by decide +kernel
+private theorem matches_10 : OrderMatches 10 := by decide +kernel
+private theorem matches_11 : OrderMatches 11 := by decide +kernel
+private theorem matches_12 : OrderMatches 12 := by decide +kernel
+private theorem matches_13 : OrderMatches 13 := by decide +kernel
+private theorem matches_14 : OrderMatches 14 := by decide +kernel
+private theorem matches_15 : OrderMatches 15 := by decide +kernel
+private theorem matches_16 : OrderMatches 16 := by decide +kernel
+private theorem matches_17 : OrderMatches 17 := by decide +kernel
+private theorem matches_18 : OrderMatches 18 := by decide +kernel
+private theorem matches_19 : OrderMatches 19 := by decide +kernel
+private theorem matches_20 : OrderMatches 20 := by decide +kernel
+private theorem matches_21 : OrderMatches 21 := by decide +kernel
+private theorem matches_22 : OrderMatches 22 := by decide +kernel
+private theorem matches_23 : OrderMatches 23 := by decide +kernel
+private theorem matches_24 : OrderMatches 24 := by decide +kernel
+private theorem matches_30 : OrderMatches 30 := by decide +kernel
+private theorem matches_42 : OrderMatches 42 := by decide +kernel
+end
+
+private theorem orderMatches (n : ℕ) (hn : n ∈ finiteOrders) : OrderMatches n := by
+  simp only [finiteOrders, List.mem_cons, List.not_mem_nil, or_false] at hn
+  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact matches_5
+  · exact matches_7
+  · exact matches_8
+  · exact matches_9
+  · exact matches_10
+  · exact matches_11
+  · exact matches_12
+  · exact matches_13
+  · exact matches_14
+  · exact matches_15
+  · exact matches_16
+  · exact matches_17
+  · exact matches_18
+  · exact matches_19
+  · exact matches_20
+  · exact matches_21
+  · exact matches_22
+  · exact matches_23
+  · exact matches_24
+  · exact matches_30
+  · exact matches_42
+
+/-- The registered finite list is exactly the output of the angle necessary
+conditions and six separation tests. Geometric attainability is a separate question. -/
 theorem finite_output :
     (searchOutput.toFinset = (records.map Record.key).toFinset) ∧
-    (records.map Record.key).Nodup ∧ records.length = 17 := by native_decide
+    (records.map Record.key).Nodup ∧ records.length = 17 := by
+  refine ⟨?_, by decide, by decide⟩
+  ext k
+  simp only [List.mem_toFinset, searchOutput, List.mem_flatMap]
+  constructor
+  · rintro ⟨n, hn, hk⟩
+    have he := orderMatches n hn
+    unfold OrderMatches at he
+    have hm : k ∈ (searchOrder n).toFinset := List.mem_toFinset.mpr hk
+    rw [he] at hm
+    exact (List.mem_filter.mp (List.mem_toFinset.mp hm)).1
+  · intro hk
+    have recorded : (records.map Record.key).all (fun e => decide (e.sides ∈ finiteOrders)) = true :=
+      by decide
+    have hn : k.sides ∈ finiteOrders :=
+      of_decide_eq_true (List.all_eq_true.mp recorded k hk)
+    refine ⟨k.sides, hn, ?_⟩
+    have he := orderMatches k.sides hn
+    unfold OrderMatches at he
+    apply List.mem_toFinset.mp
+    rw [he]
+    exact List.mem_toFinset.mpr (List.mem_filter.mpr ⟨hk, by simp⟩)
 
 theorem enumeration_complete (k : Key) (hn : 0 < k.sides) (horder : k.sides ∈ finiteOrders)
     (h : AngleConditions k) (hnc : ¬ CanonicalQ k) (hnt : ¬ TipShape k) :

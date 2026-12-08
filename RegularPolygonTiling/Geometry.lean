@@ -1,5 +1,9 @@
-import Mathlib
-import RegularPolygonTiling.Certificate
+module
+
+public import Mathlib
+public import RegularPolygonTiling.Certificate
+
+@[expose] public section
 
 noncomputable section
 namespace RegularPolygonTiling

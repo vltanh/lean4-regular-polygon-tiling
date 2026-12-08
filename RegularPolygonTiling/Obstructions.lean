@@ -1,4 +1,8 @@
-import RegularPolygonTiling.Data
+module
+
+public import RegularPolygonTiling.Data
+
+@[expose] public section
 
 namespace RegularPolygonTiling
 
