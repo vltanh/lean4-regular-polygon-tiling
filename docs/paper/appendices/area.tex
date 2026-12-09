@@ -1,0 +1,106 @@
+\section{Boundary and area certificates}\label{app:area}
+
+A polygon side is an exposed face of its convex hull. The intersection of a
+tile with the supporting line of that side is a whole edge, a vertex, or the
+empty set. Exposed tile edges cannot overlap in positive length because the
+interiors of both triangles would meet on the same side of the line. The tile
+edges on a polygon side therefore partition it up to endpoints. Its length is
+$L=u s_1+v s_2+w s_3$ for nonnegative integer counts $u,v,w$, where $s_1,s_2,s_3$
+are the side lengths of the prototype. This holds separately on each side.
+
+\begin{lemma}\label{lem:tip}
+For each $n$ in Theorem~\ref{thm:classification}, the isosceles tip with angles
+$(1/n,1/n,\delta)$ cannot tile $P_n$ by congruent copies.
+\end{lemma}
+
+\begin{proof}
+Set $\theta=\pi/n$ and $c=\cos\theta$. For a putative tip tiling, let $m>0$
+be the number of tiles. Let $x$ count the shorter sides on one polygon side
+and $y$ the longer sides. Canceling the common sine scale from the side and
+area formulas gives $n(x+2yc)^2=4m(1-c^2)$. Thus $Q(c)=0$ for the polynomial
+$Q(t)=n(x+2yt)^2-4m(1-t^2)$.
+
+Choose $j=n-2$ for $n$ odd, $j=n/2-1$ for $4\mid n$, and $j=n/2-2$ for
+$n\equiv2\pmod4$. At the allowed orders $1<j<n-1$ and $\gcd(j,2n)=1$.
+Indeed, $j$ is odd and $2n$ differs from a multiple of $j$ by $4$, $4$, or
+$8$, respectively. The rational polynomial $Z^2Q((Z+Z^{-1})/2)$ vanishes at
+the primitive root $e^{i\theta}$ and hence at $e^{ij\theta}$. This gives
+$Q(d)=0$ for $d=\cos(j\theta)$. But $-c<d<c$ and
+\[
+ Q(c)-Q(d)=4(c-d)\big((ny^2+m)(c+d)+nxy\big)>0,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{Cyclotomic area equations}
+
+For a rational angle triple $(A_1,A_2,A_3)$, choose $M$ divisible by $n$ and
+twice the denominators of the angles. Put $\theta=2\pi/M$, $z=2\cos\theta$, and
+$j_i=M A_i/2$. Normalize the sides to
+$s_i=\sin(j_i\theta)/\sin\theta$. Each $s_i$ is a polynomial in $z$ by the
+Chebyshev recurrence. The polygon has area $n L^2\cot(\pi/n)/4$ and the
+normalized tile has area $s_1s_2s_3\sin\theta/2$. Thus the tile count is
+\begin{equation}\label{eq:area}
+ m=H L^2,\qquad
+ H=\frac{n(1+\cos(2\pi/n))}
+ {2\sin^2\theta\,[\sin(2\pi/n)/\sin\theta]\,s_1s_2s_3}.
+\end{equation}
+
+Over $\Q(z)$, conjugation of \eqref{eq:area} shows that the product of the
+polygon sine and the three tile sines has nonnegative sign at every unit
+multiplier modulo $M$. In fact, $m>0$ is fixed, the side length factor becomes
+a real square, and the conjugates of $1+\cos(2\pi/n)$ have positive values.
+The signs of the four sines are given by integer quotients. At a unit in the
+positive half of the polygon circle, the sign condition gives
+\eqref{eq:residue-sum}. This test works with $M=\operatorname{lcm}(n,2D)$ for
+an angle denominator $D$ and supplies the residue witnesses in the finite
+checks.
+
+Because $m$ is an integer, every nonconstant coefficient of $HL^2$ in the
+power basis of $z$ must vanish. Compute the products $Hs_i s_j$ for $i\leq j$
+in that basis and collect the nonconstant coefficient rows in a rational
+matrix $M_0$. The resulting system is
+\[
+ M_0(u^2,2uv,2uw,v^2,2vw,w^2)^{\mathsf T}=0.
+\]
+For an exact replay of the nonnegative cone test, append the condition that
+the six coordinates sum to one. If there is a feasible vector, choose one of
+minimum support. Its augmented columns are linearly independent, since a
+dependence would allow one positive coordinate to be eliminated along a
+kernel direction. Rational Gaussian elimination on each nonempty support
+therefore gives a decision. The Lean certificates verify row identities from
+integer Fourier combinations of the conjugate area equations.
+
+\subsection{Exceptional boundary systems}
+
+For the following shapes, exact row combinations of the area system imply the
+displayed relations. The angles in the table are in units of $\pi$.
+\begin{center}
+ \begin{tabular}{@{}lll@{}}
+  \toprule
+  Polygon & Tile angles & Relations on boundary counts \\
+  \midrule
+  Pentagon & $(1,9,20)/30$ & $v^2+w^2=0$, then $19u^2=0$ \\
+  Pentagon & $(1,6,13)/20$ & $v^2+w^2=0$, then $-19u^2=0$ \\
+  Pentagon & $(1,3,6)/10$ & $uw=vw=0$, $-u^2+2uv+4v^2+5w^2=0$ \\
+  Decagon & $(1,2,7)/10$ & $2uw+v^2+3w^2=0$ \\
+  \bottomrule
+ \end{tabular}
+\end{center}
+The first two pentagons give $u=v=w=0$, contrary to $L>0$. For the third,
+$w>0$ would give $u=v=0$ and then $w=0$. With $w=0$, the equation becomes
+$(u-v)^2=5v^2$ and has only the zero integer solution.
+
+For the decagon, suppose every boundary tile edge is shortest. Mark the
+$126^\circ$ endpoint of each such edge. The other endpoint has angle
+$36^\circ$. The edges meeting at a polygon corner belong to different tiles,
+since a tile with edges on both adjacent sides would have a $144^\circ$
+angle. Along one polygon side, the first edge must have its mark away from
+the first corner, where the edge on the adjacent side supplies an angle of
+at least $36^\circ$ and $126^\circ+36^\circ>144^\circ$. At a subdivision
+point two marks would exceed $180^\circ$, so the mark must lie at the far end
+of the next edge as well. This forces a mark at the far polygon corner,
+where the adjacent side gives the same contradiction. Some polygon side thus
+has $v+w>0$, but the decagon's area equation forces $v=w=0$ on that side.
+The boundary-chain argument is formalized in
+\leanfile{RegularPolygonTiling/DecagonIncidence.lean}{decagonMarkedSide}.

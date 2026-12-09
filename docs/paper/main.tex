@@ -1,0 +1,53 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,graphicx,placeins}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Congruent triangular tilings of regular polygons},
+  pdfauthor={The-Anh Vu-Le}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\fracpart}[1]{\left\{#1\right\}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\leanfile}[2]{\href{https://github.com/vltanh/lean4-regular-polygon-tiling/blob/main/#1}{\lean{#2}}}
+\graphicspath{{../figures/}}
+
+\title{Congruent triangular tilings of regular polygons}
+\author{The-Anh Vu-Le}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each $n\geq 3$ with $n\notin\{3,4,6\}$, the regular $n$-gon admits exactly
+the two triangle shapes obtained from its center fan and the bisectors of the
+fan sectors. Here a tiling consists of finitely many congruent triangles and can
+have tile vertices in the interiors of other tile edges. This proves a conjecture
+of Mikl\'os Laczkovich. Vertex incidence and marked-side routing handle the
+regular case. In the irregular case, conjugating the dissection gives an angle
+equation at one original corner. Exact finite certificates and a uniform
+large-order argument complete the classification. The classification is
+formalized in Lean 4.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/constructions}
+\input{sections/incidence}
+\input{sections/conjugation}
+\input{sections/classification}
+\input{sections/verification}
+
+\FloatBarrier
+\appendix
+\input{appendices/area}
+\input{references}
+
+\end{document}

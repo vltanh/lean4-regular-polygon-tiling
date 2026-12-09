@@ -1,0 +1,62 @@
+\section{Conjugacy at one polygon corner}\label{sec:conjugation}
+
+For angles $(a/D,b/D,c/D)$ in units of $\pi$, take the direction grid of modulus
+$4nD$. A grid direction propagates across a shared edge segment and from one
+edge of a tile to its other edges. The adjacency graph through shared segments
+is connected, including across junctions where an edge is subdivided. Hence all
+tile directions lie on the grid. The grid contains the original polygon
+directions as well.
+
+\begin{lemma}\label{lem:conjugate}
+Let $(p,q,r)$ be the incidence row at the vertex $v_0$. For a unit $j$ modulo
+$4nD$ with $\fracpart{j/n}<1/2$,
+\begin{equation}\label{eq:corner}
+ p\fracpart{ja/D}+q\fracpart{jb/D}+r\fracpart{jc/D}
+   =1-2\fracpart{j/n}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A unit multiplier induces an automorphism of the real cyclotomic coordinate
+field. Extend it additively to the real coordinates and correct the sign in
+the sine coordinate. The map sends $v_i$ to the star polygon vertex $v_{ji}$.
+The conjugated area sign and the triangle angle sum imply that each oriented
+tile preserves its orientation and that its new angles are the fractional
+residues in \eqref{eq:corner}.
+
+Observe the transformed dissection from the image of $v_0$. Assign to each
+directed segment the signed principal angle it subtends, in units of $\pi$.
+Assign zero on a line through the observation point. On every other line
+the signed angle is a difference of arguments in a common open half-plane,
+so it telescopes regardless of the order of intermediate endpoints. On each
+original supporting line, the signed endpoint multiplicities of the tile edges
+agree with those of the reference center fan after canceling interior edges.
+The endpoint sums therefore agree after conjugation.
+
+Every oriented triangle contributes a nonnegative sum, and a tile at $v_0$
+contributes its angle at that vertex. For the reference fan the radial edges
+cancel and the star boundary subtends $1-2\fracpart{j/n}$. This bounds the left
+side of \eqref{eq:corner} above by its right side. Both sides are positive and
+congruent modulo one by the original corner equation. Since the right side
+is less than one, equality follows.
+\end{proof}
+
+The same unit multipliers satisfy the angle-residue sum
+\begin{equation}\label{eq:residue-sum}
+ \fracpart{ja/D}+\fracpart{jb/D}+\fracpart{jc/D}=1.
+\end{equation}
+The sign test in Appendix~\ref{app:area} also gives this condition from an
+actual tiling.
+
+Suppose three or more tile angles meet at $v_0$. At least one label repeats,
+since a corner has angle $\delta<1$ and the three distinct labels sum to one.
+If $t$ is the repeated angle, then \eqref{eq:corner} gives
+$2\fracpart{jt}<1-2\fracpart{j/n}$ for every admissible unit. The modular test
+proves that no positive angle satisfies this inequality for all such units.
+Prime-by-prime descent on a common denominator reduces the test to modulus
+$2n$. For $n\geq7$, its witnesses come from units near a half turn. The
+starting residue is $e=(n-1)/2$ for odd $n$, $e=n/2-1$ for $4\mid n$, and
+$e=n/2-2$ for $n\equiv2\pmod4$. At $n=5$ the test is finite. Thus
+$p+q+r\leq2$ at the same vertex throughout the range. The all-corner condition in
+\cite[Theorem 1.2 and Lemma 1.10]{laczkovich2021} gives a corresponding
+published result for rational-angle tilings.

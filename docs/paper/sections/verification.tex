@@ -1,0 +1,71 @@
+\section{Lean verification}\label{sec:verification}
+
+The statement of Theorem~\ref{thm:classification} in
+\leanfile{Palomar/Solution.lean}{Palomar/Solution.lean} is
+\lean{regular_polygon_classification}. It asserts that \lean{Realizes n s}
+is equivalent to \lean{Canonical n s} under \lean{AllowedOrder n}.
+Angles are compared up to permutation. The Lean sector constructions apply
+at every $n\geq3$. Proposition~\ref{prop:examples} gives separate geometric
+constructions for the square and regular hexagon.
+
+\begin{table}[htbp]
+ \centering
+ \begin{tabular}{@{}ll@{}}
+  \toprule
+  Argument & Lean modules \\
+  \midrule
+  Center fan and area &
+   \leanfile{RegularPolygonTiling/SectorFan.lean}{SectorFan},
+   \leanfile{RegularPolygonTiling/PolygonArea.lean}{PolygonArea} \\
+  Regular tilings &
+   \leanfile{RegularPolygonTiling/PolygonSideFans.lean}{PolygonSideFans},
+   \leanfile{RegularPolygonTiling/RegularMetric.lean}{RegularMetric} \\
+  Incidence and rationality &
+   \leanfile{RegularPolygonTiling/RationalIncidence.lean}{RationalIncidence},
+   \leanfile{RegularPolygonTiling/IncidenceRank.lean}{IncidenceRank} \\
+  Direction grid and conjugation &
+   \leanfile{RegularPolygonTiling/TileAdjacency.lean}{TileAdjacency},
+   \leanfile{RegularPolygonTiling/GridConjugation.lean}{GridConjugation},
+   \leanfile{RegularPolygonTiling/TileImages.lean}{TileImages} \\
+  Oriented angle sums &
+   \leanfile{RegularPolygonTiling/BankPotentials.lean}{BankPotentials},
+   \leanfile{RegularPolygonTiling/LineCurrents.lean}{LineCurrents},
+   \leanfile{RegularPolygonTiling/StarCorner.lean}{StarCorner} \\
+  Conjugate corner and modular bound &
+   \leanfile{RegularPolygonTiling/FirstCornerConjugacy.lean}{FirstCornerConjugacy},
+   \leanfile{RegularPolygonTiling/UniformCornerCap.lean}{UniformCornerCap} \\
+  Finite enumeration &
+   \leanfile{RegularPolygonTiling/BoundedOrders.lean}{BoundedOrders},
+   \leanfile{RegularPolygonTiling/HalfCornerTemplates.lean}{HalfCornerTemplates} \\
+  Residue descent and coefficient separation &
+   \leanfile{RegularPolygonTiling/ResidueDescent.lean}{ResidueDescent},
+   \leanfile{RegularPolygonTiling/FrozenAngles.lean}{FrozenAngles} \\
+  Large half-corner case &
+   \leanfile{RegularPolygonTiling/HalfCornerFamilies.lean}{HalfCornerFamilies},
+   \leanfile{RegularPolygonTiling/HalfCornerLaw.lean}{HalfCornerLaw} \\
+  Area and boundary obstructions &
+   \leanfile{RegularPolygonTiling/ConjugateArea.lean}{ConjugateArea},
+   \leanfile{RegularPolygonTiling/ExtraAreaObstructions.lean}{ExtraAreaObstructions}, \\
+   & \leanfile{RegularPolygonTiling/DecagonIncidence.lean}{DecagonIncidence},
+   \leanfile{RegularPolygonTiling/TipExclusion.lean}{TipExclusion} \\
+  \bottomrule
+ \end{tabular}
+ \caption{Lean modules for the geometric and arithmetic arguments.}
+ \label{tab:lean}
+\end{table}
+
+The proof using \eqref{eq:published-orders} takes the proved
+\lean{regular_metric_law} together with \lean{LargeOrderAngleLaw}, the
+rational-angle classification from \cite[Theorem 1.1]{laczkovich2021}.
+Its finite branch uses the same bounded enumeration as
+\lean{classification_to_420}.
+
+The theorem \lean{classification_from_2012_tail} states the alternative
+assembly of the classification with the result of \cite[Theorem 3.4(iii)]{laczkovich2012}
+as a premise. The main theorem uses the conjugate-corner proof at large orders.
+The standalone \leanfile{Palomar/Challenge.lean}{Challenge} records the
+benchmark statements. Comparator checks their alignment with the Solution.
+The \href{https://github.com/vltanh/lean4-regular-polygon-tiling/blob/main/docs/verification.md}{verification guide}
+lists the build, axiom audit, and independent arithmetic replays. The Python
+and C++ replays of the finite range can enumerate pairs of vertex rows without
+the multiplicity bound at $v_0$.

@@ -223,9 +223,12 @@ theorem classification_of_finite_order (regular : RegularTilingAngleLaw)
   · exact Or.inl (perm.symm.trans h)
   · exact Or.inr (perm.symm.trans h)
 
-/-- For arbitrary allowed orders the remaining inputs are the regular metric
-alternative and the rational large-order theorem. At the finite orders all
-corner multiplicities are allowed in the incidence calculation. -/
+/-- At any allowed order, the regular metric alternative and the rational
+large-order angle law suffice for classification. From the conjugate corner
+equation, Lean proves that vertex zero of an irregular dissection contains
+at most two tile angles. The shared finite search uses this bound to generate
+candidates through order 24 and to reduce orders 25 through 420 to canonical
+shapes and half-corner templates. -/
 theorem classification_of_metric_and_large_order (metric : RegularMetricLaw)
     (large : LargeOrderAngleLaw) (n : ℕ) (s : List ℝ) (hn : AllowedOrder n) :
     Realizes n s ↔ Canonical n s := by

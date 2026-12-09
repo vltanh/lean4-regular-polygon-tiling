@@ -1,0 +1,46 @@
+\section{Introduction}
+
+Let $P_n$ denote the regular $n$-gon of circumradius one in $\R^2$, centered at
+the origin. A congruent triangular tiling of $P_n$ is a finite family of
+nondegenerate triangles with pairwise disjoint interiors and union $P_n$.
+Every triangle in the family is congruent to a common prototype. A tile edge
+may contain a vertex of an adjoining tile in its interior. The spectrum of
+$P_n$ is the set of triangle similarity classes that occur in such tilings.
+
+Angles are measured in units of $\pi$ except where an angular argument is
+given explicitly. Put $\delta=1-2/n$, the angle at each vertex of $P_n$.
+
+\begin{theorem}\label{thm:classification}
+Let $n\geq 3$ and $n\notin\{3,4,6\}$. The spectrum of $P_n$ consists of the
+triangle shapes with angle triples
+\begin{equation}\label{eq:canonical}
+ \left(\frac{\delta}{2},\frac{\delta}{2},\frac{2}{n}\right)
+ \quad\text{and}\quad
+ \left(\frac{\delta}{2},\frac{1}{n},\frac12\right).
+\end{equation}
+\end{theorem}
+
+Label the angles of the prototype and transfer those labels to every tile by
+a congruence. A labeled tiling is regular if a pair of labels has equal
+multiplicity at every vertex, and irregular otherwise. Laczkovich proved that the
+first shape in \eqref{eq:canonical} is the only one that occurs in a regular
+tiling at the orders in Theorem~\ref{thm:classification} \cite[Theorem 3.4(ii)]{laczkovich2012}.
+He classified the spectrum for $n>420$ and conjectured the same classification
+for all $n\notin\{3,4,6\}$ \cite[Theorem 3.4(iii) and the discussion following its proof]{laczkovich2012}.
+
+A later theorem reduces the conjecture to a finite set of orders. An irregular
+congruent tiling has rational angles by \cite[Lemma 3.2]{laczkovich2012}. For
+$n\geq25$ with $n\ne30,42$, Laczkovich classified the rational angles that can
+occur in a tiling by similar triangles \cite[Theorem 1.1]{laczkovich2021}.
+This allows the triples in \eqref{eq:canonical} and the isosceles tip
+$(1/n,1/n,\delta)$. The tip cannot occur in a congruent tiling at an allowed
+order \cite[Lemma 3.5]{laczkovich2012}. The finite range required by these
+published reductions is therefore
+\begin{equation}\label{eq:published-orders}
+ n\in\{5,7,8,\ldots,24,30,42\}.
+\end{equation}
+Every order in \eqref{eq:published-orders} is at most $42$, so the finite
+proof in Section~\ref{sec:classification} supplies all cases needed by the
+published reduction. A direct proof of Theorem~\ref{thm:classification} uses
+the same conjugate corner equation for its finite search through order $420$
+and its uniform argument above that cutoff.

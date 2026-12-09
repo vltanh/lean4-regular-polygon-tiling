@@ -1,0 +1,78 @@
+\section{Excluding the other shapes}\label{sec:classification}
+
+\subsection{The finite range}
+
+At $v_0$ there are at most two tile angles. If there is one angle, it is
+$\delta$. If there are two with the same label, it is $\delta/2$ that occurs.
+If there are two different labels, their sum is $\delta$ and the third angle
+is $2/n$. In every case some label has angle
+$A\in\{\delta,\delta/2,2/n\}$. Choose the other labels so that $B\leq C$.
+Irregularity and \eqref{eq:balance} give a vertex with $q<r$. Since
+$C\geq(1-A)/2$, at that vertex
+\begin{equation}\label{eq:row-bounds}
+ 0\leq p\leq\left\lfloor\frac{2}{A}\right\rfloor,
+ \qquad 0\leq q<r\leq\left\lfloor\frac{4}{1-A}\right\rfloor,
+ \qquad B=\frac{pA+r(1-A)-\sigma}{r-q}.
+\end{equation}
+
+Up to order $24$, the search enumerates \eqref{eq:row-bounds} for the three
+choices of $A$ and retains $0<B\leq C=1-A-B$. From order $25$ through order
+$420$, residue descent gives the three cases stated below. The only case
+requiring enumeration in this interval is $A=\delta/2$. Bounds on the
+complementary row in \eqref{eq:row-bounds} are then uniform in $n$, so a fixed
+list of row templates gives all candidates as rational functions of $n$.
+
+For each candidate, the certificate either records a canonical shape, records
+a shape covered by an area or incidence obstruction, or rejects the candidate
+by a residue witness or a balance witness. A residue witness violates
+\eqref{eq:residue-sum} at a unit in the positive half of the polygon circle.
+For a balance witness, assign the score $u(p-r)+v(q-r)$ to a row. Its total
+must be zero by \eqref{eq:balance}. A direction $(u,v)$ giving strictly positive
+scores at corners and nonnegative scores elsewhere excludes the candidate.
+The checks enumerate all nonnegative integer rows satisfying the candidate's
+angle equations and use the fixed directions
+\[
+ (1,2),\ (1,0),\ (3,1),\ (-4,3),\ (-1,0),\ (1,-3).
+\]
+Boundary and area certify the surviving keys, including the shapes at order
+$60$. The decagon with angles $(1,2,7)/10$ also requires boundary incidence
+(Appendix~\ref{app:area}).
+
+\subsection{Residue descent and the half-corner case}
+
+For $n\geq25$, if a single angle occurs at the corner, it equals $\delta$.
+Residue descent forces the two complementary angles to be equal, so the tile
+would have the tip shape. If two different labels occur at the corner, the
+third angle is $2/n$. Residue descent in this case forces the angles at the
+two labels to agree, giving the center fan. The descent uses the sum condition
+\eqref{eq:residue-sum} on residue classes modulo the denominator of the known
+angle and their lifts to the common grid. The case left for the search or the
+large-order argument is a half-corner angle $A=\delta/2$.
+
+For $n\geq421$ in the half-corner case, the bounded row in
+\eqref{eq:row-bounds} expresses $B,C$ as affine functions of $1/n$.
+In the positive-constant case the templates write the angles as
+$(U_i+V_i/n)/H$ with integer coefficients, $2\leq H\leq14$, $|V_i|\leq14$,
+and each angle greater than $1/12$. A vertex equation has weight $T+t/n$,
+where $T$ is integral and $t$ is $-2$ or $0$. The vertex contains at most
+$24$ angles. Its slope difference after multiplication by $H$ thus has
+absolute value at most $24\cdot14+2\cdot14<n$. Its constant difference
+is integral, so the constant and $1/n$ coefficients agree separately.
+Every other vertex contributes zero to the sum of the $1/n$ coefficients
+and each polygon corner contributes $-2$. The three coefficients sum to
+zero on a tile, contrary to the negative total at the corners. The bounded
+templates for the remaining case give
+\begin{equation}\label{eq:five}
+ B\in\left\{\frac{2}{3n},\frac{1}{n},\frac{4}{3n},\frac{2}{n},\frac{4}{n}\right\}.
+\end{equation}
+Explicit unit multipliers exclude $2/(3n)$, $4/(3n)$, and $4/n$ by
+\eqref{eq:residue-sum}. The values $1/n$ and $2/n$ give the half-fan and
+center fan shapes, respectively.
+
+\begin{proof}[Proof of Theorem~\ref{thm:classification}]
+Proposition~\ref{prop:canonical} gives both tilings. Lemma~\ref{lem:regular}
+handles regular tilings. For irregular tilings, Lemma~\ref{lem:rational} gives
+rational angles and Lemma~\ref{lem:conjugate} supplies the corner equation.
+The bounded search and its obstructions cover $n\leq420$. For $n\geq421$,
+residue descent and the half-corner case give the same two shapes.
+\end{proof}

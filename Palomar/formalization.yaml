@@ -19,27 +19,47 @@ classification:
 
 sources:
   - title: "Congruent triangular tilings of regular polygons"
-    type: original-proof
-    relationship: other
-    note: "The manuscript in docs/paper/regular-polygon-tilings.md gives the geometric and arithmetic arguments."
+    authors: ["The-Anh Vu-Le"]
+    type: paper
+    relationship: formalizes
+    note: >-
+      The manuscript in docs/paper/main.pdf completes the classification at
+      orders 5, 7 through 24, 30, and 42 by a bounded search with residue,
+      vertex-balance, boundary, and area certificates. Its direct proof for
+      all allowed orders uses the conjugate equation at vertex zero for the
+      search through 420 and a uniform residue and incidence argument above 420.
   - title: "Tilings of Polygons with Similar Triangles II"
     authors: ["Miklós Laczkovich"]
     id: "doi:10.1007/PL00009359"
     type: paper
-    relationship: background
-    note: "Lemma 10 supplies the incidence-rank argument specialized to convex regular polygons."
+    relationship: adapts
+    note: >-
+      Lemma 10 supplies the incidence-rank argument specialized to congruent
+      dissections of convex regular polygons in irregular_incidence_rank.
   - title: "Tilings of Convex Polygons with Congruent Triangles"
     authors: ["Miklós Laczkovich"]
     id: "doi:10.1007/s00454-012-9404-x"
     type: paper
-    relationship: background
-    note: "Theorem 3.4 treats the large orders. The conjecture follows that theorem."
+    relationship: independently-proves
+    note: >-
+      Lean formalizes the regular-polygon case of Lemma 3.2 at the allowed
+      orders by solving the rational incidence equations from independent
+      rows. Lean proves the isosceles-tip exclusion in Lemma 3.5 from the
+      published boundary-area identity by cyclotomic conjugation. The
+      regular-tiling conclusion of Theorem 3.4(ii) follows from marked-side
+      routing and local angle equations. The main theorem recovers the
+      spectrum in Theorem 3.4(iii) above order 420 by a one-corner argument
+      and proves the conjecture following that theorem.
   - title: "Irregular Tilings of Regular Polygons with Similar Triangles"
     authors: ["Miklós Laczkovich"]
     id: "doi:10.1007/s00454-021-00297-1"
     type: paper
-    relationship: background
-    note: "Theorems 1.1 and 1.2 and Lemma 1.10 give the large-order reduction, corner bound and conjugacy conditions."
+    relationship: adapts
+    note: >-
+      The proof adapts the fractional-part identities of Lemma 1.10 and the
+      two-angle bound of Theorem 1.2 to vertex zero of a congruent dissection.
+      The rational-angle classification for similar triangles in Theorem 1.1
+      gives LargeOrderAngleLaw as a premise in the conditional reduction.
 
 related_formalizations: []
 
@@ -69,8 +89,13 @@ fidelity:
 review:
   status: "agent-reviewed"
   reviewers:
-    - "Independent review of the Challenge against the cited papers"
-  notes: "The statement review covers the geometric model and the scope of the classification."
+    - "Codex (GPT-6)"
+  notes: >-
+    Codex reviewed the Lean statements against the project draft and compiled
+    and repaired the Lean development, as recorded in docs/CREDITS.md. For
+    the source metadata, Codex compared the incidence-rank, rationality,
+    isosceles-tip, and regular-tiling statements with the cited 1998 and 2012
+    results and checked the scope of the 2021 angle reduction and corner laws.
 
 alignment:
   namespace: "RegularPolygonTiling"

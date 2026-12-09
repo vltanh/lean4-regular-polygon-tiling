@@ -4,7 +4,7 @@
 
 Join the center of a regular polygon to each vertex and the sectors form a tiling by congruent isosceles triangles. Bisect each sector from the center and the halves form a tiling by congruent right triangles.
 
-Miklós Laczkovich asked whether any other triangle shapes can tile a regular polygon by congruent copies. The Lean proof gives the classification for **every regular polygon other than the equilateral triangle, square and regular hexagon**. [Manuscript (PDF)](docs/paper/main.pdf) · [Markdown source](docs/paper/regular-polygon-tilings.md) · [Laczkovich, §3](https://doi.org/10.1007/s00454-012-9404-x)
+Miklós Laczkovich asked whether any other triangle shapes can tile a regular polygon by congruent copies. The Lean proof gives the classification for **every regular polygon other than the equilateral triangle, square and regular hexagon**. [Manuscript (PDF)](docs/paper/main.pdf) · [LaTeX source and build](docs/paper/README.md) · [Laczkovich, §3](https://doi.org/10.1007/s00454-012-9404-x)
 
 ![Two diagrams of a regular pentagon. On the left, lines from the center to the vertices form the center fan. On the right, lines from the center to the side midpoints bisect the sectors.](docs/figures/pentagon-fans.png)
 
@@ -21,6 +21,12 @@ $$
 $$
 
 The center fan and half-fan realize the respective triples with $n$ and $2n$ tiles.
+
+## The square and regular hexagon
+
+![A square divided into two rectangles and cut along their diagonals. A regular hexagon divided into three rhombi and cut along their long diagonals.](docs/figures/exceptional-tilings.png)
+
+The square uses right triangles with leg ratio $1{:}2$. The regular hexagon uses triangles with angles $30^\circ,30^\circ,120^\circ$. Each construction extends to infinitely many tile shapes by varying the strip width in the square or in each rhombus of the hexagon. [Constructions in the manuscript](docs/paper/main.pdf)
 
 ## Definitions
 
@@ -91,7 +97,7 @@ lake env lake comparator --config=Palomar/comparator.json
 RegularPolygonTiling/  geometric constructions, arithmetic certificates, and proofs
 Palomar/              Challenge, Solution, Comparator configuration, and metadata
 docs/                 verification guide, figures, and credits
-docs/paper/           manuscript PDF and Markdown source
+docs/paper/           manuscript PDF and LaTeX source
 scripts/              axiom audit, definition sync, and arithmetic replays
 ```
 

@@ -1,0 +1,61 @@
+\section{Vertex incidence and rationality}\label{sec:incidence}
+
+Let $(A,B,C)$ be the angles of a labeled prototype. At each tiling vertex $x$,
+write $(p_x,q_x,r_x)$ for the multiplicities of the three labels. The vertex
+equations and the global label counts are
+\begin{align}
+ p_x A+q_x B+r_x C &= \sigma_x, \label{eq:vertex}\\
+ \sum_x p_x &= \sum_x q_x = \sum_x r_x. \label{eq:balance}
+\end{align}
+Here $\sigma_x=\delta$ at an original polygon vertex and $1$ or $2$ at another
+tiling vertex. The value $1$ includes an interior junction at which a tile
+presents a straight side. The sums in \eqref{eq:balance} each equal the number
+of tiles, as each tile carries one of each label.
+
+\begin{lemma}\label{lem:regular}
+At the orders of Theorem~\ref{thm:classification}, every regular congruent
+tiling has the center fan shape.
+\end{lemma}
+
+\begin{proof}
+Relabel so $p_x=q_x$ everywhere. Using \eqref{eq:vertex} as equations in
+$A+B$ and $C$, the label balance and the corner equation force $C=2/n$ or
+$C=\delta$. In either case, pairwise commensurable side lengths would make
+$\cos(2\pi/n)$ rational by the cosine rule. Niven's theorem permits this only
+at $n=3,4,6$.
+
+Let $a,b,c$ be the side lengths opposite $A,B,C$. If $a$ lies in the
+nonnegative rational cone of $b,c$ and $b$ lies in that of $a,c$, eliminating
+$c$ gives a rational ratio $a/b$. The paired-side ratio argument uses the
+corner equations and the cosine rule to force $a=b$.
+
+If one of the paired lengths lies outside the corresponding cone, it defines
+a direction for routing mismatched marked sides. Comparing the edge partitions
+on the two sides of an interior line extends a mismatch to a terminal vertex.
+Every vertex receives at most one route, no route ends on the boundary, and
+every terminal vertex outside the exceptional set starts a route. The paired
+vertex equations bound the exceptional set by two vertices. Counting the
+starts and ends shows that there are at most two boundary vertices that are
+exceptional or start a route. The marked ends of the tile edges along each
+polygon side force that side to contain one such vertex. Each vertex can cover
+at most two polygon sides, which is impossible for $n\geq5$. Thus $a=b$ and
+$A=B$. The choice $C=\delta$ would give the tip $(1/n,1/n,\delta)$, excluded
+by Lemma~\ref{lem:tip}. The remaining choice gives the first triple in
+\eqref{eq:canonical}.
+\end{proof}
+
+\begin{lemma}\label{lem:rational}
+At the orders of Theorem~\ref{thm:classification}, the angles of an irregular
+congruent tiling are rational multiples of $\pi$.
+\end{lemma}
+
+\begin{proof}
+Consider the rows $(p_x,q_x,r_x)$ of \eqref{eq:vertex} modulo the triangle
+sum row $(1,1,1)$. The incidence-rank argument uses \eqref{eq:balance} and
+the available vertex weights to show that a span of dimension less than two
+forces a pair of label multiplicities to agree at every vertex. It specializes
+the rank argument of \cite[Lemma 10]{laczkovich1998} to congruent dissections of
+$P_n$. For an irregular tiling, two independent vertex rows and $A+B+C=1$
+give a nonsingular rational system for $(A,B,C)$. Thus one can write the
+angles as $(a/D,b/D,c/D)$ for positive integers $a,b,c,D$ with $a+b+c=D$.
+\end{proof}
