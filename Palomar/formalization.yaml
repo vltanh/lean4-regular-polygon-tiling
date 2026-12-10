@@ -268,7 +268,11 @@ alignment:
       lean: "RegularPolygonTiling.classification_with_2012_large_orders"
       module: "Palomar.Solution"
       status: "proved"
-    - source: "Directed marked-side graph in an actual regular dissection"
+    - source: >-
+        Balanced incoming and outgoing counts on tiling vertices. Incoming counts are at most
+        one, are zero on the boundary, and are bounded by outgoing counts outside the exceptional
+        set. Labels on polygon-side partitions satisfy compatibility conditions at uncharged
+        endpoints and joins.
       lean: "RegularPolygonTiling.geometric_extremal_routing"
       module: "Palomar.Solution"
       status: "proved"

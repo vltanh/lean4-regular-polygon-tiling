@@ -24,10 +24,43 @@ $C=\delta$. In either case, pairwise commensurable side lengths would make
 $\cos(2\pi/n)$ rational by the cosine rule. Niven's theorem permits this only
 at $n=3,4,6$.
 
-Let $a,b,c$ be the side lengths opposite $A,B,C$. If $a$ lies in the
-nonnegative rational cone of $b,c$ and $b$ lies in that of $a,c$, eliminating
-$c$ gives a rational ratio $a/b$. The paired-side ratio argument uses the
-corner equations and the cosine rule to force $a=b$.
+Use unit circumradius and let $a,b,c$ be the side lengths opposite $A,B,C$.
+If $a$ lies in the nonnegative rational cone of $b,c$ and $b$ lies in that of
+$a,c$, eliminating $c$ gives a rational ratio $q=a/b$. Suppose $q\ne1$.
+Put $\theta=2\pi/n$, $x=1-\cos\theta$, and $r=c/b$. Let $\varepsilon=1$ if
+$\pi C=\theta$ and $\varepsilon=-1$ if $\pi C=\pi-\theta$. The cosine rule gives
+\[
+ r^2=\beta+\gamma x,\qquad \beta=(q-\varepsilon)^2>0,\quad
+ \gamma=2\varepsilon q.
+\]
+The tile edges along a polygon side partition it, giving $\sqrt{2x}=ua+vb+wc$
+for nonnegative integers $u,v,w$. Since $\sin(\pi C)=\sin\theta$, the total
+area of the $m$ tiles is $mab\sin\theta/2$. This equals the polygon area
+$n\sin\theta/2$, so $mab=n$.
+Dividing the boundary length equation by $b$, squaring, and using $mab=n$ gives
+\[
+ (U+wr)^2=\lambda x,\qquad U=uq+v,\quad \lambda=2mq/n.
+\]
+Eliminating $r$ gives $F(x)=0$ for the rational polynomial
+\[
+ F(t)=\bigl(\lambda t-U^2-w^2(\beta+\gamma t)\bigr)^2
+          -4U^2w^2(\beta+\gamma t).
+\]
+
+Choose $1<j<n-1$ coprime to $n$. One may take $j=n-2$ for odd $n$,
+$j=n/2-1$ for $n\equiv0\pmod{4}$, and $j=n/2-2$ for $n\equiv2\pmod{4}$.
+The chord with step $j$ is longer, with squared length $2y$ for
+$y=1-\cos(j\theta)>x$. For $\zeta_n=e^{i\theta}$, the cyclotomic automorphism
+$\zeta_n\mapsto\zeta_n^j$ sends $x=1-(\zeta_n+\zeta_n^{-1})/2$ to $y$,
+so $F(y)=0$. Set $s=\sqrt{\beta+\gamma y}$, whose radicand is
+$q^2+1-2\varepsilon q\cos(j\theta)\ge(q-1)^2$. Factoring $F(y)$ gives
+$\lambda y=(U\pm ws)^2$ for one of the signs. With $k=\sqrt{y/x}>1$,
+we have $k^2r^2-s^2=(k^2-1)\beta>0$, so $s<kr$. Since $U,w\ge0$ and
+$U+wr>0$, this gives
+\[
+ |U\pm ws|\le U+ws<k(U+wr)=\sqrt{\lambda y},
+\]
+a contradiction. Therefore $a=b$ in the rational-ratio case.
 
 If one of the paired lengths lies outside the corresponding cone, it defines
 a direction for routing mismatched marked sides. Comparing the edge partitions
